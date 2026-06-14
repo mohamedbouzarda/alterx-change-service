@@ -6,19 +6,20 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 
 import java.time.Instant;
 import java.util.UUID;
-
 /**
- * Consumed by: Notification Service (alert the Change Lead that team review has begun).
- * Previously missing — ChangeTeamReviewStartedEvent was incorrectly mapped to
- * ChangeStartedIntegrationEvent, conflating two distinct lifecycle events.
- */
-@Builder
-@PublishToOutbox(domainEvent = TeamReviewStartedEvent.class, eventType = "TEAM_REVIEW_STARTED")
-/**
- * Outbound adapter supporting the team review started integration event feature.
+ * Integration event payload for team review started.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param changeKey change business key
+ * @param title title text
+ * @param changeLeadId Change Lead identifier
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
  */
+
+@Builder
+@PublishToOutbox(domainEvent = TeamReviewStartedEvent.class, eventType = "TEAM_REVIEW_STARTED")
 public record TeamReviewStartedIntegrationEvent(
         UUID eventId,
         UUID changeId,
@@ -27,6 +28,12 @@ public record TeamReviewStartedIntegrationEvent(
         String changeLeadId,
         Instant occurredOn
 ) {
+    /**
+     * Creates the integration event from the domain event.
+     *
+     * @param teamReviewStartedEvent team review started event value
+     * @return predicate built from the filter
+     */
     public static TeamReviewStartedIntegrationEvent fromDomainEvent(TeamReviewStartedEvent teamReviewStartedEvent) {
         return TeamReviewStartedIntegrationEvent.builder()
                 .eventId(teamReviewStartedEvent.getEventId())

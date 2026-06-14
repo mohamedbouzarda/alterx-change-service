@@ -15,14 +15,14 @@ import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Method;
-
-@Aspect
-@Component
 /**
  * Inbound adapter that triggers the idempotent consumer aspect use case.
  *
  * @author SAADEN Yassin
  */
+
+@Aspect
+@Component
 public class IdempotentConsumerAspect {
 
     private static final Logger log = LoggerFactory.getLogger(IdempotentConsumerAspect.class);
@@ -31,10 +31,22 @@ public class IdempotentConsumerAspect {
     private final ExpressionParser expressionParser = new SpelExpressionParser();
     private final DefaultParameterNameDiscoverer parameterNameDiscoverer =
             new DefaultParameterNameDiscoverer();
+    /**
+     * Creates a IdempotentConsumerAspect instance.
+     *
+     * @param handler handler value
+     */
 
     public IdempotentConsumerAspect(ITryMarkAsProcessedHandler handler) {
         this.handler = handler;
     }
+    /**
+     * Applies idempotency protection around an annotated consumer method.
+     *
+     * @param joinPoint join point value
+     * @param idempotentConsumer idempotent consumer value
+     * @return result
+     */
 
     @Around("@annotation(idempotentConsumer)")
     public Object deduplicate(ProceedingJoinPoint joinPoint, IdempotentConsumer idempotentConsumer)

@@ -8,7 +8,10 @@ import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 /**
  * Inbound adapter that triggers the record team lead decision request use case.
  *
+ * @param decision recorded review decision
+ * @param justification decision justification text
  * @author SAADEN Yassin
+ *
  */
 public record RecordTeamLeadDecisionRequest(
         @NotNull(message = DomainConstraints.DECISION_NOT_NULL_MESSAGE)

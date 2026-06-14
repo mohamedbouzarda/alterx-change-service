@@ -6,6 +6,15 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 
 import java.time.Instant;
 import java.util.UUID;
+/**
+ * Kafka integration event payload for change restored.
+ *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param changeKey change business key
+ * @param restoredByChangeLeadId Change Lead identifier that restored the change
+ * @param occurredOn event occurrence timestamp
+ */
 
 @Builder
 @PublishToOutbox(domainEvent = ChangeRestoredEvent.class, eventType = "CHANGE_RESTORED")
@@ -16,6 +25,12 @@ public record ChangeRestoredIntegrationEvent(
         String restoredByChangeLeadId,
         Instant occurredOn
 ) {
+    /**
+     * Creates the integration event from the domain event.
+     *
+     * @param event event value
+     * @return predicate built from the filter
+     */
     public static ChangeRestoredIntegrationEvent fromDomainEvent(ChangeRestoredEvent event) {
         return ChangeRestoredIntegrationEvent.builder()
                 .eventId(event.getEventId())

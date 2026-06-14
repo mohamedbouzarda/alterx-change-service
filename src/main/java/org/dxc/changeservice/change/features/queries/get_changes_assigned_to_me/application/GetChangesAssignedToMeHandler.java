@@ -14,10 +14,21 @@ import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
 public class GetChangesAssignedToMeHandler implements IGetChangesAssignedToMeHandler {
 
     private final IGetChangesAssignedToMe getChangesAssignedToMe;
+    /**
+     * Creates a GetChangesAssignedToMeHandler instance.
+     *
+     * @param assignedToMeReadModel assigned to me read model value
+     */
 
     public GetChangesAssignedToMeHandler(IGetChangesAssignedToMe assignedToMeReadModel) {
         this.getChangesAssignedToMe = assignedToMeReadModel;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param query query value
+     * @return handler result
+     */
 
     @Override
     public PageResponse<ChangeSummaryResponse> handle(GetChangesAssignedToMeQuery query) {

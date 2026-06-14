@@ -104,6 +104,8 @@ public final class Attachment {
 
     /**
      * Convenience: returns the full display filename, e.g. "spec.pdf".
+     *
+     * @return filename with extension
      */
     public String getFilename() {
         return name + "." + extension;

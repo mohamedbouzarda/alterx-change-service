@@ -5,6 +5,12 @@ import java.util.UUID;
 /**
  * Command payload for the update action use case.
  *
+ * @param changeId change aggregate identifier
+ * @param changeLeadId Change Lead identifier
+ * @param actionId action identifier
+ * @param title title text
+ * @param description description text
+ * @param rollbackPlan rollback plan text
  * @author SAADEN Yassin
  */
 public record UpdateActionCommand(

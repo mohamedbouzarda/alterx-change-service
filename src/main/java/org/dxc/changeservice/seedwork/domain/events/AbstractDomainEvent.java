@@ -27,26 +27,51 @@ public abstract class AbstractDomainEvent implements IDomainEvent {
      *
      * @return event identifier
      */
-    @Override
-    public UUID getEventId() {
-        return eventId;
-    }
-
+    /**
+     * Returns the event id.
+     *
+     * @return event id value
+     */
     /**
      * Returns when this domain event occurred.
      *
      * @return occurrence timestamp
      */
-    @Override
-    public Instant getOccurredOn() {
-        return occurredOn;
-    }
-
+    /**
+     * Returns the occurred on.
+     *
+     * @return occurred on value
+     */
     /**
      * Returns the identifier of the aggregate that raised this event.
      *
      * @return aggregate root identifier
      */
+    /**
+     * Returns the aggregate root id.
+     *
+     * @return aggregate root id value
+     */
+    @Override
+    public UUID getEventId() {
+        return eventId;
+    }
+    /**
+     * Returns the get occurred on operation.
+     *
+     * @return result of the operation
+     */
+
+    @Override
+    public Instant getOccurredOn() {
+        return occurredOn;
+    }
+    /**
+     * Returns the get aggregate root id operation.
+     *
+     * @return result of the operation
+     */
+
     @Override
     public Object getAggregateRootId() {
         return aggregateRootId;

@@ -38,18 +38,33 @@ public final class EventType {
     public String value() {
         return value;
     }
-
+    /**
+     * Compares this object with another value for equality.
+     *
+     * @param o o value
+     * @return result
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof EventType eventType)) return false;
         return Objects.equals(value, eventType.value);
     }
+    /**
+     * Returns a hash code consistent with equality.
+     *
+     * @return result
+     */
 
     @Override
     public int hashCode() {
         return Objects.hash(value);
     }
+    /**
+     * Returns a diagnostic string representation.
+     *
+     * @return mapped value
+     */
 
     @Override
     public String toString() {

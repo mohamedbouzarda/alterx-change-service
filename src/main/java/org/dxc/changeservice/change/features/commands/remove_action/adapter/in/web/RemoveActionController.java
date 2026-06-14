@@ -18,23 +18,36 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+/**
+ * Web adapter exposing the remove action use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
-/**
- * Web adapter exposing the remove action use case.
- *
- * @author SAADEN Yassin
- */
 public class RemoveActionController {
     private final IRemoveActionHandler removeActionHandler;
+    /**
+     * Creates a RemoveActionController instance.
+     *
+     * @param removeActionHandler remove action handler value
+     */
 
     public RemoveActionController(IRemoveActionHandler removeActionHandler) {
         this.removeActionHandler = removeActionHandler;
     }
+    /**
+     * Handles the remove action request.
+     *
+     * @param changeId change aggregate identifier
+     * @param actionId action identifier
+     * @param jwt authenticated user JWT
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Remove an action from a change",
@@ -46,6 +59,15 @@ public class RemoveActionController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the remove action operation.
+     *
+     * @param changeId change id value
+     * @param actionId action id value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @DeleteMapping("/{changeId}/actions/{actionId}")
     public ResponseEntity<Void> removeAction(@PathVariable UUID changeId,
                                              @PathVariable UUID actionId,

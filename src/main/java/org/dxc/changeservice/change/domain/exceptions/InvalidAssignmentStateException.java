@@ -24,6 +24,11 @@ public class InvalidAssignmentStateException extends AbstractDomainException {
      *
      * @return current mapped status value
      */
+    /**
+     * Returns the http status.
+     *
+     * @return http status value
+     */
     @Override
     public int getHttpStatus() {
         return 409;

@@ -9,6 +9,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+/**
+ * Inbound adapter that triggers the cleanup published outbox events job use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Component
 @ConditionalOnProperty(
@@ -17,18 +22,22 @@ import org.springframework.stereotype.Component;
         havingValue = "true",
         matchIfMissing = true
 )
-/**
- * Inbound adapter that triggers the cleanup published outbox events job use case.
- *
- * @author SAADEN Yassin
- */
 public class CleanupPublishedOutboxEventsJob {
     private static final Logger log = LoggerFactory.getLogger(CleanupPublishedOutboxEventsJob.class);
 
     private final ICleanupPublishedOutboxEventsHandler handler;
     private final int retentionDays;
+    /**
+     * Creates a CleanupPublishedOutboxEventsJob instance.
+     *
+     * @param handler handler value
+     * @param retentionDays retention days value
+     */
 
     public CleanupPublishedOutboxEventsJob(ICleanupPublishedOutboxEventsHandler handler,
+    /**
+     * Removes published outbox events older than the retention cutoff.
+     */
                                            @Value("${outbox.retention.days:14}") int retentionDays) {
         this.handler = handler;
         this.retentionDays = retentionDays;
@@ -36,6 +45,9 @@ public class CleanupPublishedOutboxEventsJob {
 
     @Scheduled(cron = "${outbox.retention.cron:0 30 2 * * ?}",
             zone = "${outbox.retention.zone:UTC}")
+    /**
+     * Runs the scheduled cleanup for published outbox events.
+     */
     @SchedulerLock(name = "CleanupPublishedOutboxEventsJob", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void cleanupPublishedOutboxEvents() {
         long startedAt = System.nanoTime();

@@ -20,6 +20,12 @@ public final class ChangeJpaMapper {
 
     private ChangeJpaMapper() {}
 
+    /**
+     * Maps the domain model to the JPA representation.
+     *
+     * @param domain domain value
+     * @return mapped value
+     */
     public static ChangeJpaEntity toJpa(Change domain) {
         ChangeJpaEntity changeJpa = ChangeJpaEntity.builder()
                 .id(domain.getId())

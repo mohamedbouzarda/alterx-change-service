@@ -22,14 +22,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-@Primary
-@Component
 /**
  * Inbound adapter that triggers the annotation driven outbox event publisher use case.
  *
  * @author SAADEN Yassin
  */
+
+@Primary
+@Component
 public class AnnotationDrivenOutboxEventPublisher implements IEventPublisher {
 
     private static final Logger log = LoggerFactory.getLogger(AnnotationDrivenOutboxEventPublisher.class);
@@ -38,10 +38,21 @@ public class AnnotationDrivenOutboxEventPublisher implements IEventPublisher {
     private final ICreateOutboxEventHandler createOutboxEventHandler;
     private final ObjectMapper objectMapper;
     private final Map<Class<? extends IDomainEvent>, OutboxMapping> mappings;
+    /**
+     * Creates a AnnotationDrivenOutboxEventPublisher instance.
+     *
+     * @param createOutboxEventHandler create outbox event handler value
+     * @param objectMapper object mapper value
+     */
 
     public AnnotationDrivenOutboxEventPublisher(
             ICreateOutboxEventHandler createOutboxEventHandler,
             ObjectMapper objectMapper,
+    /**
+     * Publishes the given domain events through the outbox pipeline.
+     *
+     * @param events events value
+     */
             @Value("${change-service.outbox.integration-event-base-package:org.dxc.changeservice.change.features}") String basePackage
     ) {
         this.createOutboxEventHandler = createOutboxEventHandler;
@@ -49,6 +60,11 @@ public class AnnotationDrivenOutboxEventPublisher implements IEventPublisher {
         this.mappings = scanMappings(basePackage);
         log.info("Registered {} outbox integration event mapping(s)", mappings.size());
     }
+    /**
+     * Publishes the pending domain events through the outbox pipeline.
+     *
+     * @param events events value
+     */
 
     @Override
     @Transactional

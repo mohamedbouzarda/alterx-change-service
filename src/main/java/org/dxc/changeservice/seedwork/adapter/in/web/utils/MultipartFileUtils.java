@@ -6,6 +6,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 
+/**
+ * Contract for multipart file utils.
+ */
 public final class MultipartFileUtils {
 
     // Private constructor prevents anyone from instantiating this class (new MultipartFileUtils())
@@ -13,6 +16,12 @@ public final class MultipartFileUtils {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
     }
 
+    /**
+     * Returns the bytes or throw.
+     *
+     * @param file file value
+     * @return bytes or throw value
+     */
     public static byte[] getBytesOrThrow(MultipartFile file) {
         try {
             return file.getBytes();

@@ -21,23 +21,35 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+/**
+ * Web adapter exposing the notify assigned team leads use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Tag(name = "Review Assignments", description = "Operations for assigning team leads and recording review decisions.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
-/**
- * Web adapter exposing the notify assigned team leads use case.
- *
- * @author SAADEN Yassin
- */
 public class NotifyAssignedTeamLeadsController {
     private final INotifyAssignedTeamLeadsHandler notifyAssignedTeamLeadsHandler;
+    /**
+     * Creates a NotifyAssignedTeamLeadsController instance.
+     *
+     * @param notifyAssignedTeamLeadsHandler notify assigned team leads handler value
+     */
 
     public NotifyAssignedTeamLeadsController(INotifyAssignedTeamLeadsHandler notifyAssignedTeamLeadsHandler) {
         this.notifyAssignedTeamLeadsHandler = notifyAssignedTeamLeadsHandler;
     }
+    /**
+     * Handles the notify assigned team leads request.
+     *
+     * @param changeId change aggregate identifier
+     * @param jwt authenticated user JWT
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Notify assigned team leads for a change",
@@ -49,6 +61,14 @@ public class NotifyAssignedTeamLeadsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the notify assigned team leads operation.
+     *
+     * @param changeId change id value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PostMapping("/{changeId}/notifyAssignedTeamLeads")
     public ResponseEntity<Void> notifyAssignedTeamLeads(@PathVariable UUID changeId,
                                                         @AuthenticationPrincipal Jwt jwt) {

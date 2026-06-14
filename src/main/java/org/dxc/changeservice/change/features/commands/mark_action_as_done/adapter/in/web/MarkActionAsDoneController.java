@@ -18,23 +18,36 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+/**
+ * Web adapter exposing the mark action as done use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
 @RestController
 @RequestMapping("/changes")
 @RolesAllowed("TEAM_LEAD")
 @Validated
-/**
- * Web adapter exposing the mark action as done use case.
- *
- * @author SAADEN Yassin
- */
 public class MarkActionAsDoneController {
     private final IMarkActionAsDoneHandler handler;
+    /**
+     * Creates a MarkActionAsDoneController instance.
+     *
+     * @param handler handler value
+     */
 
     public MarkActionAsDoneController(IMarkActionAsDoneHandler handler) {
         this.handler = handler;
     }
+    /**
+     * Handles the mark as done request.
+     *
+     * @param changeId change aggregate identifier
+     * @param actionId action identifier
+     * @param jwt authenticated user JWT
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Mark an action as done",
@@ -46,6 +59,15 @@ public class MarkActionAsDoneController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the mark as done operation.
+     *
+     * @param changeId change id value
+     * @param actionId action id value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PostMapping("/{changeId}/actions/{actionId}/done")
     public ResponseEntity<Void> markAsDone(@PathVariable UUID changeId,
                                            @PathVariable UUID actionId,

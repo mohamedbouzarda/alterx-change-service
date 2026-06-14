@@ -12,27 +12,33 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * First-class collection: ReviewAssignmentCollection.
+ * First-class collection for {@link ReviewAssignment} history.
  * <p>
  * Enforces:
- * - A team lead who already has a Pending assignment on this Action
- * cannot be assigned again (duplicate guard).
- * - A team lead with a closed assignment (Accepted / Rejected / Rework)
- * CAN be re-assigned — that is an intentional rework cycle.
+ * <ul>
+ *   <li>A Team Lead who already has a pending assignment on this Action cannot
+ *       be assigned again.</li>
+ *   <li>A Team Lead with a closed assignment can be reassigned as part of an
+ *       intentional rework cycle.</li>
+ * </ul>
  * <p>
  * Optimization: dual-structure approach.
- * - assignments        : List<ReviewAssignment> — full history, insertion-ordered.
- * - pendingIndex       : Map<String, ReviewAssignment> — only the currently
- * pending assignment per teamLeadId.
+ * <ul>
+ *   <li>{@code assignments}: full insertion-ordered assignment history.</li>
+ *   <li>{@code pendingIndex}: current pending assignment by Team Lead.</li>
+ * </ul>
  * <p>
  * Operation costs:
- * - add()                      : O(1) pending check  (was O(n) stream scan)
- * - findPendingByTeamLeadId()  : O(1) map get        (was O(n) stream filter)
- * - clearPending()             : O(1) map remove
- * - toUnmodifiableList()       : O(n) — unavoidable, called infrequently
+ * <ul>
+ *   <li>{@link #add(ReviewAssignment)}: O(1) pending check.</li>
+ *   <li>{@link #findPendingByTeamLeadId(TeamLeadId)}: O(1) map lookup.</li>
+ *   <li>{@link #clearPending(TeamLeadId)}: O(1) map removal.</li>
+ *   <li>{@link #toUnmodifiableList()}: O(n) defensive read view.</li>
+ * </ul>
  * <p>
- * Index contract: Action MUST call clearPending(teamLeadId) immediately after
- * recording a decision on any assignment. This keeps the index consistent.
+ * Index contract: {@code Action} must call {@link #clearPending(TeamLeadId)}
+ * immediately after recording a decision on any assignment. This keeps the
+ * index consistent.
  *
  * @author SAADEN Yassin
  */

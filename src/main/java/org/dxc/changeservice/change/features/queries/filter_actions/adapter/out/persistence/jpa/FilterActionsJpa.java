@@ -19,13 +19,13 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
-
-@Repository
 /**
  * Outbound adapter supporting the filter actions jpa feature.
  *
  * @author SAADEN Yassin
  */
+
+@Repository
 public class FilterActionsJpa implements IFilterActions {
 
     private static final Map<String, String> ACTION_SORT_FIELDS = Map.of(
@@ -37,10 +37,22 @@ public class FilterActionsJpa implements IFilterActions {
     private static final SortQuery DEFAULT_ACTION_SORT = SortQuery.desc("createdAt");
 
     private final IActionJpaRepository jpaRepository;
+    /**
+     * Creates a FilterActionsJpa instance.
+     *
+     * @param jpaRepository jpa repository value
+     */
 
     public FilterActionsJpa(IActionJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
+    /**
+     * Applies the supplied filter to the read model.
+     *
+     * @param filter filter criteria
+     * @param req req value
+     * @return result
+     */
 
     @Override
     @Transactional(readOnly = true)

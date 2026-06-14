@@ -8,7 +8,18 @@ import java.util.List;
 /**
  * Inbound adapter that triggers the filter review assignments request use case.
  *
+ * @param teamLeadId Team Lead identifier
+ * @param isPending whether the assignment is still pending
+ * @param decision recorded review decision
+ * @param assignedAfter inclusive lower assignment timestamp filter
+ * @param assignedBefore inclusive upper assignment timestamp filter
+ * @param reviewedAfter inclusive lower review timestamp filter
+ * @param reviewedBefore inclusive upper review timestamp filter
+ * @param page page value
+ * @param size size value
+ * @param sort applied sort metadata
  * @author SAADEN Yassin
+ *
  */
 public record FilterReviewAssignmentsRequest(
         String teamLeadId,
@@ -22,6 +33,9 @@ public record FilterReviewAssignmentsRequest(
         int size,
         List<String> sort
 ) {
+    /**
+     * Validates and normalizes the record components.
+     */
     public FilterReviewAssignmentsRequest {
         if (size == 0) size = 20;
     }

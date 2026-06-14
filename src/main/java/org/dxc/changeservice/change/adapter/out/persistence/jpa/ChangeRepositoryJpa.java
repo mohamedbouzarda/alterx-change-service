@@ -14,20 +14,29 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
-
 /**
  * Infrastructure adapter for the Change write-side repository.
  */
+
 @Repository
 @Transactional
 public class ChangeRepositoryJpa implements IChangeRepository {
     private final IChangeJpaRepository jpaRepository;
     private final JdbcTemplate jdbcTemplate;
+/**
+ * JPA adapter for the change repository operation.
+ */
 
     public ChangeRepositoryJpa(IChangeJpaRepository jpaRepository, JdbcTemplate jdbcTemplate) {
         this.jpaRepository = jpaRepository;
         this.jdbcTemplate = jdbcTemplate;
     }
+    /**
+     * Persists the aggregate state.
+     *
+     * @param change change value
+     * @return result
+     */
 
     @Override
     public Change save(Change change) {
@@ -52,19 +61,35 @@ public class ChangeRepositoryJpa implements IChangeRepository {
         }
         return ChangeDomainReconstitutor.toDomain(saved);
     }
-
+    /**
+     * Handles the delete request.
+     *
+     * @param changeId change aggregate identifier
+     */
     @Override
     public void delete(UUID changeId) {
         ChangeJpaEntity changeJpaEntity = jpaRepository.findById(changeId).orElseThrow(() -> new RuntimeException("Change not found"));
         changeJpaEntity.setDeleted(true);
         jpaRepository.save(changeJpaEntity);
     }
+    /**
+     * Finds a soft-deleted change that can be restored.
+     *
+     * @param changeId change aggregate identifier
+     * @return result
+     */
 
     @Override
     public Optional<Change> findRestorableById(UUID changeId) {
         return jpaRepository.findRestorableById(changeId)
                 .map(ChangeDomainReconstitutor::toDomain);
     }
+    /**
+     * Persists a restored change aggregate.
+     *
+     * @param change change value
+     * @return result
+     */
 
     @Override
     public Change saveRestored(Change change) {
@@ -77,12 +102,24 @@ public class ChangeRepositoryJpa implements IChangeRepository {
         }
         return save(change);
     }
+    /**
+     * Finds an aggregate by its identifier.
+     *
+     * @param id id value
+     * @return result
+     */
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Change> findById(UUID id) {
         return jpaRepository.findByIdWithFullGraph(id).map(ChangeDomainReconstitutor::toDomain);
     }
+    /**
+     * Finds a change aggregate by its business key.
+     *
+     * @param key key value
+     * @return result
+     */
 
     @Override
     @Transactional(readOnly = true)
@@ -90,6 +127,12 @@ public class ChangeRepositoryJpa implements IChangeRepository {
         // Uses the EntityGraph variant — avoids N+1 on actions/attachments
         return jpaRepository.findByChangeKeyWithFullGraph(key.value()).map(ChangeDomainReconstitutor::toDomain);
     }
+    /**
+     * Checks whether a change exists for the given business key.
+     *
+     * @param key key value
+     * @return result
+     */
 
     @Override
     @Transactional(readOnly = true)

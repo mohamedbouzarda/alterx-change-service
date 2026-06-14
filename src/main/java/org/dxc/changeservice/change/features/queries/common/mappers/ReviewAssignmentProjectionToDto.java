@@ -16,6 +16,12 @@ public class ReviewAssignmentProjectionToDto {
     // -------------------------------------------------------------------------
     // From projection (list endpoints — avoids loading full object graph)
     // -------------------------------------------------------------------------
+    /**
+     * Maps the projection to a summary response.
+     *
+     * @param projection query projection
+     * @return mapped value
+     */
     public static ReviewAssignmentSummaryResponse toSummaryResponse(
             ReviewAssignmentSummaryProjection projection) {
         return new ReviewAssignmentSummaryResponse(

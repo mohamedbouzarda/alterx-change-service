@@ -18,6 +18,9 @@ import org.springframework.context.annotation.FullyQualifiedAnnotationBeanNameGe
  * useDefaultFilters = false prevents scanning for @Component/@Service in the
  * features package (controllers are already picked up by @SpringBootApplication scan).
  */
+/**
+ * Configuration for application layer scanner.
+ */
 @Configuration
 @ComponentScan(
         basePackages = "org.dxc.changeservice", // Points to your features folder

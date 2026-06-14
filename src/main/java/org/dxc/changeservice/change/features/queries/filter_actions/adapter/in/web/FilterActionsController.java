@@ -23,23 +23,27 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
-
-@Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
-@RestController
-@RolesAllowed({"CHANGE_LEAD", "TEAM_LEAD"})
-@Validated
 /**
  * Web adapter exposing the filter actions use case.
  *
  * @author SAADEN Yassin
  */
+
+@Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
+@RestController
+@RolesAllowed({"CHANGE_LEAD", "TEAM_LEAD"})
+@Validated
 public class FilterActionsController {
     private final IFilterActionsHandler handler;
+    /**
+     * Creates a FilterActionsController instance.
+     *
+     * @param handler handler value
+     */
 
     public FilterActionsController(IFilterActionsHandler handler) {
         this.handler = handler;
     }
-
     @Operation(
             summary = "Filter actions globally",
             operationId = "filterActions"
@@ -50,6 +54,12 @@ public class FilterActionsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Filters resources across the global read model.
+     *
+     * @param request request payload
+     * @return HTTP response
+     */
     @GetMapping("/actions/filter")
     public ResponseEntity<PageResponse<ActionSummaryResponse>> filterGlobal(
             @Valid @ParameterObject @ModelAttribute FilterActionRequest request) {
@@ -69,6 +79,13 @@ public class FilterActionsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Filters resources that belong to a change.
+     *
+     * @param changeId change aggregate identifier
+     * @param request request payload
+     * @return HTTP response
+     */
     @GetMapping("/changes/{changeId}/actions/filter")
     public ResponseEntity<PageResponse<ActionSummaryResponse>> filterByChange(
             @PathVariable UUID changeId,

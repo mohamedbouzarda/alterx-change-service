@@ -6,17 +6,22 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 
 import java.time.Instant;
 import java.util.UUID;
-
 /**
- * Consumed by: Review Service (create a pending review case for the Supplier Manager).
- */
-@Builder
-@PublishToOutbox(domainEvent = ChangeSubmittedToReviewEvent.class, eventType = "CHANGE_SUBMITTED_FOR_SUPPLIER_REVIEW")
-/**
- * Outbound adapter supporting the change submitted to review integration event feature.
+ * Integration event payload for change submitted to review.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param changeKey change business key
+ * @param title title text
+ * @param changeLeadId Change Lead identifier
+ * @param riskLevel derived risk level
+ * @param riskScore derived risk score
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
  */
+
+@Builder
+@PublishToOutbox(domainEvent = ChangeSubmittedToReviewEvent.class, eventType = "CHANGE_SUBMITTED_FOR_SUPPLIER_REVIEW")
 public record ChangeSubmittedToReviewIntegrationEvent(
         UUID eventId,
         UUID changeId,
@@ -27,6 +32,12 @@ public record ChangeSubmittedToReviewIntegrationEvent(
         int riskScore,
         Instant occurredOn
 ) {
+    /**
+     * Creates the integration event from the domain event.
+     *
+     * @param changeSubmittedToReviewEvent change submitted to review event value
+     * @return predicate built from the filter
+     */
     public static ChangeSubmittedToReviewIntegrationEvent fromDomainEvent(ChangeSubmittedToReviewEvent changeSubmittedToReviewEvent) {
         return ChangeSubmittedToReviewIntegrationEvent.builder()
                 .eventId(changeSubmittedToReviewEvent.getEventId())

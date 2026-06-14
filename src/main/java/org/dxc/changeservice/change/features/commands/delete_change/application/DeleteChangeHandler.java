@@ -16,12 +16,23 @@ import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
 public class DeleteChangeHandler implements IDeleteChangeHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
+    /**
+     * Creates a DeleteChangeHandler instance.
+     *
+     * @param changeRepository change repository value
+     * @param eventPublisher event publisher value
+     */
 
     public DeleteChangeHandler(IChangeRepository changeRepository,
                                IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
         this.eventPublisher = eventPublisher;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
     @Override
     public void handle(DeleteChangeCommand command) {

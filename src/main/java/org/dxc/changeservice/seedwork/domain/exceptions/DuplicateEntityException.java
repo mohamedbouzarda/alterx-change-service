@@ -33,6 +33,11 @@ public final class DuplicateEntityException extends AbstractDomainException {
      *
      * @return 409 Conflict
      */
+    /**
+     * Returns the http status.
+     *
+     * @return http status value
+     */
     @Override
     public int getHttpStatus() {
         return 409;

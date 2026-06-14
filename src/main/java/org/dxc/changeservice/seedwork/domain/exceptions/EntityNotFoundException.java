@@ -30,6 +30,11 @@ public final class EntityNotFoundException extends AbstractDomainException {
      *
      * @return 404 Not Found
      */
+    /**
+     * Returns the http status.
+     *
+     * @return http status value
+     */
     @Override
     public int getHttpStatus() {
         return 404;

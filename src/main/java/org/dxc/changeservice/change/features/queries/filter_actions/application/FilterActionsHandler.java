@@ -13,10 +13,21 @@ import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
  */
 public class FilterActionsHandler implements IFilterActionsHandler {
     private final IFilterActions filterActions;
+    /**
+     * Creates a FilterActionsHandler instance.
+     *
+     * @param readModel read model value
+     */
 
     public FilterActionsHandler(IFilterActions readModel) {
         this.filterActions = readModel;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param query query value
+     * @return handler result
+     */
 
     @Override
     public PageResponse<ActionSummaryResponse> handle(FilterActionsQuery query) {

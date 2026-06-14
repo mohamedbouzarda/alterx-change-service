@@ -331,46 +331,109 @@ public final class Action {
     // Step Builder — compile-time enforcement of all mandatory fields
     // =========================================================================
 
+    /**
+     * Builder step that captures the action title.
+     */
     public interface TitleStep {
+        /**
+         * Sets the mandatory action title.
+         *
+         * @param title action title
+         * @return next builder step
+         */
         DescriptionStep title(Title title);
     }
 
+    /**
+     * Builder step that captures the action description.
+     */
     public interface DescriptionStep {
+        /**
+         * Sets the mandatory action description.
+         *
+         * @param description action description
+         * @return next builder step
+         */
         RollbackPlanStep description(Description description);
     }
 
+    /**
+     * Builder step that captures the rollback plan.
+     */
     public interface RollbackPlanStep {
+        /**
+         * Sets the rollback plan for the action.
+         *
+         * @param rollbackPlan rollback plan
+         * @return terminal builder step
+         */
         TerminalStep rollbackPlan(RollbackPlan rollbackPlan);
     }
 
+    /**
+     * Final builder step that creates the action.
+     */
     public interface TerminalStep {
+        /**
+         * Creates the action after all mandatory fields have been provided.
+         *
+         * @return new action
+         */
         Action build();
     }
 
+    /**
+     * Step-builder implementation for creating an action.
+     */
     public static final class Steps
             implements TitleStep, DescriptionStep, RollbackPlanStep, TerminalStep {
+
+        private Steps() {
+        }
 
         private Title title;
         private Description description;
         private RollbackPlan rollbackPlan;
-
+        /**
+         * Sets the title.
+         *
+         * @param title title value
+         * @return result
+         */
         @Override
         public DescriptionStep title(Title title) {
             this.title = title;
             return this;
         }
+        /**
+         * Sets the description.
+         *
+         * @param description description value
+         * @return result
+         */
 
         @Override
         public RollbackPlanStep description(Description description) {
             this.description = description;
             return this;
         }
+        /**
+         * Sets the rollback plan.
+         *
+         * @param rollbackPlan rollback plan value
+         * @return result
+         */
 
         @Override
         public TerminalStep rollbackPlan(RollbackPlan rollbackPlan) {
             this.rollbackPlan = rollbackPlan;
             return this;
         }
+        /**
+         * Builds the aggregate instance.
+         *
+         * @return result
+         */
 
         @Override
         public Action build() {

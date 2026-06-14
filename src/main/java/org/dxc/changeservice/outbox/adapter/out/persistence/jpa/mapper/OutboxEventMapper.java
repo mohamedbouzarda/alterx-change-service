@@ -9,8 +9,17 @@ import org.dxc.changeservice.outbox.domain.valueobjects.Payload;
 
 import java.util.UUID;
 
+/**
+ * Maps outbox event mapper data between layers.
+ */
 public final class OutboxEventMapper {
 
+    /**
+     * Handles the update jpa entity request.
+     *
+     * @param domain domain value
+     * @param existingJpa existing jpa value
+     */
     public static void updateJpaEntity(OutboxEvent domain, OutboxEventJpaEntity existingJpa) {
         existingJpa.setEventType(domain.getEventType().value());
         existingJpa.setAggregateId(UUID.fromString(domain.getAggregateId().value().toString()));
@@ -20,6 +29,12 @@ public final class OutboxEventMapper {
         existingJpa.setPublishedAt(domain.getPublishedAt());
     }
 
+    /**
+     * Maps the domain model to the JPA representation.
+     *
+     * @param domain domain value
+     * @return mapped value
+     */
     public static OutboxEventJpaEntity toJpa(OutboxEvent domain) {
         return OutboxEventJpaEntity.builder()
                 .id(domain.getId())
@@ -32,6 +47,12 @@ public final class OutboxEventMapper {
                 .build();
     }
 
+    /**
+     * Maps the persistence model back to the domain model.
+     *
+     * @param jpa jpa value
+     * @return mapped value
+     */
     public static OutboxEvent toDomain(OutboxEventJpaEntity jpa) {
         return OutboxEvent.reconstitute(
                 jpa.getId(),

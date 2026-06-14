@@ -7,18 +7,23 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-
 /**
- * Fired when the Change Lead explicitly requests bulk notification to all pending team leads.
- * Consumed by: Notification Service (send one notification per assignment entry).
- */
-@Builder
-@PublishToOutbox(domainEvent = TeamLeadsNotificationRequestedEvent.class, eventType = "TEAM_LEADS_NOTIFICATION_REQUESTED")
-/**
- * Outbound adapter supporting the team leads notification requested integration event feature.
+ * Integration event published when the Change Lead requests notifications for
+ * pending Team Lead assignments.
+ * <p>
+ * The Notification Service consumes this payload and sends one targeted
+ * notification per pending assignment entry.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param changeKey change business key
+ * @param pendingAssignments pending Team Lead assignments to notify
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
  */
+
+@Builder
+@PublishToOutbox(domainEvent = TeamLeadsNotificationRequestedEvent.class, eventType = "TEAM_LEADS_NOTIFICATION_REQUESTED")
 public record TeamLeadsNotificationRequestedIntegrationEvent(
         UUID eventId,
         UUID changeId,
@@ -27,28 +32,37 @@ public record TeamLeadsNotificationRequestedIntegrationEvent(
         Instant occurredOn
 ) {
     /**
-     * Each entry is one (actionId, teamLeadId) pair — Notification Service
-     * sends one targeted message per entry.
+     * Notification target for one pending action assignment.
+     *
+     * @param actionId action identifier
+     * @param teamLeadId Team Lead identifier
      */
+
     public record PendingAssignmentItem(
             UUID actionId,
             String teamLeadId
     ) {
     }
 
-    public static TeamLeadsNotificationRequestedIntegrationEvent fromDomainEvent(TeamLeadsNotificationRequestedEvent teamLeadsNotificationRequestedEvent) {
-        List<PendingAssignmentItem> pendingAssignments = teamLeadsNotificationRequestedEvent.getPendingAssignments().stream().map(
+    /**
+     * Creates the integration event from the domain event.
+     *
+     * @param event event value
+     * @return predicate built from the filter
+     */
+    public static TeamLeadsNotificationRequestedIntegrationEvent fromDomainEvent(TeamLeadsNotificationRequestedEvent event) {
+        List<PendingAssignmentItem> pendingAssignments = event.getPendingAssignments().stream().map(
                 pendingAssignment -> new PendingAssignmentItem(
                         pendingAssignment.actionId(),
                         pendingAssignment.teamLeadId().value()
                 )
         ).toList();
         return TeamLeadsNotificationRequestedIntegrationEvent.builder()
-                .eventId(teamLeadsNotificationRequestedEvent.getEventId())
-                .changeId(UUID.fromString(teamLeadsNotificationRequestedEvent.getAggregateRootId().toString()))
-                .changeKey(teamLeadsNotificationRequestedEvent.getChangeKey().value())
+                .eventId(event.getEventId())
+                .changeId(UUID.fromString(event.getAggregateRootId().toString()))
+                .changeKey(event.getChangeKey().value())
                 .pendingAssignments(pendingAssignments)
-                .occurredOn(teamLeadsNotificationRequestedEvent.getOccurredOn())
+                .occurredOn(event.getOccurredOn())
                 .build();
     }
 }

@@ -8,6 +8,15 @@ import java.util.UUID;
  * Contains the parent Change key and title so the frontend
  * can show context without a second request.
  *
+ * @param id resource identifier
+ * @param title title text
+ * @param status lifecycle status
+ * @param changeId change aggregate identifier
+ * @param changeKey change business key
+ * @param changeTitle change title
+ * @param createdAt creation timestamp
+ * @param assignmentCount number of assignments
+ * @param pendingAssignmentCount number of pending assignments
  * @author SAADEN Yassin
  */
 public record ActionSummaryResponse(

@@ -22,6 +22,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+/**
+ * Configuration for security.
+ */
 
 @Configuration
 @EnableWebSecurity
@@ -33,10 +36,23 @@ public class SecurityConfig {
     private final SecurityAccessDeniedHandler accessDeniedHandler;
     private final boolean publicApiDocs;
     private final boolean publicMetrics;
+    /**
+     * Creates a SecurityConfig instance.
+     *
+     * @param keycloakRoleConverter keycloak role converter value
+     * @param authenticationEntryPoint authentication entry point value
+     * @param accessDeniedHandler access denied handler value
+     */
 
     public SecurityConfig(KeycloakRoleConverter keycloakRoleConverter,
                           SecurityAuthenticationEntryPoint authenticationEntryPoint,
                           SecurityAccessDeniedHandler accessDeniedHandler,
+    /**
+     * Configures the Spring Security filter chain.
+     *
+     * @param http http value
+     * @return result
+     */
                           @Value("${app.security.public-api-docs:false}") boolean publicApiDocs,
                           @Value("${app.security.public-metrics:false}") boolean publicMetrics) {
         this.keycloakRoleConverter = keycloakRoleConverter;
@@ -45,6 +61,13 @@ public class SecurityConfig {
         this.publicApiDocs = publicApiDocs;
         this.publicMetrics = publicMetrics;
     }
+    /**
+     * Returns the security filter chain operation.
+     *
+     * @param http http value
+     *
+     * @return result of the operation
+     */
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -120,6 +143,11 @@ public class SecurityConfig {
 
         return http.build();
     }
+    /**
+     * Creates the converter that maps Keycloak JWT roles to Spring Security authorities.
+     *
+     * @return result
+     */
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {

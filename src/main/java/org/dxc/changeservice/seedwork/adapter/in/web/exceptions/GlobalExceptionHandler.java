@@ -19,6 +19,9 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import java.util.List;
 import java.util.stream.Collectors;
+/**
+ * Application handler for the global exception use case.
+ */
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -26,6 +29,13 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // ── Domain exceptions (business violations) ──────────────────────── 4xx
+    /**
+     * Handles the use-case request.
+     *
+     * @param ex ex value
+     * @param request request payload
+     * @return handler result
+     */
     @ExceptionHandler(AbstractDomainException.class)
     public ResponseEntity<ErrorResponse> handle(AbstractDomainException ex, HttpServletRequest request) {
         HttpStatus status = HttpStatus.valueOf(ex.getHttpStatus());
@@ -36,6 +46,13 @@ public class GlobalExceptionHandler {
     }
 
     // ── Application exceptions (resource not found, duplicates, forbidden) ─ 4xx
+    /**
+     * Handles the use-case request.
+     *
+     * @param ex ex value
+     * @param request request payload
+     * @return handler result
+     */
     @ExceptionHandler(AbstractApplicationException.class)
     public ResponseEntity<ErrorResponse> handle(AbstractApplicationException ex, HttpServletRequest request) {
         HttpStatus status = HttpStatus.valueOf(ex.getHttpStatus());
@@ -46,6 +63,13 @@ public class GlobalExceptionHandler {
     }
 
     // ── @Valid failures on @RequestBody ──────────────────────────────── 400
+    /**
+     * Handles the use-case request.
+     *
+     * @param ex ex value
+     * @param request request payload
+     * @return handler result
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handle(MethodArgumentNotValidException ex,
                                                 HttpServletRequest request) {
@@ -72,6 +96,13 @@ public class GlobalExceptionHandler {
     }
 
     // ── @Valid failures on @RequestParam / @PathVariable ─────────────── 400
+    /**
+     * Handles the use-case request.
+     *
+     * @param ex ex value
+     * @param request request payload
+     * @return handler result
+     */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ErrorResponse> handle(ConstraintViolationException ex,
                                                 HttpServletRequest request) {
@@ -104,6 +135,13 @@ public class GlobalExceptionHandler {
 
     // ── Enum / type mismatch in URL parameters ────────────────────────── 400
     // Example: ?status=INVALID_STATUS → valueOf() throws IllegalArgumentException
+    /**
+     * Handles the use-case request.
+     *
+     * @param ex ex value
+     * @param request request payload
+     * @return handler result
+     */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handle(MethodArgumentTypeMismatchException ex,
                                                 HttpServletRequest request) {
@@ -125,6 +163,13 @@ public class GlobalExceptionHandler {
 
     // ── Enum parsing in filter controllers ───────────────────────────── 400
     // Example: ChangeStatus.valueOf("INVALID") in FilterChangesController
+    /**
+     * Handles the use-case request.
+     *
+     * @param ex ex value
+     * @param request request payload
+     * @return handler result
+     */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handle(IllegalArgumentException ex, HttpServletRequest request) {
         log.warn("Invalid argument path={}: {}", request.getRequestURI(), ex.getMessage());
@@ -133,6 +178,13 @@ public class GlobalExceptionHandler {
     }
 
     // ── Malformed JSON body ───────────────────────────────────────────── 400
+    /**
+     * Handles the use-case request.
+     *
+     * @param ex ex value
+     * @param request request payload
+     * @return handler result
+     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handle(HttpMessageNotReadableException ex,
                                                 HttpServletRequest request) {
@@ -145,6 +197,13 @@ public class GlobalExceptionHandler {
     }
 
     // ── DB unique constraint violation ────────────────────────────────── 409
+    /**
+     * Handles the use-case request.
+     *
+     * @param ex ex value
+     * @param request request payload
+     * @return handler result
+     */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handle(DataIntegrityViolationException ex,
                                                 HttpServletRequest request) {
@@ -158,6 +217,13 @@ public class GlobalExceptionHandler {
     }
 
     // ── Spring Security: role-based access denial ─────────────────────── 403
+    /**
+     * Handles the use-case request.
+     *
+     * @param ex ex value
+     * @param request request payload
+     * @return handler result
+     */
     @ExceptionHandler(AuthorizationDeniedException.class)
     public ResponseEntity<ErrorResponse> handle(AuthorizationDeniedException ex, HttpServletRequest request) {
         log.warn("Access denied path={}: {}", request.getRequestURI(), ex.getMessage());
@@ -170,6 +236,13 @@ public class GlobalExceptionHandler {
 
     // ── Unhandled exceptions (bugs) ───────────────────────────────────── 500
     // Stack trace is intentional here — these are unexpected and need investigation.
+    /**
+     * Handles the use-case request.
+     *
+     * @param ex ex value
+     * @param request request payload
+     * @return handler result
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handle(Exception ex, HttpServletRequest request) {
         log.error("Unhandled exception path={} [{}]: {}",

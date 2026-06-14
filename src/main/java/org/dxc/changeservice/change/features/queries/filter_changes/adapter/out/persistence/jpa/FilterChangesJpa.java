@@ -19,13 +19,13 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
-
-@Repository
 /**
  * Outbound adapter supporting the filter changes jpa feature.
  *
  * @author SAADEN Yassin
  */
+
+@Repository
 public class FilterChangesJpa implements IFilterChanges {
     private static final Map<String, String> CHANGE_SORT_FIELDS = Map.of(
             "createdAt", "createdAt",
@@ -39,10 +39,22 @@ public class FilterChangesJpa implements IFilterChanges {
     private static final SortQuery DEFAULT_CHANGE_SORT = SortQuery.desc("createdAt");
 
     private final IChangeJpaRepository jpaRepository;
+    /**
+     * Creates a FilterChangesJpa instance.
+     *
+     * @param jpaRepository jpa repository value
+     */
 
     public FilterChangesJpa(IChangeJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
+    /**
+     * Applies the supplied filter to the read model.
+     *
+     * @param filter filter criteria
+     * @param req req value
+     * @return result
+     */
 
     @Override
     @Transactional(readOnly = true)

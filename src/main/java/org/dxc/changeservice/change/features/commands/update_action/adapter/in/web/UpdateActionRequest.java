@@ -6,7 +6,11 @@ import org.dxc.changeservice.change.domain.policy.DomainConstraints;
 /**
  * Inbound adapter that triggers the update action request use case.
  *
+ * @param title title text
+ * @param description description text
+ * @param rollbackPlan rollback plan text
  * @author SAADEN Yassin
+ *
  */
 public record UpdateActionRequest(
         @Size(max = DomainConstraints.TITLE_MAX_LENGTH, message = DomainConstraints.TITLE_MAX_LENGTH_EXCEEDED_MESSAGE)

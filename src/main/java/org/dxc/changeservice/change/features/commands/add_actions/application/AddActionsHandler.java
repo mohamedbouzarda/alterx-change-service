@@ -24,11 +24,23 @@ import java.util.UUID;
 public class AddActionsHandler implements IAddActionsHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
+    /**
+     * Creates a AddActionsHandler instance.
+     *
+     * @param changeRepository change repository value
+     * @param eventPublisher event publisher value
+     */
 
     public AddActionsHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
         this.eventPublisher = eventPublisher;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     * @return handler result
+     */
 
     @Override
     public List<UUID> handle(AddActionsCommand command) {

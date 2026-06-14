@@ -16,12 +16,23 @@ import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 public class CancelChangeHandler implements ICancelChangeHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
+    /**
+     * Creates a CancelChangeHandler instance.
+     *
+     * @param changeRepository change repository value
+     * @param eventPublisher event publisher value
+     */
 
     public CancelChangeHandler(IChangeRepository changeRepository,
                                IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
         this.eventPublisher = eventPublisher;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
     @Override
     public void handle(CancelChangeCommand command) {

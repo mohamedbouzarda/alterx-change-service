@@ -19,6 +19,11 @@ public final class InvalidValueObjectException extends AbstractDomainException {
      *
      * @return 422 Unprocessable Entity
      */
+    /**
+     * Returns the http status.
+     *
+     * @return http status value
+     */
     @Override
     public int getHttpStatus() {
         return 422;

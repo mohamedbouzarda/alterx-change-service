@@ -20,6 +20,13 @@ public class ChangeDomainToDto {
     // From domain aggregate (detail endpoints)
     // -------------------------------------------------------------------------
 
+    /**
+     * Maps the aggregate to a detail response.
+     *
+     * @param change change value
+     * @param user user value
+     * @return mapped value
+     */
     public static ChangeDetailResponse toDetailResponse(Change change, UserResponse user) {
         return new ChangeDetailResponse(
                 change.getId(),

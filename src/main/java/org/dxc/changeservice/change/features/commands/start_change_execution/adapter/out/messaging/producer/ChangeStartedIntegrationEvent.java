@@ -6,17 +6,20 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 
 import java.time.Instant;
 import java.util.UUID;
-
 /**
- * Consumed by: Notification Service (tell team leads they have pending work to be assigned).
- */
-@Builder
-@PublishToOutbox(domainEvent = ChangeStartedEvent.class, eventType = "CHANGE_EXECUTION_STARTED")
-/**
- * Outbound adapter supporting the change started integration event feature.
+ * Integration event payload for change started.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param changeKey change business key
+ * @param title title text
+ * @param changeLeadId Change Lead identifier
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
  */
+
+@Builder
+@PublishToOutbox(domainEvent = ChangeStartedEvent.class, eventType = "CHANGE_EXECUTION_STARTED")
 public record ChangeStartedIntegrationEvent(
         UUID eventId,
         UUID changeId,
@@ -25,6 +28,12 @@ public record ChangeStartedIntegrationEvent(
         String changeLeadId,
         Instant occurredOn
 ) {
+    /**
+     * Creates the integration event from the domain event.
+     *
+     * @param changeStartedEvent change started event value
+     * @return predicate built from the filter
+     */
     public static ChangeStartedIntegrationEvent fromDomainEvent(ChangeStartedEvent changeStartedEvent) {
         return ChangeStartedIntegrationEvent.builder()
                 .eventId(changeStartedEvent.getEventId())

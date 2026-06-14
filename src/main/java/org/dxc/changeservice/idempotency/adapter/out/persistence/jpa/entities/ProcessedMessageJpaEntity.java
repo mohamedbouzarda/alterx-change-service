@@ -13,6 +13,9 @@ import java.time.Instant;
  * A row here means the message has already been successfully processed.
  * The primary key constraint prevents duplicate insertions under concurrent access.
  */
+/**
+ * JPA entity mapping for processed message persistence.
+ */
 @Entity
 @Table(name = "processed_messages")
 @Getter

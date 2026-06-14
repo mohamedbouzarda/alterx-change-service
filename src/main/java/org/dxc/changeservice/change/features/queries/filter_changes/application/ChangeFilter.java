@@ -12,7 +12,21 @@ import java.time.Instant;
  * This record is pure Java — zero QueryDSL, zero Spring. The infrastructure
  * layer is responsible for translating this into a database predicate.
  *
+ * @param status lifecycle status
+ * @param riskLevel derived risk level
+ * @param riskScoreMin minimum risk score filter
+ * @param riskScoreMax maximum risk score filter
+ * @param probability risk probability input
+ * @param impactLevel risk impact input
+ * @param changeLeadId Change Lead identifier
+ * @param titleContains case-insensitive title search term
+ * @param descriptionContains case-insensitive description search term
+ * @param submittedAfter inclusive lower supplier submission timestamp filter
+ * @param submittedBefore inclusive upper supplier submission timestamp filter
+ * @param createdAfter inclusive lower creation timestamp filter
+ * @param createdBefore inclusive upper creation timestamp filter
  * @author SAADEN Yassin
+ *
  */
 public record ChangeFilter(
         ChangeStatus status,
@@ -29,6 +43,11 @@ public record ChangeFilter(
         Instant createdAfter,
         Instant createdBefore
 ) {
+    /**
+     * Creates a filter with no criteria applied.
+     *
+     * @return empty change filter
+     */
     public static ChangeFilter empty() {
         return new ChangeFilter(
                 null,
@@ -46,10 +65,18 @@ public record ChangeFilter(
                 null);
     }
 
+    /**
+     * Starts a builder for change filters.
+     *
+     * @return change filter builder
+     */
     public static Builder builder() {
         return new Builder();
     }
 
+    /**
+     * Builder for optional change filter criteria.
+     */
     public static final class Builder {
         private ChangeStatus status;
         private RiskLevel riskLevel;
@@ -65,71 +92,154 @@ public record ChangeFilter(
         private Instant createdAfter;
         private Instant createdBefore;
 
+        /**
+         * Filters changes by lifecycle status.
+         *
+         * @param value change status
+         * @return this builder
+         */
         public Builder status(ChangeStatus value) {
             this.status = value;
             return this;
         }
 
+        /**
+         * Filters changes by derived risk level.
+         *
+         * @param value risk level
+         * @return this builder
+         */
         public Builder riskLevel(RiskLevel value) {
             this.riskLevel = value;
             return this;
         }
 
+        /**
+         * Filters changes with a risk score greater than or equal to the value.
+         *
+         * @param value minimum risk score
+         * @return this builder
+         */
         public Builder riskScoreMin(Integer value) {
             this.riskScoreMin = value;
             return this;
         }
 
+        /**
+         * Filters changes with a risk score less than or equal to the value.
+         *
+         * @param value maximum risk score
+         * @return this builder
+         */
         public Builder riskScoreMax(Integer value) {
             this.riskScoreMax = value;
             return this;
         }
 
+        /**
+         * Filters changes by risk probability.
+         *
+         * @param value probability
+         * @return this builder
+         */
         public Builder probability(Probability value) {
             this.probability = value;
             return this;
         }
 
+        /**
+         * Filters changes by risk impact level.
+         *
+         * @param value impact level
+         * @return this builder
+         */
         public Builder impactLevel(ImpactLevel value) {
             this.impactLevel = value;
             return this;
         }
 
+        /**
+         * Filters changes by owning Change Lead.
+         *
+         * @param value Change Lead identifier
+         * @return this builder
+         */
         public Builder changeLeadId(String value) {
             this.changeLeadId = value;
             return this;
         }
 
+        /**
+         * Filters changes whose title contains the provided text.
+         *
+         * @param value title search text
+         * @return this builder
+         */
         public Builder titleContains(String value) {
             this.titleContains = value;
             return this;
         }
 
+        /**
+         * Filters changes whose description contains the provided text.
+         *
+         * @param value description search text
+         * @return this builder
+         */
         public Builder descriptionContains(String value) {
             this.descriptionContains = value;
             return this;
         }
 
+        /**
+         * Filters changes submitted on or after the given timestamp.
+         *
+         * @param value lower submitted timestamp
+         * @return this builder
+         */
         public Builder submittedAfter(Instant value) {
             this.submittedAfter = value;
             return this;
         }
 
+        /**
+         * Filters changes submitted on or before the given timestamp.
+         *
+         * @param value upper submitted timestamp
+         * @return this builder
+         */
         public Builder submittedBefore(Instant value) {
             this.submittedBefore = value;
             return this;
         }
 
+        /**
+         * Filters changes created on or after the given timestamp.
+         *
+         * @param value lower creation timestamp
+         * @return this builder
+         */
         public Builder createdAfter(Instant value) {
             this.createdAfter = value;
             return this;
         }
 
+        /**
+         * Filters changes created on or before the given timestamp.
+         *
+         * @param value upper creation timestamp
+         * @return this builder
+         */
         public Builder createdBefore(Instant value) {
             this.createdBefore = value;
             return this;
         }
 
+        /**
+         * Builds the change filter.
+         *
+         * @return change filter
+         */
         public ChangeFilter build() {
             return new ChangeFilter(
                     status,

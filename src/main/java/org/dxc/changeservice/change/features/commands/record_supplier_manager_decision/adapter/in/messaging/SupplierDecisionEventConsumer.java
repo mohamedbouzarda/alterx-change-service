@@ -15,22 +15,32 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
-
-@Component
 /**
  * Inbound adapter that triggers the supplier decision event consumer use case.
  *
  * @author SAADEN Yassin
  */
+
+@Component
 public class SupplierDecisionEventConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(SupplierDecisionEventConsumer.class);
 
     private final IRecordSupplierManagerDecisionHandler handler;
+    /**
+     * Creates a SupplierDecisionEventConsumer instance.
+     *
+     * @param handler handler value
+     */
 
     public SupplierDecisionEventConsumer(IRecordSupplierManagerDecisionHandler handler) {
         this.handler = handler;
     }
+    /**
+     * Consumes a supplier manager decision event.
+     *
+     * @param message message value
+     */
 
     @RetryableTopic(
             attempts = "3",
@@ -45,6 +55,11 @@ public class SupplierDecisionEventConsumer {
                     "spring.json.value.default.type=org.dxc.changeservice.change.features.commands.record_supplier_manager_decision.adapter.in.messaging.SupplierManagerDecisionMessage"
             }
     )
+    /**
+     * Records the supplier manager decision from the consumed event.
+     *
+     * @param message message value
+     */
     @IdempotentConsumer(key = "'supplier-decision-' + #p0.eventId()")
     @Transactional
     public void onSupplierDecision(@Valid SupplierManagerDecisionMessage message) {

@@ -13,6 +13,9 @@ import org.hibernate.annotations.SQLRestriction;
 
 import java.time.Instant;
 import java.util.*;
+/**
+ * JPA entity mapping for change persistence.
+ */
 
 @Entity
 @Table(name = "changes")

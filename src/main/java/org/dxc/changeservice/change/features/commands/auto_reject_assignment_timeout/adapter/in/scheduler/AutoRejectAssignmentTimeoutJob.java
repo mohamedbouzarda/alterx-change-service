@@ -6,21 +6,29 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-
-@Component
 /**
  * Inbound adapter that triggers the auto reject assignment timeout job use case.
  *
  * @author SAADEN Yassin
  */
+
+@Component
 public class AutoRejectAssignmentTimeoutJob {
     private static final Logger log = LoggerFactory.getLogger(AutoRejectAssignmentTimeoutJob.class);
 
     private final IAutoRejectAssignmentTimeoutHandler handler;
+    /**
+     * Creates a AutoRejectAssignmentTimeoutJob instance.
+     *
+     * @param handler handler value
+     */
 
     public AutoRejectAssignmentTimeoutJob(IAutoRejectAssignmentTimeoutHandler handler) {
         this.handler = handler;
     }
+    /**
+     * Triggers automatic rejection for expired team review assignments.
+     */
 
     @Scheduled(fixedDelayString = "${scheduler.auto-reject-actions.delay-ms:100000}")
     @SchedulerLock(name = "ActionReviewTimeoutJob", lockAtMostFor = "PT55S", lockAtLeastFor = "PT30S")

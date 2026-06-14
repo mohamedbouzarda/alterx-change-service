@@ -21,23 +21,35 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+/**
+ * Web adapter exposing the send to team review use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
-/**
- * Web adapter exposing the send to team review use case.
- *
- * @author SAADEN Yassin
- */
 public class SendToTeamReviewController {
     private final ISendToTeamReviewHandler sendToTeamReviewHandler;
+    /**
+     * Creates a SendToTeamReviewController instance.
+     *
+     * @param sendToTeamReviewHandler send to team review handler value
+     */
 
     public SendToTeamReviewController(ISendToTeamReviewHandler sendToTeamReviewHandler) {
         this.sendToTeamReviewHandler = sendToTeamReviewHandler;
     }
+    /**
+     * Handles a request to send a change to team review.
+     *
+     * @param changeId change aggregate identifier
+     * @param jwt authenticated user JWT
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Send a change to team review",
@@ -49,6 +61,14 @@ public class SendToTeamReviewController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the send to team review operation.
+     *
+     * @param changeId change id value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PostMapping("/{changeId}/send-to-team-review")
     public ResponseEntity<Void> sendToTeamReview(@PathVariable UUID changeId,
                                                  @AuthenticationPrincipal Jwt jwt) {

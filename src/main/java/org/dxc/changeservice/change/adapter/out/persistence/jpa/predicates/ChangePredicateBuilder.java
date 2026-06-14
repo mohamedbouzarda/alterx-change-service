@@ -18,6 +18,12 @@ public final class ChangePredicateBuilder {
 
     private ChangePredicateBuilder() {}
 
+    /**
+     * Builds a predicate from the supplied filter.
+     *
+     * @param filter filter criteria
+     * @return predicate built from the filter
+     */
     public static Predicate from(ChangeFilter filter) {
         if (filter == null) return null;
 

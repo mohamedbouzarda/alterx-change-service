@@ -30,9 +30,10 @@ import javax.sql.DataSource;
 public class ShedLockConfig {
 
     /**
-     * Uses the same DataSource as JPA — no extra DB connection needed.
-     * usingDbTime() ensures the lock expiry uses the DB clock,
-     * not the pod's local clock (which may drift between pods).
+     * Creates a JDBC-backed lock provider using the same database clock as the application.
+     *
+     * @param dataSource application data source used by ShedLock
+     * @return configured lock provider
      */
     @Bean
     public LockProvider lockProvider(DataSource dataSource) {

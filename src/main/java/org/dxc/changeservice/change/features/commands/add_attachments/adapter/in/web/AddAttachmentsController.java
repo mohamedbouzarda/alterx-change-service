@@ -26,23 +26,36 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+/**
+ * Web adapter exposing the add attachments use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Tag(name = "Attachments", description = "Operations for creating and managing change attachments.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
-/**
- * Web adapter exposing the add attachments use case.
- *
- * @author SAADEN Yassin
- */
 public class AddAttachmentsController {
     private final IAddAttachmentsHandler handler;
+    /**
+     * Creates a AddAttachmentsController instance.
+     *
+     * @param handler handler value
+     */
 
     public AddAttachmentsController(IAddAttachmentsHandler handler) {
         this.handler = handler;
     }
+    /**
+     * Handles the add attachments request.
+     *
+     * @param changeId change aggregate identifier
+     * @param files files value
+     * @param jwt authenticated user JWT
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Upload multiple change attachments",
@@ -54,6 +67,15 @@ public class AddAttachmentsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the add attachments operation.
+     *
+     * @param changeId change id value
+     * @param files files value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PostMapping(path = "/{changeId}/attachments/bulk", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<List<UUID>> addAttachments(@PathVariable UUID changeId,
                                                      @ValidFiles @RequestPart("files") MultipartFile[] files,

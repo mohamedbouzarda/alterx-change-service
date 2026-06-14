@@ -7,7 +7,12 @@ import org.dxc.changeservice.change.domain.policy.DomainConstraints;
 /**
  * Inbound adapter that triggers the supplier manager decision message use case.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param decision recorded review decision
+ * @param justification decision justification text
  * @author SAADEN Yassin
+ *
  */
 public record SupplierManagerDecisionMessage(
         @NotNull(message = "Supplier decision event ID must not be null.")

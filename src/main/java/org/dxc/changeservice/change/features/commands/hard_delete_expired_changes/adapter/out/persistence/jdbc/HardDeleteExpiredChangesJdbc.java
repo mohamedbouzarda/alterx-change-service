@@ -5,23 +5,34 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-
-@Repository
 /**
  * Outbound adapter supporting the hard delete expired changes jdbc feature.
  *
  * @author SAADEN Yassin
  */
+
+@Repository
 public class HardDeleteExpiredChangesJdbc
         implements IHardDeleteExpiredChanges {
 
     private static final Logger log = LoggerFactory.getLogger(HardDeleteExpiredChangesJdbc.class);
 
     private final JdbcTemplate jdbcTemplate;
+    /**
+     * Creates a HardDeleteExpiredChangesJdbc instance.
+     *
+     * @param jdbcTemplate jdbc template value
+     */
 
     public HardDeleteExpiredChangesJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
+    /**
+     * Permanently deletes soft-deleted changes past the retention window.
+     *
+     * @param retentionDays retention days value
+     * @return result
+     */
 
     @Override
     public int hardDelete(int retentionDays) {

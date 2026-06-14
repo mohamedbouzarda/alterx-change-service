@@ -12,10 +12,20 @@ public class HardDeleteExpiredChangesHandler
         implements IHardDeleteExpiredChangesHandler {
 
     private final IHardDeleteExpiredChanges hardDeleteExpiredChanges;
+    /**
+     * Creates a HardDeleteExpiredChangesHandler instance.
+     *
+     * @param hardDeleteExpiredChanges hard delete expired changes value
+     */
 
     public HardDeleteExpiredChangesHandler(IHardDeleteExpiredChanges hardDeleteExpiredChanges) {
         this.hardDeleteExpiredChanges = hardDeleteExpiredChanges;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
     @Override
     public void handle(HardDeleteExpiredChangesCommand command) {

@@ -10,7 +10,11 @@ import java.time.Instant;
 /**
  * Inbound adapter that triggers the change execution started message use case.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
+ *
  */
 public record ChangeExecutionStartedMessage(
         @NotNull(message = "Execution started event ID must not be null.")

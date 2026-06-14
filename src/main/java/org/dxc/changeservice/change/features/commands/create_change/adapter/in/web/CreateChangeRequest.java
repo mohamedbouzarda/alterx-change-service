@@ -11,7 +11,12 @@ import org.dxc.changeservice.change.domain.enums.Probability;
 /**
  * Inbound adapter that triggers the create change request use case.
  *
+ * @param title title text
+ * @param description description text
+ * @param probability risk probability input
+ * @param impactLevel risk impact input
  * @author SAADEN Yassin
+ *
  */
 public record CreateChangeRequest(
         @NotNull(message = DomainConstraints.TITLE_NOT_NULL_MESSAGE)

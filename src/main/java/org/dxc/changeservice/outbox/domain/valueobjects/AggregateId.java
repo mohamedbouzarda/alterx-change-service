@@ -43,18 +43,33 @@ public final class AggregateId<T> {
     public T value() {
         return value;
     }
-
+    /**
+     * Compares this object with another value for equality.
+     *
+     * @param o o value
+     * @return result
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof AggregateId<?> aggregateId)) return false;
         return Objects.equals(value, aggregateId.value);
     }
+    /**
+     * Returns a hash code consistent with equality.
+     *
+     * @return result
+     */
 
     @Override
     public int hashCode() {
         return Objects.hashCode(value);
     }
+    /**
+     * Returns a diagnostic string representation.
+     *
+     * @return mapped value
+     */
 
     @Override
     public String toString() {

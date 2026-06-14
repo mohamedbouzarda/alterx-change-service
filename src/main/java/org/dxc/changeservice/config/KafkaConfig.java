@@ -10,12 +10,20 @@ import org.springframework.kafka.core.*;
 import org.springframework.kafka.listener.ContainerProperties;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.FixedBackOff;
+/**
+ * Configuration for kafka.
+ */
 
 @Configuration
 @EnableConfigurationProperties({KafkaProperties.class, KafkaTopicProperties.class})
 public class KafkaConfig {
 
     private final KafkaProperties kafkaProperties;
+    /**
+     * Creates a KafkaConfig instance.
+     *
+     * @param kafkaProperties kafka properties value
+     */
 
     public KafkaConfig(KafkaProperties kafkaProperties) {
         this.kafkaProperties = kafkaProperties;
@@ -24,11 +32,20 @@ public class KafkaConfig {
     // =========================================================================
     // Producer
     // =========================================================================
-
+    /**
+     * Creates the Kafka producer factory used by the outbox relay.
+     *
+     * @return result
+     */
     @Bean
     public ProducerFactory<String, String> producerFactory() {
         return new DefaultKafkaProducerFactory<>(kafkaProperties.buildProducerProperties());
     }
+    /**
+     * Creates the Kafka template used to publish integration events.
+     *
+     * @return result
+     */
 
     @Bean
     public KafkaTemplate<String, String> kafkaTemplate() {
@@ -40,11 +57,20 @@ public class KafkaConfig {
     // =========================================================================
     // Consumer
     // =========================================================================
-
+    /**
+     * Creates the Kafka consumer factory used by inbound adapters.
+     *
+     * @return result
+     */
     @Bean
     public ConsumerFactory<String, Object> consumerFactory() {
         return new DefaultKafkaConsumerFactory<>(kafkaProperties.buildConsumerProperties());
     }
+    /**
+     * Creates the Kafka listener container factory for validated consumers.
+     *
+     * @return result
+     */
 
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, Object> kafkaListenerContainerFactory() {

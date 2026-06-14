@@ -16,6 +16,12 @@ public final class ChangeProjectionToDto {
     // -------------------------------------------------------------------------
     // From projection (list endpoints — avoids loading full object graph)
     // -------------------------------------------------------------------------
+    /**
+     * Maps the projection to a summary response.
+     *
+     * @param projection query projection
+     * @return mapped value
+     */
     public static ChangeSummaryResponse toSummaryResponse(ChangeSummaryProjection projection) {
         return new ChangeSummaryResponse(
                 projection.getId(),

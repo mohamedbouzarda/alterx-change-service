@@ -6,18 +6,22 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 
 import java.time.Instant;
 import java.util.UUID;
-
 /**
- * Fired each time a single Team Lead is assigned to an Action.
- * Consumed by: Notification Service (auto-notify the team lead immediately if preference is set).
- */
-@Builder
-@PublishToOutbox(domainEvent = TeamLeadAssignedToActionEvent.class, eventType = "TEAM_LEAD_ASSIGNED_TO_ACTION")
-/**
- * Outbound adapter supporting the team lead assigned to action integration event feature.
+ * Integration event payload for team lead assigned to action.
+ * <p>
+ * Consumed by downstream services through the transactional outbox relay.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param changeKey change business key
+ * @param actionId action identifier
+ * @param teamLeadId Team Lead identifier
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
  */
+
+@Builder
+@PublishToOutbox(domainEvent = TeamLeadAssignedToActionEvent.class, eventType = "TEAM_LEAD_ASSIGNED_TO_ACTION")
 public record TeamLeadAssignedToActionIntegrationEvent(
         UUID eventId,
         UUID changeId,
@@ -26,6 +30,12 @@ public record TeamLeadAssignedToActionIntegrationEvent(
         String teamLeadId,
         Instant occurredOn
 ) {
+    /**
+     * Creates the integration event from the domain event.
+     *
+     * @param teamLeadAssignedToActionEvent team lead assigned to action event value
+     * @return predicate built from the filter
+     */
     public static TeamLeadAssignedToActionIntegrationEvent fromDomainEvent(TeamLeadAssignedToActionEvent teamLeadAssignedToActionEvent) {
         return TeamLeadAssignedToActionIntegrationEvent.builder()
                 .eventId(teamLeadAssignedToActionEvent.getEventId())

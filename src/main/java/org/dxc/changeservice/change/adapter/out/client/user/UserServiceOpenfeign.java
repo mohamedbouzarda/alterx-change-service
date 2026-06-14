@@ -10,17 +10,30 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+/**
+ * Contract for user service openfeign.
+ */
 
 @Component
 public class UserServiceOpenfeign implements IUserService {
 
     private static final Logger log = LoggerFactory.getLogger(UserServiceOpenfeign.class);
     private final UserServiceOpenfeignClient userServiceOpenfeignClient;
+    /**
+     * Creates a UserServiceOpenfeign instance.
+     *
+     * @param userServiceOpenfeignClient user service openfeign client value
+     */
 
     public UserServiceOpenfeign(UserServiceOpenfeignClient userServiceOpenfeignClient) {
         this.userServiceOpenfeignClient = userServiceOpenfeignClient;
     }
-
+    /**
+     * Finds a user summary by its identifier.
+     *
+     * @param userId user id value
+     * @return result
+     */
     @CircuitBreaker(name = "user-service_findUserById", fallbackMethod = "fallbackFindUserById")
     @Retry(name = "user-service_findUserById", fallbackMethod = "fallbackFindUserById")
     @RateLimiter(name = "user-service_findUserById", fallbackMethod = "fallbackFindUserById")
@@ -28,10 +41,10 @@ public class UserServiceOpenfeign implements IUserService {
     public Optional<UserResponse> findUserById(String userId) {
         return userServiceOpenfeignClient.findUserById(userId);
     }
-
     /**
      * Fallback method. The signature must match the parent method + a Throwable parameter.
      */
+
     public Optional<UserResponse> fallbackFindUserById(String userId, Throwable t) {
         log.warn("User Service unavailable (Reason: {}) — returning empty for userId={}. " +
                 "Names will be null in the response.", t.getMessage(), userId);

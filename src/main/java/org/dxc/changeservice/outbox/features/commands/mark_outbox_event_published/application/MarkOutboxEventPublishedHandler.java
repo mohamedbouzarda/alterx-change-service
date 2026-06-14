@@ -12,10 +12,20 @@ import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundExc
  */
 public class MarkOutboxEventPublishedHandler implements IMarkOutboxEventPublishedHandler {
     private final IOutboxEventRepository outboxEventRepository;
+    /**
+     * Creates a MarkOutboxEventPublishedHandler instance.
+     *
+     * @param outboxEventRepository outbox event repository value
+     */
 
     public MarkOutboxEventPublishedHandler(IOutboxEventRepository outboxEventRepository) {
         this.outboxEventRepository = outboxEventRepository;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
     @Override
     public void handle(MarkOutboxEventPublishedCommand command) {

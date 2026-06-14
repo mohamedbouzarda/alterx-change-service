@@ -21,23 +21,35 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+/**
+ * Web adapter exposing the submit to supplier manager use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
-/**
- * Web adapter exposing the submit to supplier manager use case.
- *
- * @author SAADEN Yassin
- */
 public class SubmitToSupplierManagerController {
     private final ISubmitToSupplierManagerHandler submitToSupplierManagerHandler;
+    /**
+     * Creates a SubmitToSupplierManagerController instance.
+     *
+     * @param submitToSupplierManagerHandler submit to supplier manager handler value
+     */
 
     public SubmitToSupplierManagerController(ISubmitToSupplierManagerHandler submitToSupplierManagerHandler) {
         this.submitToSupplierManagerHandler = submitToSupplierManagerHandler;
     }
+    /**
+     * Handles the submit to supplier manager request.
+     *
+     * @param changeId change aggregate identifier
+     * @param jwt authenticated user JWT
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Submit a change to the supplier manager",
@@ -49,6 +61,14 @@ public class SubmitToSupplierManagerController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the submit to supplier manager operation.
+     *
+     * @param changeId change id value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PostMapping("/{changeId}/submit-to-supplier-manager")
     public ResponseEntity<Void> submitToSupplierManager(@PathVariable UUID changeId,
                                                         @AuthenticationPrincipal Jwt jwt) {

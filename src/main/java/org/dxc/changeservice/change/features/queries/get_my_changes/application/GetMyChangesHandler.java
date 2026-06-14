@@ -14,10 +14,21 @@ import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
 public class GetMyChangesHandler implements IGetMyChangesHandler {
 
     private final IGetMyChanges getMyChanges;
+    /**
+     * Creates a GetMyChangesHandler instance.
+     *
+     * @param myChangesReadModel my changes read model value
+     */
 
     public GetMyChangesHandler(IGetMyChanges myChangesReadModel) {
         this.getMyChanges = myChangesReadModel;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param query query value
+     * @return handler result
+     */
 
     @Override
     public PageResponse<ChangeSummaryResponse> handle(GetMyChangesQuery query) {

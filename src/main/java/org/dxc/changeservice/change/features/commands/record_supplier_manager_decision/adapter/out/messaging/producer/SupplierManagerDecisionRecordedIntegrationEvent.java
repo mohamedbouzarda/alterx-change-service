@@ -6,18 +6,22 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 
 import java.time.Instant;
 import java.util.UUID;
-
 /**
- * Consumed by: Notification Service (tell Change Lead the outcome).
- * Decision values: "APPROVED" | "REJECTED" | "REQUEST_REWORK"
- */
-@Builder
-@PublishToOutbox(domainEvent = SupplierManagerDecisionRecordedEvent.class, eventType = "SUPPLIER_MANAGER_DECISION_RECORDED")
-/**
- * Outbound adapter supporting the supplier manager decision recorded integration event feature.
+ * Integration event payload for supplier manager decision recorded.
+ * <p>
+ * Consumed by downstream services through the transactional outbox relay.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param changeKey change business key
+ * @param decision recorded review decision
+ * @param justification decision justification text
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
  */
+
+@Builder
+@PublishToOutbox(domainEvent = SupplierManagerDecisionRecordedEvent.class, eventType = "SUPPLIER_MANAGER_DECISION_RECORDED")
 public record SupplierManagerDecisionRecordedIntegrationEvent(
         UUID eventId,
         UUID changeId,
@@ -26,6 +30,12 @@ public record SupplierManagerDecisionRecordedIntegrationEvent(
         String justification,
         Instant occurredOn
 ) {
+    /**
+     * Creates the integration event from the domain event.
+     *
+     * @param supplierManagerDecisionRecordedEvent supplier manager decision recorded event value
+     * @return predicate built from the filter
+     */
     public static SupplierManagerDecisionRecordedIntegrationEvent fromDomainEvent(SupplierManagerDecisionRecordedEvent supplierManagerDecisionRecordedEvent) {
         return SupplierManagerDecisionRecordedIntegrationEvent.builder()
                 .eventId(supplierManagerDecisionRecordedEvent.getEventId())

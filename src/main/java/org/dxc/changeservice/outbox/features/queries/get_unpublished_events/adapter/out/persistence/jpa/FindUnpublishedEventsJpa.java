@@ -8,20 +8,31 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-
-@Repository
 /**
  * Outbound adapter supporting the find unpublished events feature.
  *
  * @author SAADEN Yassin
  */
+
+@Repository
 public class FindUnpublishedEventsJpa implements IFindUnpublishedEvents {
 
     private final IOutboxJpaRepository jpaRepository;
+    /**
+     * Creates a FindUnpublishedEventsJpa instance.
+     *
+     * @param jpaRepository jpa repository value
+     */
 
     public FindUnpublishedEventsJpa(IOutboxJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
+    /**
+     * Finds unpublished outbox events up to the requested limit.
+     *
+     * @param limit limit value
+     * @return result
+     */
 
     @Override
     public List<OutboxEvent> findUnpublished(int limit) {

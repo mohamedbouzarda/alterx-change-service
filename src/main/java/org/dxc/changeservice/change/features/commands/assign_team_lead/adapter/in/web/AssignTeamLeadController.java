@@ -19,23 +19,37 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+/**
+ * Web adapter exposing the assign team lead use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Tag(name = "Review Assignments", description = "Operations for assigning team leads and recording review decisions.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
-/**
- * Web adapter exposing the assign team lead use case.
- *
- * @author SAADEN Yassin
- */
 public class AssignTeamLeadController {
     private final IAssignTeamLeadHandler assignTeamLeadHandler;
+    /**
+     * Creates a AssignTeamLeadController instance.
+     *
+     * @param assignTeamLeadHandler assign team lead handler value
+     */
 
     public AssignTeamLeadController(IAssignTeamLeadHandler assignTeamLeadHandler) {
         this.assignTeamLeadHandler = assignTeamLeadHandler;
     }
+    /**
+     * Handles the assign team lead request.
+     *
+     * @param changeId change aggregate identifier
+     * @param actionId action identifier
+     * @param request request payload
+     * @param jwt authenticated user JWT
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Assign a team lead to review an action",
@@ -47,6 +61,16 @@ public class AssignTeamLeadController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the assign team lead operation.
+     *
+     * @param changeId change id value
+     * @param actionId action id value
+     * @param request request value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PostMapping("/{changeId}/actions/{actionId}/team-lead-assignment")
     public ResponseEntity<Void> assignTeamLead(@PathVariable UUID changeId,
                                                @PathVariable UUID actionId,

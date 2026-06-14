@@ -9,6 +9,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+/**
+ * Inbound adapter that triggers the hard delete expired changes job use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Component
 @ConditionalOnProperty(
@@ -17,18 +22,21 @@ import org.springframework.stereotype.Component;
         havingValue = "true",
         matchIfMissing = true
 )
-/**
- * Inbound adapter that triggers the hard delete expired changes job use case.
- *
- * @author SAADEN Yassin
- */
 public class HardDeleteExpiredChangesJob {
     private static final Logger log = LoggerFactory.getLogger(HardDeleteExpiredChangesJob.class);
 
     private final IHardDeleteExpiredChangesHandler handler;
     private final int retentionDays;
+    /**
+     * Creates a HardDeleteExpiredChangesJob instance.
+     *
+     * @param handler handler value
+     */
 
     public HardDeleteExpiredChangesJob(IHardDeleteExpiredChangesHandler handler,
+    /**
+     * Permanently deletes soft-deleted changes past the retention window.
+     */
                                        @Value("${scheduler.hard-delete-changes.retention.days:30}") int retentionDays
     ) {
         this.handler = handler;
@@ -37,6 +45,9 @@ public class HardDeleteExpiredChangesJob {
 
     @Scheduled(cron = "${scheduler.hard-delete-changes.retention.cron:0 0 2 * * ?}",
             zone = "${scheduler.hard-delete-changes.retention.zone:UTC}")
+    /**
+     * Runs the scheduled hard deletion for expired soft-deleted changes.
+     */
     @SchedulerLock(name = "HardDeleteExpiredChangesJob", lockAtMostFor = "PT10M", lockAtLeastFor = "PT1M")
     public void hardDeleteExpiredChanges() {
         long startedAt = System.nanoTime();

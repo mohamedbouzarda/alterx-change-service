@@ -17,11 +17,22 @@ import org.dxc.changeservice.change.features.commands.submit_to_supplier_manager
 public class SubmitToSupplierManagerHandler implements ISubmitToSupplierManagerHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
+    /**
+     * Creates a SubmitToSupplierManagerHandler instance.
+     *
+     * @param changeRepository change repository value
+     * @param eventPublisher event publisher value
+     */
 
     public SubmitToSupplierManagerHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
         this.eventPublisher = eventPublisher;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
     @Override
     public void handle(SubmitToSupplierManagerCommand command) {

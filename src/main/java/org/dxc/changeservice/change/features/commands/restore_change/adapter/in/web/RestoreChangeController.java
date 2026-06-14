@@ -21,23 +21,35 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+/**
+ * Web adapter exposing the restore change use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
-/**
- * Web adapter exposing the restore change use case.
- *
- * @author SAADEN Yassin
- */
 public class RestoreChangeController {
     private final IRestoreChangeHandler handler;
+    /**
+     * Creates a RestoreChangeController instance.
+     *
+     * @param handler handler value
+     */
 
     public RestoreChangeController(IRestoreChangeHandler handler) {
         this.handler = handler;
     }
+    /**
+     * Handles the restore change request.
+     *
+     * @param changeId change aggregate identifier
+     * @param jwt authenticated user JWT
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Restore a deleted change",
@@ -49,6 +61,14 @@ public class RestoreChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the restore change operation.
+     *
+     * @param changeId change id value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PostMapping("/{changeId}/restore")
     public ResponseEntity<UUID> restoreChange(
             @PathVariable UUID changeId,

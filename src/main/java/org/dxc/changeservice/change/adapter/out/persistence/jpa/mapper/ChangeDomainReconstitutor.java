@@ -27,6 +27,12 @@ public final class ChangeDomainReconstitutor {
 
     private ChangeDomainReconstitutor() {}
 
+    /**
+     * Maps the persistence model back to the domain model.
+     *
+     * @param jpa jpa value
+     * @return mapped value
+     */
     public static Change toDomain(ChangeJpaEntity jpa) {
         return Change.reconstitute(
                 jpa.getId(),

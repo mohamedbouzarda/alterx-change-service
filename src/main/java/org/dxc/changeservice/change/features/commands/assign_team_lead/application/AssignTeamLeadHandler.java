@@ -17,12 +17,23 @@ import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 public class AssignTeamLeadHandler implements IAssignTeamLeadHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
+    /**
+     * Creates a AssignTeamLeadHandler instance.
+     *
+     * @param changeRepository change repository value
+     * @param eventPublisher event publisher value
+     */
 
     public AssignTeamLeadHandler(IChangeRepository changeRepository,
                                  IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
         this.eventPublisher = eventPublisher;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
     @Override
     public void handle(AssignTeamLeadCommand command) {

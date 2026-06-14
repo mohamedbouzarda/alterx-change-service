@@ -9,6 +9,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+/**
+ * Inbound adapter that triggers the cleanup processed messages job use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Component
 @ConditionalOnProperty(
@@ -17,18 +22,22 @@ import org.springframework.stereotype.Component;
         havingValue = "true",
         matchIfMissing = true
 )
-/**
- * Inbound adapter that triggers the cleanup processed messages job use case.
- *
- * @author SAADEN Yassin
- */
 public class CleanupProcessedMessagesJob {
     private static final Logger log = LoggerFactory.getLogger(CleanupProcessedMessagesJob.class);
 
     private final ICleanupProcessedMessagesHandler handler;
     private final int retentionDays;
+    /**
+     * Creates a CleanupProcessedMessagesJob instance.
+     *
+     * @param handler handler value
+     * @param retentionDays retention days value
+     */
 
     public CleanupProcessedMessagesJob(ICleanupProcessedMessagesHandler handler,
+    /**
+     * Removes processed idempotency keys older than the retention cutoff.
+     */
                                        @Value("${idempotency.retention.days:30}") int retentionDays) {
         this.handler = handler;
         this.retentionDays = retentionDays;
@@ -36,6 +45,9 @@ public class CleanupProcessedMessagesJob {
 
     @Scheduled(cron = "${idempotency.retention.cron:0 0 3 * * ?}",
             zone = "${idempotency.retention.zone:UTC}")
+    /**
+     * Runs the scheduled cleanup for old processed message records.
+     */
     @SchedulerLock(name = "CleanupProcessedMessagesJob", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void cleanupProcessedMessages() {
         long startedAt = System.nanoTime();

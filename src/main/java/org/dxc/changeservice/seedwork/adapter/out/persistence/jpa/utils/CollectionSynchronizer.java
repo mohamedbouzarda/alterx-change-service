@@ -38,6 +38,18 @@ public final class CollectionSynchronizer {
 
     private CollectionSynchronizer() {}
 
+    /**
+     * Synchronizes a managed JPA collection with the current domain collection.
+     *
+     * @param <D> domain item type
+     * @param <J> JPA entity type
+     * @param jpaCollection managed JPA collection to update in place
+     * @param domainCollection domain collection containing the desired state
+     * @param jpaIdExtractor extracts the stable identifier from a JPA entity
+     * @param domainIdExtractor extracts the stable identifier from a domain item
+     * @param updater copies mutable domain state into an existing JPA entity
+     * @param creator creates a new JPA entity for a new domain item
+     */
     public static <D, J> void synchronize(
             Collection<J> jpaCollection,
             List<D> domainCollection,

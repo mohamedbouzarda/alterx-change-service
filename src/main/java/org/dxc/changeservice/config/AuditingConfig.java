@@ -9,12 +9,16 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.util.Optional;
 
+/**
+ * Configures Spring Data auditing for entities created or modified by an authenticated user.
+ */
 @Configuration
 public class AuditingConfig {
 
     /**
-     * Extracts the authenticated user's subject from the JWT token
-     * and provides it to Spring Data's @CreatedBy / @LastModifiedBy.
+     * Extracts the authenticated user's subject from the JWT token and exposes it to Spring Data auditing.
+     *
+     * @return auditor provider backed by the current security context
      */
     @Bean
     public AuditorAware<String> auditorAware() {

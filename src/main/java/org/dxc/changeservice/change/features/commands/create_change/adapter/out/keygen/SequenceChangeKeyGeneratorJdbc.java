@@ -7,21 +7,31 @@ import org.springframework.stereotype.Component;
 
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-
-@Component
 /**
  * Outbound adapter supporting the sequence change key generator jdbc feature.
  *
  * @author SAADEN Yassin
  */
+
+@Component
 public class SequenceChangeKeyGeneratorJdbc implements ISequenceChangeKeyGenerator {
 
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyyMM");
     private final JdbcTemplate jdbcTemplate;
+    /**
+     * Creates a SequenceChangeKeyGeneratorJdbc instance.
+     *
+     * @param jdbcTemplate jdbc template value
+     */
 
     public SequenceChangeKeyGeneratorJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
+    /**
+     * Generates the next business key for a change.
+     *
+     * @return result
+     */
 
     @Override
     public ChangeKey nextKey() {

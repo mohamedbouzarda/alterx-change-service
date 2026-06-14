@@ -7,12 +7,22 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Set;
 
+/**
+ * Contract for multipart file array validator.
+ */
 public class MultipartFileArrayValidator implements ConstraintValidator<ValidFiles, MultipartFile[]> {
 
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
             "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
             "txt", "csv", "png", "jpg", "jpeg", "gif", "zip"
     );
+    /**
+     * Validates the uploaded file value.
+     *
+     * @param files files value
+     * @param context context value
+     * @return result
+     */
 
     @Override
     public boolean isValid(MultipartFile[] files, ConstraintValidatorContext context) {

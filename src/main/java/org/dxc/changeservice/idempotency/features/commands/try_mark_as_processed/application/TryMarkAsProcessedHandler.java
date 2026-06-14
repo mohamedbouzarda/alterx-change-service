@@ -11,10 +11,21 @@ import org.dxc.changeservice.idempotency.features.commands.try_mark_as_processed
 public class TryMarkAsProcessedHandler implements ITryMarkAsProcessedHandler {
 
     private final ITryMarkAsProcessed tryMarkAsProcessed;
+    /**
+     * Creates a TryMarkAsProcessedHandler instance.
+     *
+     * @param writeModel write model value
+     */
 
     public TryMarkAsProcessedHandler(ITryMarkAsProcessed writeModel) {
         this.tryMarkAsProcessed = writeModel;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     * @return handler result
+     */
 
     @Override
     public Boolean handle(TryMarkAsProcessedCommand command) {

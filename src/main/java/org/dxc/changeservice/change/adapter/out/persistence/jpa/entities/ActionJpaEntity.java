@@ -7,6 +7,9 @@ import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.entities.BaseJpaEntity;
 
 import java.util.*;
+/**
+ * JPA entity mapping for action persistence.
+ */
 
 @Entity
 @Table(name = "actions")

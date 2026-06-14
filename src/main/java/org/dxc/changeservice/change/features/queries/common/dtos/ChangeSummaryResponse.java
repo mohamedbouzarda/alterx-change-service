@@ -8,7 +8,19 @@ import java.util.UUID;
  * No nested collections — actionCount and attachmentCount are computed
  * via JOIN COUNT queries to avoid loading full object graphs.
  *
+ * @param id resource identifier
+ * @param key change business key
+ * @param title title text
+ * @param status lifecycle status
+ * @param riskLevel derived risk level
+ * @param riskScore derived risk score
+ * @param changeLeadId Change Lead identifier
+ * @param createdAt creation timestamp
+ * @param submittedAt supplier submission timestamp
+ * @param actionCount number of actions
+ * @param attachmentCount number of attachments
  * @author SAADEN Yassin
+ *
  */
 public record ChangeSummaryResponse(
         UUID id,

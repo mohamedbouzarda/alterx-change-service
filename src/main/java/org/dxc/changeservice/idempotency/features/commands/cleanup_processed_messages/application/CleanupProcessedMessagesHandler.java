@@ -14,10 +14,20 @@ import java.time.temporal.ChronoUnit;
 public class CleanupProcessedMessagesHandler implements ICleanupProcessedMessagesHandler {
 
     ICleanupProcessedMessages cleanupProcessedMessages;
+    /**
+     * Creates a CleanupProcessedMessagesHandler instance.
+     *
+     * @param cleanupProcessedMessages cleanup processed messages value
+     */
 
     public CleanupProcessedMessagesHandler(ICleanupProcessedMessages cleanupProcessedMessages) {
         this.cleanupProcessedMessages = cleanupProcessedMessages;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
 
     @Override

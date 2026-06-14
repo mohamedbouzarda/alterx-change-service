@@ -5,7 +5,14 @@ import java.time.Instant;
 /**
  * Response DTO used by the review assignment feature.
  *
+ * @param teamLeadId Team Lead identifier
+ * @param assignedAt assignment creation timestamp
+ * @param decision recorded review decision
+ * @param reviewedAt decision timestamp
+ * @param justification decision justification text
+ * @param isPending whether the assignment is still pending
  * @author SAADEN Yassin
+ *
  */
 public record ReviewAssignmentResponse(
         String teamLeadId,

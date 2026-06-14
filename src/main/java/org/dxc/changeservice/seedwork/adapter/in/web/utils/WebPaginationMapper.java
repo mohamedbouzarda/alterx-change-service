@@ -6,15 +6,27 @@ import org.dxc.changeservice.seedwork.query.pagination.SortQuery;
 
 import java.util.List;
 
+/**
+ * Maps web pagination mapper data between layers.
+ */
 public final class WebPaginationMapper {
 
     private WebPaginationMapper() {
     }
 
     /**
-     * Supports:
+     * Maps HTTP pagination and sort parameters to an application query object.
+     *
+     * <p>Supported sort forms:</p>
+     * <pre>{@code
      * ?sorts=createdAt,desc
      * ?sorts=createdAt,desc&sorts=title,asc
+     * }</pre>
+     *
+     * @param page requested zero-based page number
+     * @param size requested page size
+     * @param sortParams raw query string sort parameters
+     * @return normalized page query
      */
     public static PageQuery toPageQuery(int page, int size, List<String> sortParams) {
         if (sortParams == null || sortParams.isEmpty()) {

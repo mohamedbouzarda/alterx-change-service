@@ -17,11 +17,22 @@ import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
 public class NotifyAssignedTeamLeadsHandler implements INotifyAssignedTeamLeadsHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
+    /**
+     * Creates a NotifyAssignedTeamLeadsHandler instance.
+     *
+     * @param changeRepository change repository value
+     * @param eventPublisher event publisher value
+     */
 
     public NotifyAssignedTeamLeadsHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
         this.eventPublisher = eventPublisher;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
     @Override
     public void handle(NotifyAssignedTeamLeadsCommand command) {

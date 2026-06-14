@@ -8,6 +8,9 @@ import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.entities.BaseJ
 
 import java.time.Instant;
 import java.util.UUID;
+/**
+ * JPA entity mapping for review assignment persistence.
+ */
 
 @Entity
 @Table(name = "review_assignments")

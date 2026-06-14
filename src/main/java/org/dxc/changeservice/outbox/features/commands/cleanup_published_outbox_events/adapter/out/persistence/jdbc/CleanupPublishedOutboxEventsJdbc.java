@@ -8,22 +8,33 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-
-@Repository
 /**
  * Outbound adapter supporting the cleanup published outbox events feature.
  *
  * @author SAADEN Yassin
  */
+
+@Repository
 public class CleanupPublishedOutboxEventsJdbc implements ICleanupPublishedOutboxEvents {
 
     private static final Logger log = LoggerFactory.getLogger(CleanupPublishedOutboxEventsJdbc.class);
 
     private final JdbcTemplate jdbcTemplate;
+    /**
+     * Creates a CleanupPublishedOutboxEventsJdbc instance.
+     *
+     * @param jdbcTemplate jdbc template value
+     */
 
     public CleanupPublishedOutboxEventsJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
+    /**
+     * Removes published outbox events older than the retention cutoff.
+     *
+     * @param cutoff cutoff value
+     * @return result
+     */
 
     @Override
     public int cleanupPublishedOutboxEvents(Instant cutoff) {

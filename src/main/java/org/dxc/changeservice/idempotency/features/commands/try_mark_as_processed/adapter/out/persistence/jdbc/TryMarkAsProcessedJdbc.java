@@ -8,7 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-
 /**
  * Outbound adapter supporting the try mark as processed jdbc write model feature.
  * <p>
@@ -25,14 +24,24 @@ import java.time.Instant;
  *
  * @author SAADEN Yassin
  */
+
 @Repository
 public class TryMarkAsProcessedJdbc implements ITryMarkAsProcessed {
 
     private final JdbcTemplate jdbcTemplate;
+/**
+ * Contract for try mark as processed jdbc.
+ */
 
     public TryMarkAsProcessedJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
+    /**
+     * Attempts to reserve an idempotency key for processing.
+     *
+     * @param messageId message id value
+     * @return result
+     */
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)

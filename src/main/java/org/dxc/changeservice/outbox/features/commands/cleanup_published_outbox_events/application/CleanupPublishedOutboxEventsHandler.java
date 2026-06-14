@@ -14,10 +14,20 @@ import java.time.temporal.ChronoUnit;
 public class CleanupPublishedOutboxEventsHandler implements ICleanupPublishedOutboxEventsHandler {
 
     ICleanupPublishedOutboxEvents cleanupPublishedOutboxEvents;
+    /**
+     * Creates a CleanupPublishedOutboxEventsHandler instance.
+     *
+     * @param cleanupPublishedOutboxEvents cleanup published outbox events value
+     */
 
     public CleanupPublishedOutboxEventsHandler(ICleanupPublishedOutboxEvents cleanupPublishedOutboxEvents) {
         this.cleanupPublishedOutboxEvents = cleanupPublishedOutboxEvents;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
     @Override
     public void handle(CleanupPublishedOutboxEventsCommand command) {

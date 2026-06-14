@@ -71,6 +71,8 @@ public final class ActionCollection {
     /**
      * Adds an Action.
      * O(1) duplicate check via map key lookup.
+     *
+     * @param actions actions to add
      */
     public void add(Action... actions) {
         Arrays.stream(actions).forEach(
@@ -88,6 +90,8 @@ public final class ActionCollection {
 
     /**
      * O(1) removal by key.
+     *
+     * @param action action to remove
      */
     public void remove(Action action) {
         if (action == null) {
@@ -98,6 +102,8 @@ public final class ActionCollection {
 
     /**
      * Returns true only when the collection is non-empty and every Action is DRAFT.
+     *
+     * @return {@code true} when all actions are in draft
      */
     public boolean areDraft() {
         return checkAllMatchStatus(ActionStatus.DRAFT);
@@ -105,6 +111,8 @@ public final class ActionCollection {
 
     /**
      * Returns true only when the collection is non-empty and every Action is PENDING_ASSIGNMENT.
+     *
+     * @return {@code true} when all actions are pending assignment
      */
     public boolean arePendingAssignment() {
         return checkAllMatchStatus(ActionStatus.PENDING_ASSIGNMENT);
@@ -112,6 +120,8 @@ public final class ActionCollection {
 
     /**
      * Returns true only when the collection is non-empty and every Action is READY_FOR_EXECUTION.
+     *
+     * @return {@code true} when all actions are ready for execution
      */
     public boolean areReadyForExecution() {
         return checkAllMatchStatus(ActionStatus.READY_FOR_EXECUTION);
@@ -119,6 +129,8 @@ public final class ActionCollection {
 
     /**
      * Returns true only when the collection is non-empty and every Action is IN_REVIEW.
+     *
+     * @return {@code true} when all actions are in review
      */
     public boolean areInReview() {
         return checkAllMatchStatus(ActionStatus.IN_REVIEW);
@@ -126,6 +138,8 @@ public final class ActionCollection {
 
     /**
      * Returns true only when the collection is non-empty and every Action is IN_PROGRESS.
+     *
+     * @return {@code true} when all actions are in progress
      */
     public boolean areInProgress() {
         return checkAllMatchStatus(ActionStatus.IN_PROGRESS);
@@ -133,6 +147,8 @@ public final class ActionCollection {
 
     /**
      * Returns true only when the collection is non-empty and every Action is DONE.
+     *
+     * @return {@code true} when all actions are done
      */
     public boolean areDone() {
         return checkAllMatchStatus(ActionStatus.DONE);
@@ -140,6 +156,9 @@ public final class ActionCollection {
 
     /**
      * O(1) lookup by key.
+     *
+     * @param id action identifier
+     * @return action if it exists in this collection
      */
     public Optional<Action> findById(UUID id) {
         return Optional.ofNullable(store.get(id));
@@ -148,6 +167,8 @@ public final class ActionCollection {
     /**
      * O(n) — unavoidable for a List view.
      * Insertion order is preserved by LinkedHashMap.
+     *
+     * @return immutable actions in insertion order
      */
     public List<Action> toUnmodifiableList() {
         return List.copyOf(store.values());

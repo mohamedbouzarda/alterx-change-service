@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 /**
  * Value Object representing the human-readable title of a {@code Change} or {@code Action}.
  *
- * <h3>Invariants</h3>
+ * <h2>Invariants</h2>
  * <ul>
  *   <li>Never null, never blank after normalization.</li>
  *   <li>Maximum {@value DomainConstraints#TITLE_MAX_LENGTH} characters, measured after normalization.</li>
@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  *       construction path; there is no public constructor or setter.</li>
  * </ul>
  *
- * <h3>Equality</h3>
+ * <h2>Equality</h2>
  * Two {@code Title} instances are equal if and only if their normalized values are equal.
  * This is value-object equality — identity ({@code ==}) is never meaningful for this type.
  *
@@ -78,18 +78,33 @@ public final class Title {
     public String value() {
         return value;
     }
-
+    /**
+     * Compares this object with another value for equality.
+     *
+     * @param o o value
+     * @return result
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Title title)) return false;
         return Objects.equals(value, title.value);
     }
+    /**
+     * Returns a hash code consistent with equality.
+     *
+     * @return result
+     */
 
     @Override
     public int hashCode() {
         return Objects.hash(value);
     }
+    /**
+     * Returns a diagnostic string representation.
+     *
+     * @return mapped value
+     */
 
     @Override
     public String toString() {

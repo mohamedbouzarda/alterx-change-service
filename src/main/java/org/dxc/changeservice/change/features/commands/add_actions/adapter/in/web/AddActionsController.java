@@ -22,23 +22,36 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+/**
+ * Web adapter exposing the add actions use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
-/**
- * Web adapter exposing the add actions use case.
- *
- * @author SAADEN Yassin
- */
 public class AddActionsController {
     private final IAddActionsHandler handler;
+    /**
+     * Creates a AddActionsController instance.
+     *
+     * @param handler handler value
+     */
 
     public AddActionsController(IAddActionsHandler handler) {
         this.handler = handler;
     }
+    /**
+     * Handles the add actions request.
+     *
+     * @param changeId change aggregate identifier
+     * @param request request payload
+     * @param jwt authenticated user JWT
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Create multiple change actions",
@@ -50,6 +63,15 @@ public class AddActionsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the add actions operation.
+     *
+     * @param changeId change id value
+     * @param request request value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PostMapping("/{changeId}/actions/bulk")
     public ResponseEntity<List<UUID>> addActions(@PathVariable UUID changeId,
                                                  @Valid @RequestBody AddActionsRequest request,

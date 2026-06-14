@@ -77,28 +77,54 @@ public final class ChangeKey {
      * @param obj The object to compare to.
      * @return True if the objects are equal, false otherwise.
      */
+    /**
+     * Compares this object with another value for equality.
+     *
+     * @param obj obj value
+     * @return result
+     */
+    /**
+     * Calculates the hash code of this ChangeKey.
+     *
+     * @return The hash code of this ChangeKey.
+     */
+    /**
+     * Returns a hash code consistent with equality.
+     *
+     * @return result
+     */
+    /**
+     * Returns a string representation of the ChangeKey.
+     *
+     * @return The string representation of the ChangeKey.
+     */
+    /**
+     * Returns a diagnostic string representation.
+     *
+     * @return mapped value
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof ChangeKey changeKey)) return false;
         return Objects.equals(value, changeKey.value);
     }
-
     /**
-     * Calculates the hash code of this ChangeKey.
+     * Returns the hash code operation.
      *
-     * @return The hash code of this ChangeKey.
+     * @return result of the operation
      */
+
     @Override
     public int hashCode() {
         return Objects.hash(value);
     }
-
     /**
-     * Returns a string representation of the ChangeKey.
+     * Returns the to string operation.
      *
-     * @return The string representation of the ChangeKey.
+     * @return result of the operation
      */
+
     @Override
     public String toString() {
         return value;

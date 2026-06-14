@@ -5,7 +5,11 @@ import java.util.UUID;
 /**
  * Command payload for the remove action use case.
  *
+ * @param changeId change aggregate identifier
+ * @param changeLeadId Change Lead identifier
+ * @param actionId action identifier
  * @author SAADEN Yassin
+ *
  */
 public record RemoveActionCommand(
         UUID changeId,

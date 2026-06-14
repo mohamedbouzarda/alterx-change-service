@@ -7,7 +7,11 @@ import java.util.UUID;
 /**
  * Command payload for the record supplier manager decision use case.
  *
+ * @param changeId change aggregate identifier
+ * @param decision recorded review decision
+ * @param justification decision justification text
  * @author SAADEN Yassin
+ *
  */
 public record RecordSupplierManagerDecisionCommand(
         UUID changeId,

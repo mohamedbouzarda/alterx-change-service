@@ -14,23 +14,33 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
-
-@Component
 /**
  * Inbound adapter that triggers the change execution started event consumer use case.
  *
  * @author SAADEN Yassin
  */
+
+@Component
 public class ChangeExecutionStartedEventConsumer {
 
     private static final Logger log =
             LoggerFactory.getLogger(ChangeExecutionStartedEventConsumer.class);
 
     private final IStartChangeExecution handler;
+    /**
+     * Creates a ChangeExecutionStartedEventConsumer instance.
+     *
+     * @param handler handler value
+     */
 
     public ChangeExecutionStartedEventConsumer(IStartChangeExecution handler) {
         this.handler = handler;
     }
+    /**
+     * Consumes a scheduling event that starts change execution.
+     *
+     * @param message message value
+     */
 
     @RetryableTopic(
             attempts = "3",
@@ -45,6 +55,11 @@ public class ChangeExecutionStartedEventConsumer {
                     "spring.json.value.default.type=org.dxc.changeservice.change.features.commands.start_change_execution.adapter.in.messaging.consumer.ChangeExecutionStartedMessage"
             }
     )
+    /**
+     * Starts change execution from the consumed scheduling event.
+     *
+     * @param message message value
+     */
     @IdempotentConsumer(key = "'execution-started-' + #p0.eventId()")
     @Transactional
     public void onExecutionStarted(@Valid ChangeExecutionStartedMessage message) {

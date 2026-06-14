@@ -6,6 +6,10 @@ import java.util.UUID;
  * storagePath is intentionally excluded — clients never access MinIO directly.
  * File download goes through a presigned-URL endpoint.
  *
+ * @param id resource identifier
+ * @param filename stored file name
+ * @param name attachment display name
+ * @param extension attachment file extension
  * @author SAADEN Yassin
  */
 public record AttachmentResponse(

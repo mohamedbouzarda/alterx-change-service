@@ -8,7 +8,12 @@ import java.time.Instant;
 /**
  * Inbound adapter that triggers the schedule confirmed message use case.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param scheduleId schedule identifier from scheduler-service
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
+ *
  */
 public record ScheduleConfirmedMessage(
         @NotNull(message = "Schedule confirmed event ID must not be null.")

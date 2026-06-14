@@ -19,22 +19,33 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
-
-@Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
-@RestController
-@RequestMapping("/changes")
-@RolesAllowed({"CHANGE_LEAD", "SUPPLIER_MANAGER"})
 /**
  * Web adapter exposing the filter changes use case.
  *
  * @author SAADEN Yassin
  */
+
+@Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
+@RestController
+@RequestMapping("/changes")
+@RolesAllowed({"CHANGE_LEAD", "SUPPLIER_MANAGER"})
 public class FilterChangesController {
     private final IFilterChangesHandler handler;
+    /**
+     * Creates a FilterChangesController instance.
+     *
+     * @param handler handler value
+     */
 
     public FilterChangesController(IFilterChangesHandler handler) {
         this.handler = handler;
     }
+    /**
+     * Applies the supplied filter to the read model.
+     *
+     * @param request request payload
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Filter changes",
@@ -46,6 +57,13 @@ public class FilterChangesController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the filter operation.
+     *
+     * @param request request value
+     *
+     * @return result of the operation
+     */
     @GetMapping("/filter")
     public ResponseEntity<PageResponse<ChangeSummaryResponse>> filter(
             @Valid @ParameterObject @ModelAttribute ChangeFilterRequest request) {

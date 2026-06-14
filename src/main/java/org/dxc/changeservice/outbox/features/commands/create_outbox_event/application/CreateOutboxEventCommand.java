@@ -6,7 +6,13 @@ import java.util.UUID;
 /**
  * Command payload for the create outbox event use case.
  *
+ * @param id resource identifier
+ * @param eventType outbox event type
+ * @param aggregateId source aggregate identifier
+ * @param payload serialized event payload
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
+ *
  */
 public record CreateOutboxEventCommand(
         UUID id,

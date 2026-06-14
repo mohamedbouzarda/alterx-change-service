@@ -6,21 +6,24 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 
 import java.time.Instant;
 import java.util.UUID;
-
 /**
- * Public integration event published when a Change is created.
- * Consumed by: Notification Service (alert Change Lead), Audit Service.
- * <p>
- * IMPORTANT: This is the PUBLIC contract. Once published, field names and types
- * must never change without a versioning strategy. Other services depend on this shape.
- */
-@Builder
-@PublishToOutbox(domainEvent = ChangeCreatedEvent.class, eventType = "CHANGE_CREATED")
-/**
- * Outbound adapter supporting the change created integration event feature.
+ * Integration event payload for change created.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param changeKey change business key
+ * @param title title text
+ * @param changeLeadId Change Lead identifier
+ * @param riskLevel derived risk level
+ * @param riskScore derived risk score
+ * @param probability risk probability input
+ * @param impactLevel risk impact input
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
  */
+
+@Builder
+@PublishToOutbox(domainEvent = ChangeCreatedEvent.class, eventType = "CHANGE_CREATED")
 public record ChangeCreatedIntegrationEvent(
         UUID eventId,
         UUID changeId,
@@ -33,6 +36,12 @@ public record ChangeCreatedIntegrationEvent(
         String impactLevel,         // enum name as String
         Instant occurredOn
 ) {
+    /**
+     * Creates the integration event from the domain event.
+     *
+     * @param changeCreatedEvent change created event value
+     * @return predicate built from the filter
+     */
     public static ChangeCreatedIntegrationEvent fromDomainEvent(ChangeCreatedEvent changeCreatedEvent) {
         return ChangeCreatedIntegrationEvent.builder()
                 .eventId(changeCreatedEvent.getEventId())

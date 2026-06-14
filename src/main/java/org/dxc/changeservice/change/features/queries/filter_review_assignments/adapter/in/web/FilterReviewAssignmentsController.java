@@ -23,23 +23,27 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
-
-@Tag(name = "Review Assignments", description = "Operations for assigning team leads and recording review decisions.")
-@RestController
-@RolesAllowed("CHANGE_LEAD")
-@Validated
 /**
  * Web adapter exposing the filter review assignments use case.
  *
  * @author SAADEN Yassin
  */
+
+@Tag(name = "Review Assignments", description = "Operations for assigning team leads and recording review decisions.")
+@RestController
+@RolesAllowed("CHANGE_LEAD")
+@Validated
 public class FilterReviewAssignmentsController {
     private final IFilterReviewAssignmentsHandler handler;
+    /**
+     * Creates a FilterReviewAssignmentsController instance.
+     *
+     * @param handler handler value
+     */
 
     public FilterReviewAssignmentsController(IFilterReviewAssignmentsHandler handler) {
         this.handler = handler;
     }
-
     @Operation(
             summary = "Filter review assignments globally",
             operationId = "filterReviewAssignments"
@@ -50,6 +54,12 @@ public class FilterReviewAssignmentsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Filters resources across the global read model.
+     *
+     * @param request request payload
+     * @return HTTP response
+     */
     @GetMapping("/review-assignments/filter")
     public ResponseEntity<PageResponse<ReviewAssignmentSummaryResponse>> filterGlobal(
             @Valid @ParameterObject @ModelAttribute FilterReviewAssignmentsRequest request) {
@@ -70,6 +80,13 @@ public class FilterReviewAssignmentsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Filters resources that belong to a change.
+     *
+     * @param changeId change aggregate identifier
+     * @param request request payload
+     * @return HTTP response
+     */
     @GetMapping("/changes/{changeId}/review-assignments/filter")
     public ResponseEntity<PageResponse<ReviewAssignmentSummaryResponse>> filterByChange(
             @PathVariable UUID changeId,
@@ -91,6 +108,13 @@ public class FilterReviewAssignmentsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Filters resources that belong to an action.
+     *
+     * @param actionId action identifier
+     * @param request request payload
+     * @return HTTP response
+     */
     @GetMapping("/actions/{actionId}/review-assignments/filter")
     public ResponseEntity<PageResponse<ReviewAssignmentSummaryResponse>> filterByAction(
             @PathVariable UUID actionId,

@@ -7,11 +7,20 @@ import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.QAction
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.QReviewAssignmentJpaEntity;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.ActionFilter;
 
+/**
+ * Builds QueryDSL predicates for action queries.
+ */
 public final class ActionPredicateBuilder {
 
     private ActionPredicateBuilder() {
     }
 
+    /**
+     * Builds a predicate from the supplied filter.
+     *
+     * @param filter filter criteria
+     * @return predicate built from the filter
+     */
     public static Predicate from(ActionFilter filter) {
         if (filter == null) return null;
 

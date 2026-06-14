@@ -12,6 +12,9 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+/**
+ * Application handler for the security access denied use case.
+ */
 
 @Component
 public class SecurityAccessDeniedHandler implements AccessDeniedHandler {
@@ -19,10 +22,22 @@ public class SecurityAccessDeniedHandler implements AccessDeniedHandler {
     private static final Logger log = LoggerFactory.getLogger(SecurityAccessDeniedHandler.class);
 
     private final ObjectMapper objectMapper;
+    /**
+     * Creates a SecurityAccessDeniedHandler instance.
+     *
+     * @param objectMapper object mapper value
+     */
 
     public SecurityAccessDeniedHandler(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param request request payload
+     * @param response HTTP servlet response
+     * @param accessDeniedException access denied exception value
+     */
 
     @Override
     public void handle(HttpServletRequest request,

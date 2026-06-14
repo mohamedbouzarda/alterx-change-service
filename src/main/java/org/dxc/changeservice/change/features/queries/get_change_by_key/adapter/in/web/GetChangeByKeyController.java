@@ -14,23 +14,34 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+/**
+ * Web adapter exposing the get change by key use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RestController
 @RequestMapping("/changes")
 @RolesAllowed({"CHANGE_LEAD", "TEAM_LEAD", "SUPPLIER_MANAGER", "CHANGE_MANAGER"})
 @Validated
-/**
- * Web adapter exposing the get change by key use case.
- *
- * @author SAADEN Yassin
- */
 public class GetChangeByKeyController {
     private final IGetChangeByKeyHandler handler;
+    /**
+     * Creates a GetChangeByKeyController instance.
+     *
+     * @param handler handler value
+     */
 
     public GetChangeByKeyController(IGetChangeByKeyHandler handler) {
         this.handler = handler;
     }
+    /**
+     * Returns the by key.
+     *
+     * @param key key value
+     * @return by key value
+     */
 
     @Operation(
             summary = "Get a change by key",
@@ -42,6 +53,13 @@ public class GetChangeByKeyController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the get by key operation.
+     *
+     * @param key key value
+     *
+     * @return result of the operation
+     */
     @GetMapping("/by-key/{key}")
     public ResponseEntity<ChangeDetailResponse> getByKey(@PathVariable String key) {
         return ResponseEntity.ok(handler.handle(new GetChangeByKeyQuery(key)));

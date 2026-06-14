@@ -10,6 +10,9 @@ import java.util.*;
  * @param <ID> aggregate identifier type
  */
 public abstract class AggregateRoot<ID> {
+    /**
+     * Aggregate identifier.
+     */
     protected final ID id;
     private final Map<UUID, IDomainEvent> domainEvents;
 
@@ -35,6 +38,8 @@ public abstract class AggregateRoot<ID> {
     /**
      * Returns a snapshot of all accumulated domain events and clears the internal list.
      * The application layer calls this after each command to dispatch events.
+     *
+     * @return accumulated domain events in insertion order
      */
     public List<IDomainEvent> pullDomainEvents() {
         List<IDomainEvent> snapshot = List.copyOf(domainEvents.values());

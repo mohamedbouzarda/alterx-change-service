@@ -8,9 +8,16 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
+/**
+ * Configuration for open api.
+ */
 @Configuration
 public class OpenApiConfig {
+    /**
+     * Builds the OpenAPI metadata for the service.
+     *
+     * @return result
+     */
     @Bean
     public OpenAPI openAPI() {
         final String securitySchemeName = "BearerJWT";

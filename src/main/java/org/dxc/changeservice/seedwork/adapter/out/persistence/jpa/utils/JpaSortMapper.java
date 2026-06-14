@@ -8,11 +8,22 @@ import org.springframework.data.domain.Sort;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Maps jpa sort mapper data between layers.
+ */
 public final class JpaSortMapper {
 
     private JpaSortMapper() {
     }
 
+    /**
+     * Maps the service sort query to a Spring Data sort.
+     *
+     * @param request request payload
+     * @param allowedSortFields allowed sort fields value
+     * @param defaultSort default sort value
+     * @return mapped value
+     */
     public static Sort toSpringSort(
             PageQuery request,
             Map<String, String> allowedSortFields,

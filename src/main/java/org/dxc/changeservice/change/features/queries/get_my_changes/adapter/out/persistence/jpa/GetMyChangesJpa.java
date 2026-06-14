@@ -16,13 +16,13 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
-
-@Repository
 /**
  * Outbound adapter supporting the get my changes jpa feature.
  *
  * @author SAADEN Yassin
  */
+
+@Repository
 public class GetMyChangesJpa implements IGetMyChanges {
     private static final Map<String, String> CHANGE_SORT_FIELDS = Map.of(
             "createdAt", "createdAt",
@@ -36,10 +36,22 @@ public class GetMyChangesJpa implements IGetMyChanges {
     private static final SortQuery DEFAULT_CHANGE_SORT = SortQuery.desc("createdAt");
 
     private final IChangeJpaRepository jpaRepository;
+    /**
+     * Creates a GetMyChangesJpa instance.
+     *
+     * @param jpaRepository jpa repository value
+     */
 
     public GetMyChangesJpa(IChangeJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
+    /**
+     * Finds changes owned by the given Change Lead.
+     *
+     * @param changeLeadId Change Lead identifier
+     * @param req req value
+     * @return result
+     */
 
     @Override
     @Transactional(readOnly = true)

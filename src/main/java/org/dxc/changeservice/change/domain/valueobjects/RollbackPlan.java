@@ -11,7 +11,7 @@ import java.util.Optional;
 /**
  * Value Object representing the rollback procedure for an {@code Action}.
  *
- * <h3>Why a dedicated type instead of reusing {@code Description}?</h3>
+ * <h2>Why a dedicated type instead of reusing {@code Description}?</h2>
  * {@code Description} and {@code RollbackPlan} share the same structural constraints today
  * (max {@value DomainConstraints#ROLLBACK_PLAN_MAX_LENGTH} chars, optional, free-form text),
  * but they are semantically distinct domain concepts. Using {@code Description} for rollback
@@ -23,12 +23,12 @@ import java.util.Optional;
  *       into {@code Description}, polluting an unrelated concept.</li>
  * </ol>
  *
- * <h3>Optionality model</h3>
+ * <h2>Optionality model</h2>
  * A {@code RollbackPlan} may be absent (the Change Lead has not provided one yet).
  * Use {@link #empty()} to represent the absent state; never pass {@code null} directly.
  * Use {@link #required(String)} when the business context mandates a value.
  *
- * <h3>Invariants</h3>
+ * <h2>Invariants</h2>
  * <ul>
  *   <li>The underlying string value, when present, is never blank and never exceeds
  *       {@value DomainConstraints#ROLLBACK_PLAN_MAX_LENGTH} characters after normalization.</li>
@@ -69,7 +69,6 @@ public final class RollbackPlan {
      * <p>Use this factory when the rollback plan is optional in the current context.
      *
      * @param value the value rollback plan string; may be {@code null} or blank
-     * @return an empty {@code RollbackPlan} if {@code value} is {@code null} or blank after
      * normalization; otherwise a present {@code RollbackPlan} containing the
      * normalized text
      * @throws InvalidValueObjectException if {@code value} is non-blank but exceeds
@@ -136,18 +135,33 @@ public final class RollbackPlan {
     public boolean isEmpty() {
         return value == null || value.isBlank();
     }
-
+    /**
+     * Compares this object with another value for equality.
+     *
+     * @param o o value
+     * @return result
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof RollbackPlan that)) return false;
         return Objects.equals(value, that.value);
     }
+    /**
+     * Returns a hash code consistent with equality.
+     *
+     * @return result
+     */
 
     @Override
     public int hashCode() {
         return Objects.hash(value);
     }
+    /**
+     * Returns a diagnostic string representation.
+     *
+     * @return mapped value
+     */
 
     @Override
     public String toString() {

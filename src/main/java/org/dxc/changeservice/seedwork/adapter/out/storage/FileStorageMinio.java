@@ -17,6 +17,9 @@ import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Set;
 import java.util.UUID;
+/**
+ * Contract for file storage minio.
+ */
 
 @Component
 public class FileStorageMinio implements IFileStorage {
@@ -27,6 +30,9 @@ public class FileStorageMinio implements IFileStorage {
 
     private final MinioClient minioClient;
     private final String bucketName;
+    /**
+     * Creates a FileStorageMinio instance.
+     */
 
     @Autowired
     public FileStorageMinio(
@@ -51,7 +57,13 @@ public class FileStorageMinio implements IFileStorage {
             ensureBucketExists();
         }
     }
-
+    /**
+     * Uploads file content to object storage.
+     *
+     * @param content content value
+     * @param filename filename value
+     * @return result
+     */
     @Override
     public String upload(byte[] content, String filename) {
         String objectKey = UUID.randomUUID() + "/" + filename;
@@ -69,6 +81,11 @@ public class FileStorageMinio implements IFileStorage {
             throw new RuntimeException("Failed to upload file to MinIO: " + filename, e);
         }
     }
+    /**
+     * Handles the delete request.
+     *
+     * @param storagePath storage path value
+     */
 
     @Override
     public void delete(String storagePath) {

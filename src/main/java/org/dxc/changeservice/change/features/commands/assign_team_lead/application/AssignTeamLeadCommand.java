@@ -5,7 +5,12 @@ import java.util.UUID;
 /**
  * Command payload for the assign team lead use case.
  *
+ * @param changeId change aggregate identifier
+ * @param changeLeadId Change Lead identifier
+ * @param actionId action identifier
+ * @param teamLeadId Team Lead identifier
  * @author SAADEN Yassin
+ *
  */
 public record AssignTeamLeadCommand(
         UUID changeId,

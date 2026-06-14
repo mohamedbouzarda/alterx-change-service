@@ -14,10 +14,21 @@ import java.util.List;
 public class GetUnpublishedEventsHandler implements IGetUnpublishedEventsHandler {
 
     private final IFindUnpublishedEvents findUnpublishedEvents;
+    /**
+     * Creates a GetUnpublishedEventsHandler instance.
+     *
+     * @param findUnpublishedEvents find unpublished events value
+     */
 
     public GetUnpublishedEventsHandler(IFindUnpublishedEvents findUnpublishedEvents) {
         this.findUnpublishedEvents = findUnpublishedEvents;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param query query value
+     * @return handler result
+     */
 
     @Override
     public List<OutboxEvent> handle(GetUnpublishedEventsQuery query) {

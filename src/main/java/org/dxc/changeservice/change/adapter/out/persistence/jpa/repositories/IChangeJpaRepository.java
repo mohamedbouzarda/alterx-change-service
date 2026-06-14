@@ -15,6 +15,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Contract for change jpa repository.
+ */
 public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUID>, QuerydslPredicateExecutor<ChangeJpaEntity> {
 
     // -------------------------------------------------------------------------
@@ -26,6 +29,10 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
      * (findById → mutate → save). Without it, accessing actions/attachments after load
      * triggers separate queries. The EntityGraph ensures one JOIN query loads everything.
      */
+    /**
+     * WHY @EntityGraph here: findByKey is used by the detail query handler.
+     * Without it, the returned entity has lazy collections that trigger N+1 on access.
+     */
     @EntityGraph(attributePaths = {"actions", "actions.reviewAssignments", "attachments"})
     @Query("SELECT c FROM ChangeJpaEntity c WHERE c.id = :id")
     Optional<ChangeJpaEntity> findByIdWithFullGraph(@Param("id") UUID id);
@@ -33,10 +40,6 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
     @Query(value = "SELECT * FROM changes WHERE id = :id AND is_deleted = true", nativeQuery = true)
     Optional<ChangeJpaEntity> findRestorableById(@Param("id") UUID id);
 
-    /**
-     * WHY @EntityGraph here: findByKey is used by the detail query handler.
-     * Without it, the returned entity has lazy collections that trigger N+1 on access.
-     */
     @EntityGraph(attributePaths = {"actions", "actions.reviewAssignments", "attachments"})
     @Query("SELECT c FROM ChangeJpaEntity c WHERE c.changeKey = :changeKey")
     Optional<ChangeJpaEntity> findByChangeKeyWithFullGraph(@Param("changeKey") String changeKey);

@@ -11,13 +11,13 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
-@Repository
 /**
  * Outbound adapter supporting the find expired assignments jpa feature.
  *
  * @author SAADEN Yassin
  */
+
+@Repository
 public class FindExpiredAssignmentsJpa implements IFindExpiredAssignments {
 
     private static final Map<String, String> CHANGE_SORT_FIELDS = Map.of(
@@ -32,10 +32,21 @@ public class FindExpiredAssignmentsJpa implements IFindExpiredAssignments {
     private static final SortQuery DEFAULT_CHANGE_SORT = SortQuery.desc("createdAt");
 
     private final IChangeJpaRepository jpaRepository;
+    /**
+     * Creates a FindExpiredAssignmentsJpa instance.
+     *
+     * @param jpaRepository jpa repository value
+     */
 
     public FindExpiredAssignmentsJpa(IChangeJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
+    /**
+     * Finds team review assignments that exceeded the allowed review window.
+     *
+     * @param assignedBefore assigned before value
+     * @return result
+     */
 
     @Override
     @Transactional(readOnly = true)

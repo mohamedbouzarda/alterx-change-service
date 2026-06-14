@@ -5,7 +5,10 @@ import java.util.UUID;
 /**
  * Command payload for the send to team review use case.
  *
+ * @param changeId change aggregate identifier
+ * @param changeLeadId Change Lead identifier
  * @author SAADEN Yassin
+ *
  */
 public record SendToTeamReviewCommand(
         UUID changeId,

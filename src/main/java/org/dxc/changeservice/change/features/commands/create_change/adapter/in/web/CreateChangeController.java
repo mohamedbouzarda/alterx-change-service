@@ -22,22 +22,34 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
-
-@Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
-@RequestMapping("/changes")
-@RolesAllowed("CHANGE_LEAD")
-@RestController
 /**
  * Web adapter exposing the create change use case.
  *
  * @author SAADEN Yassin
  */
+
+@Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
+@RequestMapping("/changes")
+@RolesAllowed("CHANGE_LEAD")
+@RestController
 public class CreateChangeController {
     private final ICreateChangeHandler handler;
+    /**
+     * Creates a CreateChangeController instance.
+     *
+     * @param handler handler value
+     */
 
     public CreateChangeController(ICreateChangeHandler handler) {
         this.handler = handler;
     }
+    /**
+     * Handles a request to create a change.
+     *
+     * @param request request payload
+     * @param jwt authenticated user JWT
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Create a change",
@@ -49,6 +61,14 @@ public class CreateChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the create change operation.
+     *
+     * @param request request value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PostMapping
     public ResponseEntity<UUID> createChange(@Valid @RequestBody CreateChangeRequest request,
                                              @AuthenticationPrincipal Jwt jwt) {

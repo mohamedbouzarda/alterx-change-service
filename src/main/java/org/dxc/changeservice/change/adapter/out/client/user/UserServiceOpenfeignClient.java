@@ -17,6 +17,9 @@ import java.util.Optional;
  * Since discovery is disabled, url comes from configuration.
  * Add USER_SERVICE_URL to your .env for Docker and application-local.yml for local dev.
  */
+/**
+ * Contract for user service openfeign client.
+ */
 @FeignClient(
         name = "user-service",
         url = "${feign.clients.user-service.url}"

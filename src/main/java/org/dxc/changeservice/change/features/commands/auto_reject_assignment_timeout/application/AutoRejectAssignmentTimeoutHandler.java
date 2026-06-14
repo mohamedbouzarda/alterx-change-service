@@ -25,6 +25,13 @@ public class AutoRejectAssignmentTimeoutHandler implements IAutoRejectAssignment
     private final IChangeRepository changeRepository;
     private final IFindExpiredAssignments findExpiredAssignments;
     private final IEventPublisher eventPublisher;
+    /**
+     * Creates a AutoRejectAssignmentTimeoutHandler instance.
+     *
+     * @param changeRepository change repository value
+     * @param eventPublisher event publisher value
+     * @param findExpiredAssignments find expired assignments value
+     */
 
     public AutoRejectAssignmentTimeoutHandler(IChangeRepository changeRepository,
                                               IEventPublisher eventPublisher,
@@ -33,6 +40,11 @@ public class AutoRejectAssignmentTimeoutHandler implements IAutoRejectAssignment
         this.findExpiredAssignments = findExpiredAssignments;
         this.eventPublisher = eventPublisher;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
     @Override
     public void handle(Void command) {

@@ -16,13 +16,13 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
-
-@Repository
 /**
  * Outbound adapter supporting the get changes assigned to me jpa feature.
  *
  * @author SAADEN Yassin
  */
+
+@Repository
 public class GetChangesAssignedToMeJpa implements IGetChangesAssignedToMe {
     private static final Map<String, String> CHANGE_SORT_FIELDS = Map.of(
             "createdAt", "createdAt",
@@ -36,10 +36,22 @@ public class GetChangesAssignedToMeJpa implements IGetChangesAssignedToMe {
     private static final SortQuery DEFAULT_CHANGE_SORT = SortQuery.desc("createdAt");
 
     private final IChangeJpaRepository jpaRepository;
+    /**
+     * Creates a GetChangesAssignedToMeJpa instance.
+     *
+     * @param jpaRepository jpa repository value
+     */
 
     public GetChangesAssignedToMeJpa(IChangeJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
+    /**
+     * Finds changes assigned to the given Team Lead.
+     *
+     * @param teamLeadId Team Lead identifier
+     * @param req req value
+     * @return result
+     */
 
     @Override
     @Transactional(readOnly = true)

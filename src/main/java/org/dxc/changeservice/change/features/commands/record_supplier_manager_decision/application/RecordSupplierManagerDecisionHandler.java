@@ -14,11 +14,23 @@ import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
 public class RecordSupplierManagerDecisionHandler implements IRecordSupplierManagerDecisionHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
+    /**
+     * Returns the record supplier manager decision handler operation.
+     *
+     * @param changeRepository change repository value
+     * @param eventPublisher event publisher value
+     *
+     */
 
     public RecordSupplierManagerDecisionHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
         this.eventPublisher = eventPublisher;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
     @Override
     public void handle(RecordSupplierManagerDecisionCommand command) {

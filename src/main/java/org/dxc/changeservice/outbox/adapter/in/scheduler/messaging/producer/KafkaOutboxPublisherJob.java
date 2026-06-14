@@ -18,21 +18,22 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-
 /**
- * Outbox relay job — reads unpublished rows from outbox_events and sends them to Kafka.
+ * Outbox relay job that reads unpublished rows from {@code outbox_events} and
+ * sends them to Kafka.
  * <p>
- * WHY @SchedulerLock:
- * In a scaled deployment (multiple pods), all pods run this @Scheduled job.
- * Without the lock, the same outbox row is sent to Kafka by multiple pods
- * → duplicate messages → Notification Service sends duplicate emails.
- *
- * @SchedulerLock guarantees exactly ONE pod runs this at any given time.
- * lockAtMostFor = how long to hold the lock before it auto-expires (safety net if pod crashes)
- * lockAtLeastFor = minimum hold time, prevents rapid re-acquisition by same pod
+ * In a scaled deployment, every pod runs the scheduled job. The
+ * {@link SchedulerLock} annotation prevents multiple pods from publishing the
+ * same outbox row in the same relay cycle.
  * <p>
- * Topic names are externalized under app.kafka.topics.outbox-event-types.
+ * {@code lockAtMostFor} is the crash-safety timeout for the lock.
+ * {@code lockAtLeastFor} is the minimum hold time and prevents rapid
+ * reacquisition by the same pod.
+ * <p>
+ * Topic names are externalized under
+ * {@code app.kafka.topics.outbox-event-types}.
  */
+
 @Component
 public class KafkaOutboxPublisherJob {
 
@@ -43,6 +44,9 @@ public class KafkaOutboxPublisherJob {
     private final IGetUnpublishedEventsHandler getUnpublishedEventsHandler;
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final KafkaTopicProperties topicProperties;
+/**
+ * Scheduled adapter for the kafka outbox publisher job.
+ */
 
     public KafkaOutboxPublisherJob(IMarkOutboxEventPublishedHandler markOutboxEventPublishedHandler,
                                    IGetUnpublishedEventsHandler getUnpublishedEventsHandler,
@@ -53,11 +57,17 @@ public class KafkaOutboxPublisherJob {
         this.kafkaTemplate = kafkaTemplate;
         this.topicProperties = topicProperties;
     }
+    /**
+     * Relays unpublished outbox events to Kafka.
+     */
 
     @Scheduled(fixedDelayString = "${outbox.relay.delay-ms:5000}")
     @SchedulerLock(name = "KafkaOutboxPublisher",
             lockAtMostFor = "PT25S",
             lockAtLeastFor = "PT4S")
+    /**
+     * Relays unpublished outbox events to Kafka and marks successful sends as published.
+     */
     @Transactional
     public void relay() {
         List<OutboxEvent> unpublished;

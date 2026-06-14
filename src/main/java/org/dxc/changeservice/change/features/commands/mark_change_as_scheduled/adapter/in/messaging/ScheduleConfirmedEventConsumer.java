@@ -14,22 +14,32 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
-
-@Component
 /**
  * Inbound adapter that triggers the schedule confirmed event consumer use case.
  *
  * @author SAADEN Yassin
  */
+
+@Component
 public class ScheduleConfirmedEventConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(ScheduleConfirmedEventConsumer.class);
 
     private final IMarkChangeAsScheduledHandler handler;
+    /**
+     * Creates a ScheduleConfirmedEventConsumer instance.
+     *
+     * @param handler handler value
+     */
 
     public ScheduleConfirmedEventConsumer(IMarkChangeAsScheduledHandler handler) {
         this.handler = handler;
     }
+    /**
+     * Consumes a scheduling confirmation event.
+     *
+     * @param message message value
+     */
 
     @RetryableTopic(
             attempts = "3",
@@ -44,6 +54,11 @@ public class ScheduleConfirmedEventConsumer {
                     "spring.json.value.default.type=org.dxc.changeservice.change.features.commands.mark_change_as_scheduled.adapter.in.messaging.ScheduleConfirmedMessage"
             }
     )
+    /**
+     * Marks the change as scheduled from the consumed event.
+     *
+     * @param message message value
+     */
     @IdempotentConsumer(key = "'schedule-confirmed-' + #p0.eventId()")
     @Transactional
     public void onScheduleConfirmed(@Valid ScheduleConfirmedMessage message) {

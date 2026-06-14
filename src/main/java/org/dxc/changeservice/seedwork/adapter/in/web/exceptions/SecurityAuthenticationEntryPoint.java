@@ -14,6 +14,9 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+/**
+ * Contract for security authentication entry point.
+ */
 
 @Component
 public class SecurityAuthenticationEntryPoint implements AuthenticationEntryPoint {
@@ -21,10 +24,22 @@ public class SecurityAuthenticationEntryPoint implements AuthenticationEntryPoin
     private static final Logger log = LoggerFactory.getLogger(SecurityAuthenticationEntryPoint.class);
 
     private final ObjectMapper objectMapper;
+    /**
+     * Creates a SecurityAuthenticationEntryPoint instance.
+     *
+     * @param objectMapper object mapper value
+     */
 
     public SecurityAuthenticationEntryPoint(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
+    /**
+     * Writes the response returned for unauthenticated requests.
+     *
+     * @param request request payload
+     * @param response HTTP servlet response
+     * @param authException auth exception value
+     */
 
     @Override
     public void commence(HttpServletRequest request,

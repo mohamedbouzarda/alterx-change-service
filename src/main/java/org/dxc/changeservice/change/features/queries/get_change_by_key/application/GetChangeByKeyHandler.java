@@ -19,12 +19,24 @@ public class GetChangeByKeyHandler implements IGetChangeByKeyHandler {
 
     private final IChangeRepository changeRepository;
     private final IUserService userService;
+    /**
+     * Creates a GetChangeByKeyHandler instance.
+     *
+     * @param changeRepository change repository value
+     * @param userService user service value
+     */
 
     public GetChangeByKeyHandler(IChangeRepository changeRepository,
                                  IUserService userService) {
         this.changeRepository = changeRepository;
         this.userService = userService;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param query query value
+     * @return handler result
+     */
 
     @Override
     public ChangeDetailResponse handle(GetChangeByKeyQuery query) {

@@ -7,6 +7,9 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.UUID;
+/**
+ * JPA entity mapping for outbox event persistence.
+ */
 
 @Entity
 @Table(name = "outbox_events")

@@ -18,23 +18,35 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+/**
+ * Web adapter exposing the cancel change use case.
+ *
+ * @author SAADEN Yassin
+ */
 
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RestController
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
 @Validated
-/**
- * Web adapter exposing the cancel change use case.
- *
- * @author SAADEN Yassin
- */
 public class CancelChangeController {
     private final ICancelChangeHandler cancelChangeHandler;
+    /**
+     * Creates a CancelChangeController instance.
+     *
+     * @param cancelChangeHandler cancel change handler value
+     */
 
     public CancelChangeController(ICancelChangeHandler cancelChangeHandler) {
         this.cancelChangeHandler = cancelChangeHandler;
     }
+    /**
+     * Handles the cancel change request.
+     *
+     * @param changeId change aggregate identifier
+     * @param jwt authenticated user JWT
+     * @return HTTP response
+     */
 
     @Operation(
             summary = "Cancel a change",
@@ -46,6 +58,14 @@ public class CancelChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the cancel change operation.
+     *
+     * @param changeId change id value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PostMapping("/{changeId}/cancel")
     public ResponseEntity<Void> cancelChange(
             @PathVariable UUID changeId,

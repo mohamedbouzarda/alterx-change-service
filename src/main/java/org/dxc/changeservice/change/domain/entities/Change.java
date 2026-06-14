@@ -128,6 +128,8 @@ public final class Change extends AggregateRoot<UUID> {
     /**
      * Entry point for creating a new Change.
      * Step Builder — compile-time enforcement of all mandatory fields.
+     *
+     * @return first builder step
      */
     public static KeyStep createChangeBuilder() {
         return new CreateChangeSteps();
@@ -136,6 +138,20 @@ public final class Change extends AggregateRoot<UUID> {
     /**
      * Entry point for reconstituting a Change from persistence.
      * Called exclusively by the infrastructure mapper — never by domain or application code.
+     *
+     * @param id persisted change identifier
+     * @param key persisted business key
+     * @param title persisted title
+     * @param description persisted description
+     * @param status persisted lifecycle status
+     * @param probability persisted probability input
+     * @param impactLevel persisted impact input
+     * @param changeLeadId owning Change Lead identifier
+     * @param createdAt creation timestamp
+     * @param submittedAt supplier submission timestamp, or {@code null}
+     * @param actions persisted action collection
+     * @param attachments persisted attachment collection
+     * @return reconstituted change aggregate
      */
     public static Change reconstitute(UUID id,
                                       ChangeKey key,
@@ -315,6 +331,9 @@ public final class Change extends AggregateRoot<UUID> {
     /**
      * Updates risk inputs and automatically recalculates the RiskAssessment.
      * RiskAssessment can never be set independently.
+     *
+     * @param newProbability replacement probability input
+     * @param newImpactLevel replacement impact input
      */
     public void updateRisk(Probability newProbability, ImpactLevel newImpactLevel) {
         requireEditable();
@@ -334,6 +353,8 @@ public final class Change extends AggregateRoot<UUID> {
 
     /**
      * Adds an Action. Only permitted in DRAFT.
+     *
+     * @param actions actions to add
      */
     public void addActions(Action... actions) {
         requireOneOf("add action to change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
@@ -345,6 +366,8 @@ public final class Change extends AggregateRoot<UUID> {
 
     /**
      * Removes an Action. Only permitted in DRAFT.
+     *
+     * @param actionId action identifier
      */
     public void removeAction(UUID actionId) {
         requireOneOf("remove action from change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
@@ -360,6 +383,9 @@ public final class Change extends AggregateRoot<UUID> {
     /**
      * Updates an Action's title. Permitted in DRAFT and TEAM_REVIEW.
      * The Action's own guard enforces it must be in DRAFT or PENDING_ASSIGNMENT.
+     *
+     * @param actionId action identifier
+     * @param newTitle replacement action title
      */
     public void updateActionTitle(UUID actionId, Title newTitle) {
         requireOneOf("update action title", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
@@ -368,6 +394,9 @@ public final class Change extends AggregateRoot<UUID> {
 
     /**
      * Updates an Action's description. Permitted in DRAFT and TEAM_REVIEW.
+     *
+     * @param actionId action identifier
+     * @param newDescription replacement action description
      */
     public void updateActionDescription(UUID actionId, Description newDescription) {
         requireOneOf("update action description", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
@@ -376,6 +405,9 @@ public final class Change extends AggregateRoot<UUID> {
 
     /**
      * Updates an Action's rollback plan. Permitted in DRAFT and TEAM_REVIEW.
+     *
+     * @param actionId action identifier
+     * @param newRollbackPlan replacement rollback plan
      */
     public void updateActionRollbackPlan(UUID actionId, RollbackPlan newRollbackPlan) {
         requireOneOf("update action rollback plan", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
@@ -389,6 +421,9 @@ public final class Change extends AggregateRoot<UUID> {
     /**
      * Assigns a team lead to an Action for review.
      * Only permitted while the Change is in TEAM_REVIEW.
+     *
+     * @param actionId action identifier
+     * @param teamLeadId assigned Team Lead identifier
      */
     public void assignTeamLeadToAction(UUID actionId, TeamLeadId teamLeadId) {
         requireOneOf("assign team lead to action", ChangeStatus.TEAM_REVIEW);
@@ -432,6 +467,11 @@ public final class Change extends AggregateRoot<UUID> {
     /**
      * Records a team lead's review decision on an Action.
      * Only permitted while the Change is in TEAM_REVIEW.
+     *
+     * @param actionId reviewed action identifier
+     * @param teamLeadId Team Lead recording the decision
+     * @param decision recorded review decision
+     * @param justification decision justification
      */
     public void recordTeamLeadDecisionOnAction(UUID actionId,
                                                TeamLeadId teamLeadId,
@@ -456,6 +496,9 @@ public final class Change extends AggregateRoot<UUID> {
     /**
      * Auto-rejects an Action's pending team lead assignment after the 48-hour SLA timeout.
      * Only permitted while the Change is in TEAM_REVIEW.
+     *
+     * @param actionId action identifier
+     * @param teamLeadId Team Lead whose pending assignment timed out
      */
     public void autoRejectAssignmentTimeout(UUID actionId, TeamLeadId teamLeadId) {
         requireOneOf("auto reject timeout assignment on action", ChangeStatus.TEAM_REVIEW);
@@ -470,6 +513,9 @@ public final class Change extends AggregateRoot<UUID> {
      * Marks an Action as fully completed by the assigned team lead.
      * Only permitted while the Change is IN_PROGRESS.
      * Once all Actions are DONE, the Change Lead may call {@link #complete()}.
+     *
+     * @param actionId action identifier
+     * @param requestingTeamLeadId Team Lead requesting completion
      */
     public void markActionAsDone(UUID actionId, TeamLeadId requestingTeamLeadId) {
         requireOneOf("mark action as done", ChangeStatus.IN_PROGRESS);
@@ -689,6 +735,8 @@ public final class Change extends AggregateRoot<UUID> {
     /**
      * Finds an action by ID.
      *
+     * @param actionId action identifier
+     * @return matching action
      * @throws EntityNotFoundException if not found.
      */
     public Action findActionOrThrow(UUID actionId) {
@@ -699,6 +747,8 @@ public final class Change extends AggregateRoot<UUID> {
     /**
      * Finds an attachment by ID.
      *
+     * @param attachmentId attachment identifier
+     * @return matching attachment
      * @throws EntityNotFoundException if not found.
      */
     public Attachment findAttachmentOrThrow(UUID attachmentId) {
@@ -711,31 +761,93 @@ public final class Change extends AggregateRoot<UUID> {
     // Step Builder — compile-time enforcement of all mandatory fields
     // =========================================================================
 
+    /**
+     * Builder step that captures the immutable change key.
+     */
     public interface KeyStep {
+        /**
+         * Sets the change business key.
+         *
+         * @param key change business key
+         * @return next builder step
+         */
         TitleStep key(ChangeKey key);
     }
 
+    /**
+     * Builder step that captures the change title.
+     */
     public interface TitleStep {
+        /**
+         * Sets the change title.
+         *
+         * @param title change title
+         * @return next builder step
+         */
         DescriptionStep title(Title title);
     }
 
+    /**
+     * Builder step that captures the change description.
+     */
     public interface DescriptionStep {
+        /**
+         * Sets the change description.
+         *
+         * @param description change description
+         * @return next builder step
+         */
         ProbabilityStep description(Description description);
     }
 
+    /**
+     * Builder step that captures the probability input.
+     */
     public interface ProbabilityStep {
+        /**
+         * Sets the change probability input.
+         *
+         * @param probability probability input
+         * @return next builder step
+         */
         ImpactLevelStep probability(Probability probability);
     }
 
+    /**
+     * Builder step that captures the impact input.
+     */
     public interface ImpactLevelStep {
+        /**
+         * Sets the change impact input.
+         *
+         * @param impactLevel impact input
+         * @return next builder step
+         */
         ChangeLeadIdStep impactLevel(ImpactLevel impactLevel);
     }
 
+    /**
+     * Builder step that captures the owning Change Lead.
+     */
     public interface ChangeLeadIdStep {
+        /**
+         * Sets the owning Change Lead identifier.
+         *
+         * @param changeLeadId Change Lead identifier
+         * @return terminal builder step
+         */
         TerminalStep changeLeadId(ChangeLeadId changeLeadId);
     }
 
+    /**
+     * Final builder step that creates the change.
+     */
     public interface TerminalStep {
+        /**
+         * Creates the change after all mandatory fields have been provided.
+         *
+         * @return new change aggregate
+         */
         Change build();
     }
 
@@ -749,42 +861,82 @@ public final class Change extends AggregateRoot<UUID> {
         private Probability probability;
         private ImpactLevel impactLevel;
         private ChangeLeadId changeLeadId;
-
+        /**
+         * Sets the business key.
+         *
+         * @param key key value
+         * @return result
+         */
         @Override
         public TitleStep key(ChangeKey key) {
             this.key = key;
             return this;
         }
+        /**
+         * Sets the title.
+         *
+         * @param title title value
+         * @return result
+         */
 
         @Override
         public DescriptionStep title(Title title) {
             this.title = title;
             return this;
         }
+        /**
+         * Sets the description.
+         *
+         * @param d d value
+         * @return result
+         */
 
         @Override
         public ProbabilityStep description(Description d) {
             this.description = d;
             return this;
         }
+        /**
+         * Sets the risk probability.
+         *
+         * @param p p value
+         * @return result
+         */
 
         @Override
         public ImpactLevelStep probability(Probability p) {
             this.probability = p;
             return this;
         }
+        /**
+         * Sets the risk impact level.
+         *
+         * @param il il value
+         * @return result
+         */
 
         @Override
         public ChangeLeadIdStep impactLevel(ImpactLevel il) {
             this.impactLevel = il;
             return this;
         }
+        /**
+         * Sets the Change Lead identifier.
+         *
+         * @param changeLeadId Change Lead identifier
+         * @return result
+         */
 
         @Override
         public TerminalStep changeLeadId(ChangeLeadId changeLeadId) {
             this.changeLeadId = changeLeadId;
             return this;
         }
+        /**
+         * Builds the aggregate instance.
+         *
+         * @return result
+         */
 
         @Override
         public Change build() {

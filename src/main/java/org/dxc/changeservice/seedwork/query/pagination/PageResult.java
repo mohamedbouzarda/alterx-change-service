@@ -5,6 +5,13 @@ import java.util.function.Function;
 
 /**
  * Domain-native pagination result. Zero framework dependencies.
+ *
+ * @param <T> item type carried by this page
+ * @param content page content
+ * @param pageNumber zero-based page number
+ * @param pageSize requested page size
+ * @param totalElements total number of matching elements
+ * @param sorts sort criteria
  */
 public record PageResult<T>(
         List<T> content,
@@ -12,12 +19,20 @@ public record PageResult<T>(
         int pageSize,
         long totalElements,
         List<SortQuery> sorts) {
+    /**
+     * Validates and normalizes the record components.
+     */
 
     public PageResult {
         content = content == null ? List.of() : List.copyOf(content);
         sorts = sorts == null ? List.of() : List.copyOf(sorts);
     }
 
+    /**
+     * Calculates the total number of pages.
+     *
+     * @return mapped value
+     */
     public int totalPages() {
         return pageSize == 0 ? 1 : (int) Math.ceil((double) totalElements / pageSize);
     }

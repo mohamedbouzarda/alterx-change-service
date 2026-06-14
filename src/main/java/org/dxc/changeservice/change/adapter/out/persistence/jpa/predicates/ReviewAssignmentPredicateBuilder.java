@@ -5,11 +5,20 @@ import com.querydsl.core.types.Predicate;
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.QReviewAssignmentJpaEntity;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.ReviewAssignmentFilter;
 
+/**
+ * Builds QueryDSL predicates for review assignment queries.
+ */
 public final class ReviewAssignmentPredicateBuilder {
 
     private ReviewAssignmentPredicateBuilder() {
     }
 
+    /**
+     * Builds a predicate from the supplied filter.
+     *
+     * @param filter filter criteria
+     * @return predicate built from the filter
+     */
     public static Predicate from(ReviewAssignmentFilter filter) {
         if (filter == null) return null;
 

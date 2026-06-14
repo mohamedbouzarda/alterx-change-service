@@ -107,28 +107,54 @@ public final class Description {
      * @param o The object to compare to.
      * @return True if the objects are equal, false otherwise.
      */
+    /**
+     * Compares this object with another value for equality.
+     *
+     * @param o o value
+     * @return result
+     */
+    /**
+     * Returns the hash code of this description.
+     *
+     * @return The hash code of this description.
+     */
+    /**
+     * Returns a hash code consistent with equality.
+     *
+     * @return result
+     */
+    /**
+     * Returns a string representation of the description.
+     *
+     * @return A string representation of the description.
+     */
+    /**
+     * Returns a diagnostic string representation.
+     *
+     * @return mapped value
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Description description)) return false;
         return Objects.equals(value, description.value);
     }
-
     /**
-     * Returns the hash code of this description.
+     * Returns the hash code operation.
      *
-     * @return The hash code of this description.
+     * @return result of the operation
      */
+
     @Override
     public int hashCode() {
         return Objects.hash(value);
     }
-
     /**
-     * Returns a string representation of the description.
+     * Returns the to string operation.
      *
-     * @return A string representation of the description.
+     * @return result of the operation
      */
+
     @Override
     public String toString() {
         return value != null ? value : "";

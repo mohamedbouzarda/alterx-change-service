@@ -19,13 +19,13 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
-
-@Repository
 /**
  * Outbound adapter supporting the filter review assignments jpa feature.
  *
  * @author SAADEN Yassin
  */
+
+@Repository
 public class FilterReviewAssignmentsJpa implements IFilterReviewAssignments {
     private static final Map<String, String> REVIEW_ASSIGNMENT_SORT_FIELDS = Map.of(
             "assignedAt", "assignedAt",
@@ -37,10 +37,22 @@ public class FilterReviewAssignmentsJpa implements IFilterReviewAssignments {
     private static final SortQuery DEFAULT_REVIEW_ASSIGNMENT_SORT = SortQuery.desc("assignedAt");
 
     private final IReviewAssignmentJpaRepository jpaRepository;
+    /**
+     * Creates a FilterReviewAssignmentsJpa instance.
+     *
+     * @param jpaRepository jpa repository value
+     */
 
     public FilterReviewAssignmentsJpa(IReviewAssignmentJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
+    /**
+     * Applies the supplied filter to the read model.
+     *
+     * @param filter filter criteria
+     * @param req req value
+     * @return result
+     */
 
     @Override
     @Transactional(readOnly = true)

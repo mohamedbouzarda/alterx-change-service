@@ -17,7 +17,6 @@ import java.io.IOException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
-
 /**
  * Injects a correlation ID into the SLF4J MDC for every HTTP request.
  * <p>
@@ -29,6 +28,7 @@ import java.util.regex.Pattern;
  * <p>
  * Usage in logback.xml: %X{correlationId}
  */
+
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class MdcCorrelationIdFilter extends OncePerRequestFilter {
@@ -37,9 +37,25 @@ public class MdcCorrelationIdFilter extends OncePerRequestFilter {
     private static final Pattern SAFE_CORRELATION_ID = Pattern.compile("[A-Za-z0-9._:-]{1,128}");
     private static final Pattern SENSITIVE_QUERY_PARAMETER =
             Pattern.compile("(?i)(token|password|secret|key|authorization|credential|jwt|refresh_token|access_token)=");
+    /**
+     * C o r r e l a t i o n  i d  h e a d e r constant.
+     */
 
     public static final String CORRELATION_ID_HEADER = "X-Correlation-ID";
+    /**
+     * C o r r e l a t i o n  i d  m d c  k e y constant.
+     */
     public static final String CORRELATION_ID_MDC_KEY = "correlationId";
+    /**
+     * Adds the correlation identifier to the request MDC for downstream logging.
+     *
+     * @param request request payload
+     * @param response HTTP servlet response
+     * @param filterChain filter chain value
+     */
+/**
+ * Contract for mdc correlation id filter.
+ */
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,

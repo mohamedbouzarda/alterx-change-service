@@ -9,7 +9,11 @@ import org.dxc.changeservice.change.domain.policy.DomainConstraints;
 /**
  * Inbound adapter that triggers the add action request use case.
  *
+ * @param title title text
+ * @param description description text
+ * @param rollbackPlan rollback plan text
  * @author SAADEN Yassin
+ *
  */
 public record AddActionRequest(
         @NotNull(message = DomainConstraints.TITLE_NOT_NULL_MESSAGE)

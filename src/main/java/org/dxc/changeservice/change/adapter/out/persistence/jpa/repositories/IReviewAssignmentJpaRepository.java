@@ -10,6 +10,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Contract for review assignment jpa repository.
+ */
 public interface IReviewAssignmentJpaRepository
         extends JpaRepository<ReviewAssignmentJpaEntity, UUID>,
         QuerydslPredicateExecutor<ReviewAssignmentJpaEntity> {

@@ -18,6 +18,13 @@ public class RemoveAttachmentHandler implements IRemoveAttachmentHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     private final IFileStorage fileStorage;
+    /**
+     * Creates a RemoveAttachmentHandler instance.
+     *
+     * @param changeRepository change repository value
+     * @param eventPublisher event publisher value
+     * @param fileStorage file storage value
+     */
 
     public RemoveAttachmentHandler(IChangeRepository changeRepository,
                                    IEventPublisher eventPublisher,
@@ -26,6 +33,11 @@ public class RemoveAttachmentHandler implements IRemoveAttachmentHandler {
         this.eventPublisher = eventPublisher;
         this.fileStorage = fileStorage;
     }
+    /**
+     * Handles the use-case request.
+     *
+     * @param command command to handle
+     */
 
     @Override
     public void handle(RemoveAttachmentCommand command) {

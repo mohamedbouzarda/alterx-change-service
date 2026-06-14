@@ -6,17 +6,19 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 
 import java.time.Instant;
 import java.util.UUID;
-
 /**
- * Consumed by: Notification Service (confirm scheduling to Change Lead and team leads).
- */
-@Builder
-@PublishToOutbox(domainEvent = ChangeScheduledEvent.class, eventType = "CHANGE_SCHEDULED")
-/**
- * Outbound adapter supporting the change scheduled integration event feature.
+ * Integration event payload for change scheduled.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param changeKey change business key
+ * @param externalScheduleId external schedule identifier
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
  */
+
+@Builder
+@PublishToOutbox(domainEvent = ChangeScheduledEvent.class, eventType = "CHANGE_SCHEDULED")
 public record ChangeScheduledIntegrationEvent(
         UUID eventId,
         UUID changeId,
@@ -24,6 +26,12 @@ public record ChangeScheduledIntegrationEvent(
         String externalScheduleId,
         Instant occurredOn
 ) {
+    /**
+     * Creates the integration event from the domain event.
+     *
+     * @param changeScheduledEvent change scheduled event value
+     * @return predicate built from the filter
+     */
     public static ChangeScheduledIntegrationEvent fromDomainEvent(ChangeScheduledEvent changeScheduledEvent) {
         return ChangeScheduledIntegrationEvent.builder()
                 .eventId(changeScheduledEvent.getEventId())

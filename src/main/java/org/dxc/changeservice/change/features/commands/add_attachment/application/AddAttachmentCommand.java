@@ -7,7 +7,13 @@ import java.util.UUID;
 /**
  * Command payload for the add attachment use case.
  *
+ * @param changeId change aggregate identifier
+ * @param changeLeadId Change Lead identifier
+ * @param name attachment display name
+ * @param extension attachment file extension
+ * @param fileContent attachment binary content
  * @author SAADEN Yassin
+ *
  */
 public record AddAttachmentCommand(
         UUID changeId,
@@ -16,14 +22,27 @@ public record AddAttachmentCommand(
         String extension,
         byte[] fileContent
 ) {
+    /**
+     * Validates and normalizes the record components.
+     */
     public AddAttachmentCommand {
         fileContent = fileContent == null ? null : fileContent.clone();
     }
-
+    /**
+     * Returns a defensive copy of the file content.
+     *
+     * @return result
+     */
     @Override
     public byte[] fileContent() {
         return fileContent == null ? null : fileContent.clone();
     }
+    /**
+     * Compares this object with another value for equality.
+     *
+     * @param object object value
+     * @return result
+     */
 
     @Override
     public boolean equals(Object object) {
@@ -44,6 +63,11 @@ public record AddAttachmentCommand(
                 && Objects.equals(extension, thatExtension)
                 && Arrays.equals(fileContent, thatFileContent);
     }
+    /**
+     * Returns a hash code consistent with equality.
+     *
+     * @return result
+     */
 
     @Override
     public int hashCode() {
@@ -51,6 +75,11 @@ public record AddAttachmentCommand(
         result = 31 * result + Arrays.hashCode(fileContent);
         return result;
     }
+    /**
+     * Returns a diagnostic string representation.
+     *
+     * @return mapped value
+     */
 
     @Override
     public String toString() {

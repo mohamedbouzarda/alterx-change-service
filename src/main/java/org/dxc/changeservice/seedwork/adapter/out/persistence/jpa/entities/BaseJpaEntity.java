@@ -11,6 +11,9 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.io.Serializable;
 import java.time.Instant;
+/**
+ * JPA entity mapping for base persistence.
+ */
 
 @Getter
 @Setter

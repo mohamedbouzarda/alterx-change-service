@@ -6,18 +6,19 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 
 import java.time.Instant;
 import java.util.UUID;
-
 /**
- * Consumed by: Notification Service (tell Change Lead it was cancelled),
- * Audit Service, Schedule Service (cancel any pending scheduling).
- */
-@Builder
-@PublishToOutbox(domainEvent = ChangeCancelledEvent.class, eventType = "CHANGE_CANCELLED")
-/**
- * Outbound adapter supporting the change cancelled integration event feature.
+ * Integration event payload for change cancelled.
  *
+ * @param eventId integration event identifier
+ * @param changeId change aggregate identifier
+ * @param changeKey change business key
+ * @param cancelledByChangeLeadId Change Lead identifier that cancelled the change
+ * @param occurredOn event occurrence timestamp
  * @author SAADEN Yassin
  */
+
+@Builder
+@PublishToOutbox(domainEvent = ChangeCancelledEvent.class, eventType = "CHANGE_CANCELLED")
 public record ChangeCancelledIntegrationEvent(
         UUID eventId,
         UUID changeId,
@@ -25,6 +26,12 @@ public record ChangeCancelledIntegrationEvent(
         String cancelledByChangeLeadId,
         Instant occurredOn
 ) {
+    /**
+     * Creates the integration event from the domain event.
+     *
+     * @param changeCancelledEvent change cancelled event value
+     * @return predicate built from the filter
+     */
     public static ChangeCancelledIntegrationEvent fromDomainEvent(ChangeCancelledEvent changeCancelledEvent) {
         return ChangeCancelledIntegrationEvent.builder()
                 .eventId(changeCancelledEvent.getEventId())

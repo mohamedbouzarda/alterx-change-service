@@ -18,21 +18,36 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
-@Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
-@RequestMapping("/changes")
-@RolesAllowed("CHANGE_LEAD")
-@RestController
-@Validated
 /**
  * Web adapter exposing the update change use case.
  *
  * @author SAADEN Yassin
  */
+@Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
+@RequestMapping("/changes")
+@RolesAllowed("CHANGE_LEAD")
+@RestController
+@Validated
 public class UpdateChangeController {
     private final IUpdateChangeHandler updateChangeHandler;
+
+    /**
+     * Creates a controller for change update requests.
+     *
+     * @param updateChangeHandler application port that updates a change
+     */
     public UpdateChangeController(IUpdateChangeHandler updateChangeHandler) {
         this.updateChangeHandler = updateChangeHandler;
     }
+
+    /**
+     * Handles a partial change update request.
+     *
+     * @param changeId change aggregate identifier
+     * @param request request payload
+     * @param jwt authenticated user's JWT
+     * @return empty HTTP response when the update succeeds
+     */
     @Operation(
             summary = "Partially update a change",
             operationId = "partialUpdateChange",
@@ -44,6 +59,15 @@ public class UpdateChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the partial update change operation.
+     *
+     * @param changeId change id value
+     * @param request request value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PatchMapping("/{changeId}")
     public ResponseEntity<Void> partialUpdateChange(@PathVariable UUID changeId,
                                                     @Valid @ParameterObject @ModelAttribute UpdateChangeRequest request,
@@ -59,6 +83,15 @@ public class UpdateChangeController {
         ));
         return ResponseEntity.noContent().build();
     }
+
+    /**
+     * Handles a full change replacement request.
+     *
+     * @param changeId change aggregate identifier
+     * @param request request payload
+     * @param jwt authenticated user's JWT
+     * @return empty HTTP response when the replacement succeeds
+     */
     @Operation(
             summary = "Replace a change",
             operationId = "updateChange",
@@ -70,6 +103,15 @@ public class UpdateChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
+    /**
+     * Returns the update change operation.
+     *
+     * @param changeId change id value
+     * @param request request value
+     * @param jwt authenticated user JWT
+     *
+     * @return result of the operation
+     */
     @PutMapping("/{changeId}")
     public ResponseEntity<Void> updateChange(@PathVariable UUID changeId,
                                              @Valid @RequestBody UpdateChangeRequest request,

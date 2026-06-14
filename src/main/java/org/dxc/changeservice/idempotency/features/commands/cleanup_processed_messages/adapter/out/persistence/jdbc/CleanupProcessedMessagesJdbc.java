@@ -8,22 +8,33 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-
-@Repository
 /**
  * Outbound adapter supporting the cleanup processed messages feature.
  *
  * @author SAADEN Yassin
  */
+
+@Repository
 public class CleanupProcessedMessagesJdbc implements ICleanupProcessedMessages {
 
     private static final Logger log = LoggerFactory.getLogger(CleanupProcessedMessagesJdbc.class);
 
     private final JdbcTemplate jdbcTemplate;
+    /**
+     * Creates a CleanupProcessedMessagesJdbc instance.
+     *
+     * @param jdbcTemplate jdbc template value
+     */
 
     public CleanupProcessedMessagesJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
+    /**
+     * Deletes processed message records before the cutoff instant.
+     *
+     * @param cutoff cutoff value
+     * @return result
+     */
 
     @Override
     public int cleanupProcessedMessagesBefore(Instant cutoff) {
