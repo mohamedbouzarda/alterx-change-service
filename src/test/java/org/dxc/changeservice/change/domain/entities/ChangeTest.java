@@ -145,6 +145,31 @@ class ChangeTest {
     }
 
     @Test
+    void given_team_review_action_when_team_lead_decides_then_change_lead_notification_event_is_raised() {
+        Action action = action("Notify change lead");
+        Change change = teamReviewChangeWith(action);
+        change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
+        change.clearDomainEvents();
+
+        change.recordTeamLeadDecisionOnAction(action.getId(), TEAM_LEAD_ID, ReviewDecision.APPROVED, "Ready");
+
+        assertThat(change.pullDomainEvents())
+                .singleElement()
+                .isInstanceOfSatisfying(TeamLeadDecisionRecordedEvent.class, event -> {
+                    assertThat(event.getAggregateRootId()).isEqualTo(change.getId());
+                    assertThat(event.getChangeKey()).isEqualTo(change.getKey());
+                    assertThat(event.getChangeTitle()).isEqualTo(change.getTitle());
+                    assertThat(event.getChangeLeadId()).isEqualTo(CHANGE_LEAD_ID);
+                    assertThat(event.getActionId()).isEqualTo(action.getId());
+                    assertThat(event.getActionTitle()).isEqualTo(action.getTitle());
+                    assertThat(event.getTeamLeadId()).isEqualTo(TEAM_LEAD_ID);
+                    assertThat(event.getDecision()).isEqualTo(ReviewDecision.APPROVED);
+                    assertThat(event.getJustification()).isEqualTo("Ready");
+                    assertThat(event.getOccurredOn()).isNotNull();
+                });
+    }
+
+    @Test
     void given_team_review_action_when_team_lead_rejects_then_action_returns_to_pending_assignment_and_can_be_reassigned() {
         Action action = action("Update scripts");
         Change change = teamReviewChangeWith(action);
