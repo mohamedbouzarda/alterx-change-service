@@ -1,0 +1,73 @@
+package org.dxc.changeservice.change.features.commands.create_change.application;
+
+import org.dxc.changeservice.change.domain.entities.Change;
+import org.dxc.changeservice.change.domain.enums.ImpactLevel;
+import org.dxc.changeservice.change.domain.enums.Probability;
+import org.dxc.changeservice.change.domain.repository.IChangeRepository;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
+import org.dxc.changeservice.change.features.commands.create_change.application.port.out.ISequenceChangeKeyGenerator;
+import org.dxc.changeservice.seedwork.application.exceptions.DuplicateResourceException;
+import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.dxc.changeservice.change.features.FeatureTestFixtures.CHANGE_LEAD_ID;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+@DisplayName("Create change feature")
+@ExtendWith(MockitoExtension.class)
+class CreateChangeHandlerTest {
+
+    @Mock
+    private IChangeRepository changeRepository;
+
+    @Mock
+    private ISequenceChangeKeyGenerator keyGenerator;
+
+    @Mock
+    private IEventPublisher eventPublisher;
+
+    @InjectMocks
+    private CreateChangeHandler handler;
+
+    @Test
+    void given_unique_generated_key_when_create_change_then_change_is_saved_and_created_event_is_published() {
+        ChangeKey key = ChangeKey.of("CHG-202605-0002");
+        when(keyGenerator.nextKey()).thenReturn(key);
+        when(changeRepository.existsByKey(key)).thenReturn(false);
+
+        UUID changeId = handler.handle(new CreateChangeCommand(
+                CHANGE_LEAD_ID, "New change", "New description", Probability.POSSIBLE, ImpactLevel.MAJOR));
+
+        ArgumentCaptor<Change> changeCaptor = ArgumentCaptor.forClass(Change.class);
+        verify(changeRepository).save(changeCaptor.capture());
+        assertThat(changeId).isEqualTo(changeCaptor.getValue().getId());
+        assertThat(changeCaptor.getValue().getKey()).isEqualTo(key);
+        verify(eventPublisher).publishAll(anyList());
+    }
+
+    @Test
+    void given_generated_key_already_exists_when_create_change_then_duplicate_resource_is_thrown() {
+        ChangeKey key = ChangeKey.of("CHG-202605-0002");
+        when(keyGenerator.nextKey()).thenReturn(key);
+        when(changeRepository.existsByKey(key)).thenReturn(true);
+
+        assertThatThrownBy(() -> handler.handle(new CreateChangeCommand(
+                CHANGE_LEAD_ID, "New change", "New description", Probability.POSSIBLE, ImpactLevel.MAJOR)))
+                .isInstanceOf(DuplicateResourceException.class);
+        verifyNoInteractions(eventPublisher);
+    }
+}
