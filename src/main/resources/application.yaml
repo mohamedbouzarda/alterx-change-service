@@ -135,6 +135,7 @@ app:
         change-created: change.created.v1
         team-review-started: change.team-review-started.v1
         team-lead-assigned-to-action: change.action.team-lead-assigned.v1
+        team-lead-decision-recorded: change.action.team-lead-decision-recorded.v1
         team-leads-notification-requested: change.team-leads-notification-requested.v1
         change-submitted-for-supplier-review: change.submitted-for-supplier-review.v1
         supplier-manager-decision-recorded: change.supplier-manager-decision-recorded.v1
@@ -152,6 +153,7 @@ app:
         CHANGE_CREATED: ${app.kafka.topics.produced.change-created}
         TEAM_REVIEW_STARTED: ${app.kafka.topics.produced.team-review-started}
         TEAM_LEAD_ASSIGNED_TO_ACTION: ${app.kafka.topics.produced.team-lead-assigned-to-action}
+        TEAM_LEAD_DECISION_RECORDED: ${app.kafka.topics.produced.team-lead-decision-recorded}
         TEAM_LEADS_NOTIFICATION_REQUESTED: ${app.kafka.topics.produced.team-leads-notification-requested}
         CHANGE_SUBMITTED_FOR_SUPPLIER_REVIEW: ${app.kafka.topics.produced.change-submitted-for-supplier-review}
         SUPPLIER_MANAGER_DECISION_RECORDED: ${app.kafka.topics.produced.supplier-manager-decision-recorded}

@@ -438,7 +438,19 @@ public final class Change extends AggregateRoot<UUID> {
                                                ReviewDecision decision,
                                                String justification) {
         requireOneOf("record team lead decision on action", ChangeStatus.TEAM_REVIEW);
-        findActionOrThrow(actionId).recordTeamLeadDecision(teamLeadId, decision, justification);
+        Action action = findActionOrThrow(actionId);
+        action.recordTeamLeadDecision(teamLeadId, decision, justification);
+        raiseDomainEvents(new TeamLeadDecisionRecordedEvent(
+                id,
+                key,
+                title,
+                changeLeadId,
+                action.getId(),
+                action.getTitle(),
+                teamLeadId,
+                decision,
+                justification,
+                Instant.now()));
     }
 
     /**
