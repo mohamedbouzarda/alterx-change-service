@@ -1,0 +1,40 @@
+package org.dxc.changeservice.config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.method.HandlerTypePredicate;
+import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.util.Arrays;
+import java.util.function.Predicate;
+
+@Configuration
+public class ApiVersioningConfig implements WebMvcConfigurer {
+
+    public static final String API_V1_PREFIX = "/api/v1";
+
+    @Override
+    public void configurePathMatch(PathMatchConfigurer configurer) {
+        configurer.addPathPrefix(API_V1_PREFIX, v1ControllerWithoutExplicitApiPrefix());
+    }
+
+    private Predicate<Class<?>> v1ControllerWithoutExplicitApiPrefix() {
+        return HandlerTypePredicate.forBasePackage("org.dxc.changeservice.change.features")
+                .and(controllerType -> !hasExplicitApiPrefix(controllerType));
+    }
+
+    private boolean hasExplicitApiPrefix(Class<?> controllerType) {
+        RequestMapping requestMapping = AnnotatedElementUtils.findMergedAnnotation(controllerType, RequestMapping.class);
+        if (requestMapping == null) {
+            return false;
+        }
+        return Arrays.stream(requestMapping.path()).anyMatch(this::isExplicitApiPath)
+                || Arrays.stream(requestMapping.value()).anyMatch(this::isExplicitApiPath);
+    }
+
+    private boolean isExplicitApiPath(String path) {
+        return path.equals("/api") || path.startsWith("/api/");
+    }
+}
