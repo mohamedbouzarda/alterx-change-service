@@ -1,0 +1,782 @@
+package org.dxc.changeservice.change.domain.entities;
+
+import org.dxc.changeservice.change.domain.enums.*;
+import org.dxc.changeservice.change.domain.events.*;
+import org.dxc.changeservice.change.domain.valueobjects.*;
+import org.dxc.changeservice.seedwork.domain.entities.AggregateRoot;
+import org.dxc.changeservice.seedwork.domain.exceptions.EntityNotFoundException;
+import org.dxc.changeservice.seedwork.domain.exceptions.InvalidEntityStateTransitionException;
+
+import java.time.Instant;
+import java.util.*;
+
+/**
+ * Aggregate Root for the Change bounded context.
+ * <p>
+ * Invariants enforced here:
+ * <ul>
+ *   <li>ChangeKey is immutable once set.</li>
+ *   <li>Status transitions follow the defined FSM — enforced via {@code requireOneOf} guards.</li>
+ *   <li>RiskAssessment is always derived from Probability × ImpactLevel; never set directly.</li>
+ *   <li>Actions and Attachments are managed only through this root — their package-private
+ *       mutation methods are unreachable from outside the {@code entities} package.</li>
+ *   <li>Domain events are accumulated internally and pulled atomically via {@link #pullDomainEvents()}.</li>
+ * </ul>
+ *
+ * @author SAADEN Yassin
+ */
+public final class Change extends AggregateRoot<UUID> {
+
+    // -------------------------------------------------------------------------
+    // Identity — immutable
+    // -------------------------------------------------------------------------
+    private final ChangeKey key;
+    private final ChangeLeadId changeLeadId;
+    private final Instant createdAt;
+
+    // -------------------------------------------------------------------------
+    // Mutable state — domain-method access only, no public setters
+    // -------------------------------------------------------------------------
+    private Title title;
+    private Description description;
+    private ChangeStatus status;
+    private Probability probability;
+    private ImpactLevel impactLevel;
+    private RiskAssessment riskAssessment;  // always derived — never set directly
+    private Instant submittedAt;
+
+    // -------------------------------------------------------------------------
+    // First-class collections
+    // -------------------------------------------------------------------------
+    private final ActionCollection actions;
+    private final AttachmentCollection attachments;
+
+    // -------------------------------------------------------------------------
+    // Domain event accumulator
+    // -------------------------------------------------------------------------
+
+
+    // =========================================================================
+    // Construction
+    // =========================================================================
+
+    private Change(ChangeKey key,
+                   Title title,
+                   Description description,
+                   Probability probability,
+                   ImpactLevel impactLevel,
+                   ChangeLeadId changeLeadId) {
+        super(UUID.randomUUID());
+        this.key = key;
+        this.title = title;
+        this.description = description;
+        this.probability = probability;
+        this.impactLevel = impactLevel;
+        this.riskAssessment = RiskAssessment.of(probability, impactLevel);
+        this.changeLeadId = changeLeadId;
+        this.status = ChangeStatus.DRAFT;
+        this.createdAt = Instant.now();
+        this.actions = ActionCollection.empty();
+        this.attachments = AttachmentCollection.empty();
+
+        raiseDomainEvents(
+                new ChangeCreatedEvent(
+                        this.id,
+                        this.key,
+                        this.title,
+                        this.changeLeadId,
+                        this.riskAssessment.level(),
+                        this.riskAssessment.score(),
+                        this.probability,
+                        this.impactLevel,
+                        this.createdAt)
+        );
+    }
+
+    /**
+     * Reconstitution constructor — used by the infrastructure mapper only.
+     * No events are fired during reconstitution.
+     */
+    private Change(UUID id,
+                   ChangeKey key,
+                   Title title,
+                   Description description,
+                   ChangeStatus status,
+                   Probability probability,
+                   ImpactLevel impactLevel,
+                   RiskAssessment riskAssessment,
+                   ChangeLeadId changeLeadId,
+                   Instant createdAt,
+                   Instant submittedAt,
+                   ActionCollection actions,
+                   AttachmentCollection attachments) {
+        super(id);
+        this.key = key;
+        this.title = title;
+        this.description = description;
+        this.status = status;
+        this.probability = probability;
+        this.impactLevel = impactLevel;
+        this.riskAssessment = riskAssessment;
+        this.changeLeadId = changeLeadId;
+        this.createdAt = createdAt;
+        this.submittedAt = submittedAt;
+        this.actions = actions;
+        this.attachments = attachments;
+    }
+
+    /**
+     * Entry point for creating a new Change.
+     * Step Builder — compile-time enforcement of all mandatory fields.
+     */
+    public static KeyStep createChangeBuilder() {
+        return new CreateChangeSteps();
+    }
+
+    /**
+     * Entry point for reconstituting a Change from persistence.
+     * Called exclusively by the infrastructure mapper — never by domain or application code.
+     */
+    public static Change reconstitute(UUID id,
+                                      ChangeKey key,
+                                      Title title,
+                                      Description description,
+                                      ChangeStatus status,
+                                      Probability probability,
+                                      ImpactLevel impactLevel,
+                                      ChangeLeadId changeLeadId,
+                                      Instant createdAt,
+                                      Instant submittedAt,
+                                      ActionCollection actions,
+                                      AttachmentCollection attachments) {
+        return new Change(id, key, title, description, status, probability, impactLevel,
+                RiskAssessment.of(probability, impactLevel), changeLeadId,
+                createdAt, submittedAt, actions, attachments);
+    }
+
+    // =========================================================================
+    // Change lifecycle — state-transition domain methods
+    // =========================================================================
+
+    /**
+     * Cancels this Change. Only permitted from DRAFT.
+     * <p>
+     * A Change that has been submitted to the Supplier Manager cannot be cancelled
+     * by the Change Lead — doing so would destroy the audit trail for an in-flight review.
+     * All Actions are cascade-cancelled regardless of their current state.
+     *
+     * @param cancelledByChangeLeadId the ID of the user performing the cancellation,
+     *                                supplied by the application layer.
+     */
+    public void cancel(ChangeLeadId cancelledByChangeLeadId) {
+        requireOneOf("cancel change", ChangeStatus.DRAFT);
+        this.status = ChangeStatus.CANCELLED;
+        actions.toUnmodifiableList().forEach(Action::cancel);
+        raiseDomainEvents(new ChangeCancelledEvent(id, key, cancelledByChangeLeadId, Instant.now()));
+    }
+
+    /**
+     * Raises a deletion event for this Change.
+     *
+     * <p>Deletion is forbidden while execution is in progress.</p>
+     *
+     * @param deletedByChangeLeadId Change Lead requesting deletion
+     */
+    public void delete(ChangeLeadId deletedByChangeLeadId) {
+        if (this.status == ChangeStatus.IN_PROGRESS)
+            throw new InvalidEntityStateTransitionException("Cannot delete a Change that is currently executing.");
+        raiseDomainEvents(new ChangeDeletedEvent(this.id, key, deletedByChangeLeadId, Instant.now()));
+    }
+
+    /**
+     * Restores this Change to Draft and resets all actions to Draft.
+     *
+     * <p>Soft deletion is handled outside the aggregate. This method only
+     * restores the business state after the use case has selected a restorable
+     * Change.</p>
+     *
+     * <p>Restoration is forbidden while execution is in progress.</p>
+     *
+     * @param restoredByUserId Change Lead requesting restoration
+     */
+    public void restore(ChangeLeadId restoredByUserId) {
+        if (this.status == ChangeStatus.IN_PROGRESS)
+            throw new InvalidEntityStateTransitionException("Cannot restore a Change that is currently executing.");
+        if (this.status != ChangeStatus.DRAFT) this.status = ChangeStatus.DRAFT;
+        this.actions.toUnmodifiableList().forEach(Action::resetToDraft);
+        raiseDomainEvents(new ChangeRestoredEvent(this.id, key, restoredByUserId, Instant.now()));
+    }
+
+    /**
+     * Moves the Change into the TEAM_REVIEW phase.
+     * Requires at least one Action — a Change with no Actions can never progress
+     * past TEAM_REVIEW and would create a permanently blocked state.
+     */
+    public void sendToTeamReview() {
+        requireOneOf("send change to team review", ChangeStatus.DRAFT);
+        if (actions.isEmpty()) {
+            throw new InvalidEntityStateTransitionException(
+                    "Cannot send to team review: Change has no Actions. Add at least one Action first.");
+        }
+        this.status = ChangeStatus.TEAM_REVIEW;
+        raiseDomainEvents(new TeamReviewStartedEvent(id, key, title, changeLeadId, Instant.now()));
+    }
+
+    /**
+     * Submits the Change to the Supplier Manager for review.
+     * All Actions must be READY_FOR_EXECUTION before this is allowed.
+     */
+    public void submitToSupplierManager() {
+        final String operation = "submit change to supplier manager review";
+        requireOneOf(operation, ChangeStatus.TEAM_REVIEW);
+        requireAllActionsReadyForExecution(operation);
+        this.status = ChangeStatus.SUPPLIER_REVIEW;
+        this.submittedAt = Instant.now();
+        raiseDomainEvents(new ChangeSubmittedToReviewEvent(id, key, title, changeLeadId, riskAssessment.level(), riskAssessment.score(), this.submittedAt));
+
+    }
+
+    /**
+     * Records the Supplier Manager's review decision received from the Review Service.
+     * <ul>
+     *   <li>APPROVED       → AWAITING_SCHEDULING; fires {@link SupplierManagerDecisionRecordedEvent}</li>
+     *   <li>REJECTED       → CANCELLED; all Actions cascade-cancelled; fires {@link SupplierManagerDecisionRecordedEvent}</li>
+     *   <li>REQUEST_REWORK → DRAFT; all Actions reset to PENDING_ASSIGNMENT; fires {@link SupplierManagerDecisionRecordedEvent}</li>
+     * </ul>
+     *
+     * @param decision      the Supplier Manager's decision
+     * @param justification free-text reasoning, included in the domain event
+     */
+    public void recordSupplierManagerDecision(ReviewDecision decision, String justification) {
+        requireOneOf("applySupplierManagerDecision", ChangeStatus.SUPPLIER_REVIEW);
+        applySupplierDecision(decision);
+        raiseDomainEvents(new SupplierManagerDecisionRecordedEvent(id, key, decision, justification, Instant.now()));
+    }
+
+    /**
+     * Confirms that dates have been set in the Schedule Service.
+     * Transitions from AWAITING_SCHEDULING to READY_FOR_IMPLEMENTATION.
+     *
+     * @param externalScheduleId the Schedule Service's schedule identifier, for correlation
+     */
+    public void markAsScheduled(String externalScheduleId) {
+        requireOneOf("markAsScheduled", ChangeStatus.AWAITING_SCHEDULING);
+        this.status = ChangeStatus.READY_FOR_IMPLEMENTATION;
+        raiseDomainEvents(new ChangeScheduledEvent(id, key, externalScheduleId, Instant.now()));
+    }
+
+    /**
+     * Starts execution — transitions the Change and every Action to IN_PROGRESS.
+     * Fires a {@link ChangeStartedEvent} so downstream services know work has begun.
+     */
+    public void startExecution() {
+        requireOneOf("start change execution", ChangeStatus.READY_FOR_IMPLEMENTATION);
+        this.status = ChangeStatus.IN_PROGRESS;
+        actions.toUnmodifiableList().forEach(Action::releaseForExecution);
+        raiseDomainEvents(new ChangeStartedEvent(id, key, title, changeLeadId, Instant.now()));
+    }
+
+    /**
+     * Marks the Change as fully completed.
+     * All Actions must be DONE before this is permitted.
+     */
+    public void complete() {
+        final String operation = "complete change";
+        requireOneOf(operation, ChangeStatus.IN_PROGRESS);
+        requireAllActionsDone(operation);
+        this.status = ChangeStatus.COMPLETED;
+        raiseDomainEvents(new ChangeCompletedEvent(id, key, title, Instant.now()));
+    }
+
+    // =========================================================================
+    // Change field updates — permitted in DRAFT and TEAM_REVIEW
+    // =========================================================================
+
+    /**
+     * Updates the change title while the change is editable.
+     *
+     * @param newTitle replacement title
+     */
+    public void updateTitle(Title newTitle) {
+        requireEditable();
+        this.title = newTitle;
+    }
+
+    /**
+     * Updates the change description while the change is editable.
+     *
+     * @param newDescription replacement description
+     */
+    public void updateDescription(Description newDescription) {
+        requireEditable();
+        this.description = newDescription;
+    }
+
+    /**
+     * Updates risk inputs and automatically recalculates the RiskAssessment.
+     * RiskAssessment can never be set independently.
+     */
+    public void updateRisk(Probability newProbability, ImpactLevel newImpactLevel) {
+        requireEditable();
+        this.probability = newProbability;
+        this.impactLevel = newImpactLevel;
+        this.riskAssessment = RiskAssessment.of(newProbability, newImpactLevel);
+    }
+
+//    public void reassignChangeLead(ChangeLeadId newChangeLeadId) {
+//        requireEditable();
+//        this.changeLeadId = newChangeLeadId;
+//    }
+
+    // =========================================================================
+    // Action management — structural (add / remove)
+    // =========================================================================
+
+    /**
+     * Adds an Action. Only permitted in DRAFT.
+     */
+    public void addActions(Action... actions) {
+        requireOneOf("add action to change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
+        this.actions.add(actions);
+        Arrays.stream(actions).forEach(
+                action -> raiseDomainEvents(new ActionAddedEvent(id, action.getId(), Instant.now()))
+        );
+    }
+
+    /**
+     * Removes an Action. Only permitted in DRAFT.
+     */
+    public void removeAction(UUID actionId) {
+        requireOneOf("remove action from change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
+        Action found = findActionOrThrow(actionId);
+        actions.remove(found);
+        raiseDomainEvents(new ActionRemovedEvent(id, actionId, Instant.now()));
+    }
+
+    // =========================================================================
+    // Action management — content edits (delegated through aggregate root)
+    // =========================================================================
+
+    /**
+     * Updates an Action's title. Permitted in DRAFT and TEAM_REVIEW.
+     * The Action's own guard enforces it must be in DRAFT or PENDING_ASSIGNMENT.
+     */
+    public void updateActionTitle(UUID actionId, Title newTitle) {
+        requireOneOf("update action title", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
+        findActionOrThrow(actionId).updateTitle(newTitle);
+    }
+
+    /**
+     * Updates an Action's description. Permitted in DRAFT and TEAM_REVIEW.
+     */
+    public void updateActionDescription(UUID actionId, Description newDescription) {
+        requireOneOf("update action description", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
+        findActionOrThrow(actionId).updateDescription(newDescription);
+    }
+
+    /**
+     * Updates an Action's rollback plan. Permitted in DRAFT and TEAM_REVIEW.
+     */
+    public void updateActionRollbackPlan(UUID actionId, RollbackPlan newRollbackPlan) {
+        requireOneOf("update action rollback plan", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
+        findActionOrThrow(actionId).updateRollbackPlan(newRollbackPlan);
+    }
+
+    // =========================================================================
+    // Action management — team lead review cycle
+    // =========================================================================
+
+    /**
+     * Assigns a team lead to an Action for review.
+     * Only permitted while the Change is in TEAM_REVIEW.
+     */
+    public void assignTeamLeadToAction(UUID actionId, TeamLeadId teamLeadId) {
+        requireOneOf("assign team lead to action", ChangeStatus.TEAM_REVIEW);
+        findActionOrThrow(actionId).assignTeamLead(teamLeadId);
+        raiseDomainEvents(new TeamLeadAssignedToActionEvent(id, key, actionId, teamLeadId, Instant.now()));
+    }
+
+    /**
+     * Explicitly notifies all Team Leads who currently have a pending review assignment.
+     * Only permitted while the Change is in TEAM_REVIEW.
+     * <p>
+     * The Change Lead calls this when they have finished assigning team leads and want
+     * to notify them all at once — as opposed to the per-assignment auto-notification
+     * that fires automatically from {@link #assignTeamLeadToAction}.
+     * <p>
+     * Fires one {@link TeamLeadsNotificationRequestedEvent} carrying all pending
+     * (actionId, teamLeadId) pairs. The Notification Service sends one message per entry.
+     *
+     * @throws InvalidEntityStateTransitionException if no Actions are currently IN_REVIEW.
+     */
+    public void notifyAssignedTeamLeads() {
+        requireOneOf("notify assigned team leads", ChangeStatus.TEAM_REVIEW);
+        List<TeamLeadsNotificationRequestedEvent.PendingAssignment> pending =
+                actions.toUnmodifiableList().stream()
+                        .filter(action -> action.getStatus() == ActionStatus.IN_REVIEW)
+                        .flatMap(action -> action.getTeamLeadAssignments().stream()
+                                .filter(ReviewAssignment::isPending)
+                                .map(reviewAssignment -> new TeamLeadsNotificationRequestedEvent.PendingAssignment(
+                                        action.getId(), reviewAssignment.getTeamLeadId())))
+                        .toList();
+
+        if (pending.isEmpty()) {
+            throw new InvalidEntityStateTransitionException(
+                    "Cannot send notifications: no Actions are currently IN_REVIEW. "
+                            + "Assign team leads to Actions first.");
+        }
+
+        raiseDomainEvents(new TeamLeadsNotificationRequestedEvent(id, key, pending, Instant.now()));
+    }
+
+    /**
+     * Records a team lead's review decision on an Action.
+     * Only permitted while the Change is in TEAM_REVIEW.
+     */
+    public void recordTeamLeadDecisionOnAction(UUID actionId,
+                                               TeamLeadId teamLeadId,
+                                               ReviewDecision decision,
+                                               String justification) {
+        requireOneOf("record team lead decision on action", ChangeStatus.TEAM_REVIEW);
+        findActionOrThrow(actionId).recordTeamLeadDecision(teamLeadId, decision, justification);
+    }
+
+    /**
+     * Auto-rejects an Action's pending team lead assignment after the 48-hour SLA timeout.
+     * Only permitted while the Change is in TEAM_REVIEW.
+     */
+    public void autoRejectAssignmentTimeout(UUID actionId, TeamLeadId teamLeadId) {
+        requireOneOf("auto reject timeout assignment on action", ChangeStatus.TEAM_REVIEW);
+        findActionOrThrow(actionId).autoRejectTimeoutAssignment(teamLeadId);
+    }
+
+    // =========================================================================
+    // Action management — execution
+    // =========================================================================
+
+    /**
+     * Marks an Action as fully completed by the assigned team lead.
+     * Only permitted while the Change is IN_PROGRESS.
+     * Once all Actions are DONE, the Change Lead may call {@link #complete()}.
+     */
+    public void markActionAsDone(UUID actionId, TeamLeadId requestingTeamLeadId) {
+        requireOneOf("mark action as done", ChangeStatus.IN_PROGRESS);
+        findActionOrThrow(actionId).markAsDone(requestingTeamLeadId);
+    }
+
+    // =========================================================================
+    // Attachment management
+    // =========================================================================
+
+    /**
+     * Adds attachments to this Change while it is still in Draft.
+     *
+     * @param attachments attachments to add
+     */
+    public void addAttachments(Attachment... attachments) {
+        requireOneOf("add attachment to change", ChangeStatus.DRAFT);
+        this.attachments.add(attachments);
+        Arrays.stream(attachments).forEach(attachment ->
+                raiseDomainEvents(new AttachmentAddedEvent(id, attachment.getId(), Instant.now()))
+        );
+
+    }
+
+
+    /**
+     * Removes an attachment from this Change while it is still in Draft.
+     *
+     * @param attachmentId attachment identifier
+     */
+    public void removeAttachment(UUID attachmentId) {
+        requireOneOf("remove attachment from change", ChangeStatus.DRAFT);
+        Attachment found = findAttachmentOrThrow(attachmentId);
+        attachments.remove(found);
+        raiseDomainEvents(new AttachmentRemovedEvent(id, attachmentId, Instant.now()));
+    }
+
+    // =========================================================================
+    // Getters — no public setters exist
+    // =========================================================================
+
+    //region Getters
+    /**
+     * Returns the immutable business key.
+     *
+     * @return change key
+     */
+    public ChangeKey getKey() {
+        return key;
+    }
+
+    /**
+     * Returns the current title.
+     *
+     * @return title
+     */
+    public Title getTitle() {
+        return title;
+    }
+
+    /**
+     * Returns the current description.
+     *
+     * @return description
+     */
+    public Description getDescription() {
+        return description;
+    }
+
+    /**
+     * Returns the current lifecycle status.
+     *
+     * @return change status
+     */
+    public ChangeStatus getStatus() {
+        return status;
+    }
+
+    /**
+     * Returns the probability risk input.
+     *
+     * @return probability
+     */
+    public Probability getProbability() {
+        return probability;
+    }
+
+    /**
+     * Returns the impact risk input.
+     *
+     * @return impact level
+     */
+    public ImpactLevel getImpactLevel() {
+        return impactLevel;
+    }
+
+    /**
+     * Returns the derived risk assessment.
+     *
+     * @return risk assessment
+     */
+    public RiskAssessment getRiskAssessment() {
+        return riskAssessment;
+    }
+
+    /**
+     * Returns the owning Change Lead identifier.
+     *
+     * @return Change Lead identifier
+     */
+    public ChangeLeadId getChangeLeadId() {
+        return changeLeadId;
+    }
+
+    /**
+     * Returns when the change was created.
+     *
+     * @return creation timestamp
+     */
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    /**
+     * Returns when the change was submitted to supplier review.
+     *
+     * @return submission timestamp, or {@code null} before submission
+     */
+    public Instant getSubmittedAt() {
+        return submittedAt;
+    }
+
+    /**
+     * Returns an immutable view of actions in this aggregate.
+     *
+     * @return action list
+     */
+    public List<Action> getActions() {
+        return actions.toUnmodifiableList();
+    }
+
+    /**
+     * Returns an immutable view of attachments in this aggregate.
+     *
+     * @return attachment list
+     */
+    public List<Attachment> getAttachments() {
+        return attachments.toUnmodifiableList();
+    }
+    //endregion
+
+    // =========================================================================
+    // Private guards and helpers
+    // =========================================================================
+
+    //region Private guards and helpers
+    private void requireOneOf(String operation, ChangeStatus... allowed) {
+        for (ChangeStatus changeStatus : allowed) {
+            if (this.status == changeStatus) return;
+        }
+        throw new InvalidEntityStateTransitionException(
+                "Operation '" + operation + "' is not permitted when status is [" + this.status + "]. "
+                        + "Allowed: " + Arrays.toString(allowed));
+    }
+
+    private void requireEditable() {
+        if (this.status != ChangeStatus.DRAFT && this.status != ChangeStatus.TEAM_REVIEW) {
+            throw new InvalidEntityStateTransitionException(
+                    "Change fields can only be edited in DRAFT or TEAM_REVIEW status. Current: "
+                            + this.status);
+        }
+    }
+
+    private void requireAllActionsReadyForExecution(String operation) {
+        if (!this.actions.areReadyForExecution()) {
+            throw new InvalidEntityStateTransitionException(
+                    "Operation '" + operation + "' is not permitted, All Actions must be READY_FOR_EXECUTION.");
+        }
+    }
+
+    private void requireAllActionsDone(String operation) {
+        if (!this.actions.areDone()) {
+            throw new InvalidEntityStateTransitionException(
+                    "Operation '" + operation + "' is not permitted, All Actions must be DONE.");
+        }
+    }
+    //endregion
+
+
+    /**
+     * Applies the Supplier Manager's decision to the Change status and cascades
+     * the appropriate state change to all Actions.
+     * <ul>
+     *   <li>APPROVED       — Change awaits scheduling; Actions stay READY_FOR_EXECUTION</li>
+     *   <li>REJECTED       — Change is permanently canceled; all Actions cascade-cancelled</li>
+     *   <li>REQUEST_REWORK — Change returns to DRAFT; all Actions reset to PENDING_ASSIGNMENT
+     *                        so the full team-review cycle runs again</li>
+     * </ul>
+     */
+    private void applySupplierDecision(ReviewDecision decision) {
+        switch (decision) {
+            case APPROVED -> this.status = ChangeStatus.AWAITING_SCHEDULING;
+            case REJECTED -> {
+                this.status = ChangeStatus.CANCELLED;
+                this.actions.toUnmodifiableList().forEach(Action::cancel);
+            }
+            case REQUEST_REWORK -> {
+                this.status = ChangeStatus.DRAFT;
+                this.actions.toUnmodifiableList().forEach(Action::resetForRework);
+            }
+            default -> throw new InvalidEntityStateTransitionException(
+                    "Unsupported ReviewDecision encountered: " + decision);
+        }
+    }
+
+
+    /**
+     * Finds an action by ID.
+     *
+     * @throws EntityNotFoundException if not found.
+     */
+    public Action findActionOrThrow(UUID actionId) {
+        return actions.findById(actionId)
+                .orElseThrow(() -> new EntityNotFoundException("Action", actionId));
+    }
+
+    /**
+     * Finds an attachment by ID.
+     *
+     * @throws EntityNotFoundException if not found.
+     */
+    public Attachment findAttachmentOrThrow(UUID attachmentId) {
+        return attachments.findById(attachmentId)
+                .orElseThrow(() -> new EntityNotFoundException("Attachment", attachmentId));
+    }
+
+
+    // =========================================================================
+    // Step Builder — compile-time enforcement of all mandatory fields
+    // =========================================================================
+
+    public interface KeyStep {
+        TitleStep key(ChangeKey key);
+    }
+
+    public interface TitleStep {
+        DescriptionStep title(Title title);
+    }
+
+    public interface DescriptionStep {
+        ProbabilityStep description(Description description);
+    }
+
+    public interface ProbabilityStep {
+        ImpactLevelStep probability(Probability probability);
+    }
+
+    public interface ImpactLevelStep {
+        ChangeLeadIdStep impactLevel(ImpactLevel impactLevel);
+    }
+
+    public interface ChangeLeadIdStep {
+        TerminalStep changeLeadId(ChangeLeadId changeLeadId);
+    }
+
+    public interface TerminalStep {
+        Change build();
+    }
+
+    private static final class CreateChangeSteps
+            implements KeyStep, TitleStep, DescriptionStep, ProbabilityStep,
+            ImpactLevelStep, ChangeLeadIdStep, TerminalStep {
+
+        private ChangeKey key;
+        private Title title;
+        private Description description;
+        private Probability probability;
+        private ImpactLevel impactLevel;
+        private ChangeLeadId changeLeadId;
+
+        @Override
+        public TitleStep key(ChangeKey key) {
+            this.key = key;
+            return this;
+        }
+
+        @Override
+        public DescriptionStep title(Title title) {
+            this.title = title;
+            return this;
+        }
+
+        @Override
+        public ProbabilityStep description(Description d) {
+            this.description = d;
+            return this;
+        }
+
+        @Override
+        public ImpactLevelStep probability(Probability p) {
+            this.probability = p;
+            return this;
+        }
+
+        @Override
+        public ChangeLeadIdStep impactLevel(ImpactLevel il) {
+            this.impactLevel = il;
+            return this;
+        }
+
+        @Override
+        public TerminalStep changeLeadId(ChangeLeadId changeLeadId) {
+            this.changeLeadId = changeLeadId;
+            return this;
+        }
+
+        @Override
+        public Change build() {
+            return new Change(key, title, description, probability, impactLevel, changeLeadId);
+        }
+    }
+}
