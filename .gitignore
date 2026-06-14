@@ -1,0 +1,145 @@
+# ============================================================
+# JAVA / MAVEN
+# ============================================================
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ============================================================
+# SPRING BOOT
+# ============================================================
+# Local profile override — contains real local credentials, never commit
+application-local.yml
+application-local.yaml
+src/main/resources/application-local.yml
+src/main/resources/application-local.yaml
+
+# ============================================================
+# ENVIRONMENT & SECRETS
+# ============================================================
+# The .env file contains passwords — never commit the real one.
+# Commit a .env.example with placeholder values instead.
+.env
+!.env.example
+
+# ============================================================
+# INTELLIJ IDEA
+# ============================================================
+.idea/
+*.iws
+*.iml
+*.ipr
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/dictionaries/
+.idea/shelf/
+.idea/aws.xml
+.idea/httpRequests/
+.idea/caches/
+# Keep .idea/modules.xml and .idea/misc.xml if you want to share
+# project structure with teammates — optional
+
+# ============================================================
+# ECLIPSE / STS
+# ============================================================
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+
+# ============================================================
+# NETBEANS
+# ============================================================
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# ============================================================
+# VS CODE
+# ============================================================
+.vscode/
+*.code-workspace
+
+# ============================================================
+# OPERATING SYSTEM
+# ============================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encdata
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+
+# ============================================================
+# DOCKER
+# ============================================================
+# Don't ignore docker-compose.yml — that should be committed.
+# Only ignore override files with local settings.
+docker-compose.override.yml
+
+# ============================================================
+# LOGS
+# ============================================================
+*.log
+logs/
+log/
+
+# ============================================================
+# TEST REPORTS & COVERAGE
+# ============================================================
+/test-results/
+/coverage/
+*.exec
+jacoco.exec
+
+# ============================================================
+# MISC
+# ============================================================
+HELP.md
+AGENTS.md
+docs/
+mythinking/
+.agents/
+.codex/
+diagram.txt
+server-log.txt
+test_api.sh
+test_kafka_consumers.sh
+singularity_context.*
+change-service-static-audit.md
+TomorowRefactorePlan/
+TM_work/
+minimix-codebase-review-report/
+need_to_be_implemented/
+*.swp
+*.swo
