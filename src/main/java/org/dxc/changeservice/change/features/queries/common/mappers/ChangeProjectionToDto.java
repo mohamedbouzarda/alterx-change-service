@@ -1,0 +1,39 @@
+package org.dxc.changeservice.change.features.queries.common.mappers;
+
+import org.dxc.changeservice.change.features.queries.common.dtos.*;
+import org.dxc.changeservice.change.features.queries.common.projections.ChangeSummaryProjection;
+
+/**
+ * Pure static utility — no framework, no MapStruct needed for projections.
+ *
+ * @author SAADEN Yassin
+ */
+public final class ChangeProjectionToDto {
+
+    private ChangeProjectionToDto() {
+    }
+
+    // -------------------------------------------------------------------------
+    // From projection (list endpoints — avoids loading full object graph)
+    // -------------------------------------------------------------------------
+    public static ChangeSummaryResponse toSummaryResponse(ChangeSummaryProjection projection) {
+        return new ChangeSummaryResponse(
+                projection.getId(),
+                projection.getChangeKey(),
+                projection.getTitle(),
+                projection.getStatus().name(),
+                projection.getRiskLevel().name(),
+                projection.getRiskScore(),
+                projection.getChangeLeadId(),
+                projection.getCreatedAt(),
+                projection.getSubmittedAt(),
+                projection.getActionCount(),
+                projection.getAttachmentCount()
+        );
+    }
+
+
+
+
+
+}
