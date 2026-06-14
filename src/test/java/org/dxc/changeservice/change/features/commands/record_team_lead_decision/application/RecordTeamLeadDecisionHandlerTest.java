@@ -1,0 +1,71 @@
+package org.dxc.changeservice.change.features.commands.record_team_lead_decision.application;
+
+import org.dxc.changeservice.change.domain.entities.Action;
+import org.dxc.changeservice.change.domain.entities.Change;
+import org.dxc.changeservice.change.domain.enums.ActionStatus;
+import org.dxc.changeservice.change.domain.enums.ReviewDecision;
+import org.dxc.changeservice.change.domain.repository.IChangeRepository;
+import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
+import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.dxc.changeservice.change.features.FeatureTestFixtures.TEAM_LEAD_ID;
+import static org.dxc.changeservice.change.features.FeatureTestFixtures.action;
+import static org.dxc.changeservice.change.features.FeatureTestFixtures.teamReviewChangeWith;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+@DisplayName("Record Team Lead decision feature")
+@ExtendWith(MockitoExtension.class)
+class RecordTeamLeadDecisionHandlerTest {
+
+    @Mock
+    private IChangeRepository changeRepository;
+
+    @Mock
+    private IEventPublisher eventPublisher;
+
+    @InjectMocks
+    private RecordTeamLeadDecisionHandler handler;
+
+    @Test
+    void given_action_in_review_when_team_lead_approves_then_action_becomes_ready_for_execution() {
+        Action action = action("Decision action");
+        Change change = teamReviewChangeWith(action);
+        change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
+        change.clearDomainEvents();
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+
+        handler.handle(new RecordTeamLeadDecisionCommand(change.getId(), action.getId(), TEAM_LEAD_ID, ReviewDecision.APPROVED, "Ready"));
+
+        assertThat(action.getStatus()).isEqualTo(ActionStatus.READY_FOR_EXECUTION);
+        verify(changeRepository).save(change);
+        verify(eventPublisher).publishAll(anyList());
+    }
+
+    @Test
+    void given_missing_change_when_record_team_lead_decision_then_resource_not_found_is_thrown() {
+        UUID changeId = UUID.randomUUID();
+        UUID actionId = UUID.randomUUID();
+        when(changeRepository.findById(changeId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> handler.handle(new RecordTeamLeadDecisionCommand(
+                changeId, actionId, TEAM_LEAD_ID, ReviewDecision.APPROVED, "Ready")))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verifyNoInteractions(eventPublisher);
+    }
+}
