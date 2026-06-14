@@ -1,0 +1,283 @@
+spring:
+  application:
+    name: change-service
+
+  threads:
+    virtual:
+      enabled: true
+
+  task:
+    scheduling:
+      pool:
+        size: 5
+      thread-name-prefix: scheduling-
+
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 60MB
+
+  # ── JPA ─────────────────────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+
+  jpa:
+    # CRITICAL: false prevents lazy loading outside @Transactional boundaries.
+    # Default is true, which keeps the Hibernate session open for the entire HTTP
+    # request — a well-known anti-pattern that leads to silent N+1 queries.
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: public
+        jdbc.batch_size: 50
+        order_inserts: true
+        order_updates: true
+
+  # ── Flyway ───────────────────────────────────────────────────────────────────
+  flyway:
+    validate-on-migrate: true
+    out-of-order: false
+    locations: classpath:db/migration
+
+  # ── Cloud / Service Discovery ─────────────────────────────────────────────
+  cloud:
+    discovery:
+      enabled: false
+    config:
+      enabled: false
+    openfeign:
+      circuitbreaker:
+        enabled: true
+
+  # ── Kafka ────────────────────────────────────────────────────────────────────
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    template:
+      observation-enabled: true
+    listener:
+      observation-enabled: true
+      ack-mode: record
+      # Prevents startup failure when Kafka topics don't exist yet.
+      # Kafka creates topics on first publish via the outbox relay.
+      missing-topics-fatal: false
+    producer:
+      client-id: ${spring.application.name}-producer
+      acks: all
+      retries: 3
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        # Idempotent producer prevents duplicate records caused by retried sends.
+        enable.idempotence: true
+        # Keeps ordering strict for each producer connection.
+        max.in.flight.requests.per.connection: 1
+        # Max time producer blocks when broker is unavailable — fail fast
+        max.block.ms: 5000
+        # Total time before giving up on delivery — prevents infinite blocking
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+        retry.backoff.ms: 1000
+    consumer:
+      group-id: change-service
+      client-id: ${spring.application.name}-consumer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      # Use read_committed only if upstream services publish with Kafka transactions.
+      # isolation-level: read_committed
+      properties:
+        spring.json.trusted.packages: org.dxc.changeservice.*
+        spring.json.use.type.headers: false
+        session.timeout.ms: 10000
+        heartbeat.interval.ms: 3000
+    admin:
+      properties:
+        # Prevents KafkaAdmin from blocking startup indefinitely when Kafka is down
+        request.timeout.ms: 5000
+        default.api.timeout.ms: 10000
+
+  # ── Security / OAuth2 ────────────────────────────────────────────────────────
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8081/realms/alterx
+          jwk-set-uri: http://localhost:8081/realms/alterx/protocol/openid-connect/certs
+
+  # ── Error response hardening ─────────────────────────────────────────────────
+  # Prevents Spring Boot's default /error endpoint from leaking stack traces
+  # and internal exception messages to clients.
+  mvc:
+    problemdetails:
+      enabled: false
+
+app:
+  security:
+    # Production-safe default: API docs and metrics require authentication.
+    # Set to true only behind a trusted gateway/VPN or in local development.
+    public-api-docs: ${PUBLIC_API_DOCS:false}
+    public-metrics: ${PUBLIC_METRICS:false}
+  kafka:
+    topics:
+      produced:
+        change-created: change.created.v1
+        team-review-started: change.team-review-started.v1
+        team-lead-assigned-to-action: change.action.team-lead-assigned.v1
+        team-leads-notification-requested: change.team-leads-notification-requested.v1
+        change-submitted-for-supplier-review: change.submitted-for-supplier-review.v1
+        supplier-manager-decision-recorded: change.supplier-manager-decision-recorded.v1
+        change-scheduled: change.scheduled.v1
+        change-execution-started: change.execution-started.v1
+        change-completed: change.completed.v1
+        change-cancelled: change.cancelled.v1
+        change-deleted: change.deleted.v1
+        change-restored: change.restored.v1
+      consumed:
+        supplier-decision-recorded: review.supplier-decision-recorded.v1
+        schedule-confirmed: scheduler.schedule-confirmed.v1
+        execution-started: scheduler.execution-started.v1
+      outbox-event-types:
+        CHANGE_CREATED: ${app.kafka.topics.produced.change-created}
+        TEAM_REVIEW_STARTED: ${app.kafka.topics.produced.team-review-started}
+        TEAM_LEAD_ASSIGNED_TO_ACTION: ${app.kafka.topics.produced.team-lead-assigned-to-action}
+        TEAM_LEADS_NOTIFICATION_REQUESTED: ${app.kafka.topics.produced.team-leads-notification-requested}
+        CHANGE_SUBMITTED_FOR_SUPPLIER_REVIEW: ${app.kafka.topics.produced.change-submitted-for-supplier-review}
+        SUPPLIER_MANAGER_DECISION_RECORDED: ${app.kafka.topics.produced.supplier-manager-decision-recorded}
+        CHANGE_SCHEDULED: ${app.kafka.topics.produced.change-scheduled}
+        CHANGE_EXECUTION_STARTED: ${app.kafka.topics.produced.change-execution-started}
+        CHANGE_COMPLETED: ${app.kafka.topics.produced.change-completed}
+        CHANGE_CANCELLED: ${app.kafka.topics.produced.change-cancelled}
+        CHANGE_DELETED: ${app.kafka.topics.produced.change-deleted}
+        CHANGE_RESTORED: ${app.kafka.topics.produced.change-restored}
+
+# ── Server ─────────────────────────────────────────────────────────────────────
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+  compression:
+    enabled: true
+    mime-types: application/json
+    min-response-size: 1024
+
+# ── Feign ──────────────────────────────────────────────────────────────────────
+feign:
+  clients:
+    user-service:
+      url: ${USER_SERVICE_URL:http://localhost:8082}
+  client:
+    config:
+      default:
+        connect-timeout: 2000
+        read-timeout: 3000
+
+# ── Resilience4j ───────────────────────────────────────────────────────────────
+resilience4j:
+  circuitbreaker:
+    instances:
+      user-service_findUserById:
+        register-health-indicator: true
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 15s
+        failure-rate-threshold: 50
+        slow-call-rate-threshold: 80
+        slow-call-duration-threshold: 2s
+  retry:
+    instances:
+      user-service_findUserById:
+        max-attempts: 2
+        wait-duration: 500ms
+        retry-exceptions:
+          - java.io.IOException
+          - feign.RetryableException
+        ignore-exceptions:
+          - feign.FeignException.NotFound
+  ratelimiter:
+    instances:
+      user-service_findUserById:
+        limit-for-period: 50
+        limit-refresh-period: 1s
+        timeout-duration: 500ms
+
+# ── MinIO ──────────────────────────────────────────────────────────────────────
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY}
+  secret-key: ${MINIO_SECRET_KEY}
+  bucket-name: change-service-attachments
+
+# ── Actuator ───────────────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        # Expose only what is needed. "*" exposes env variables, beans, and
+        # heap dumps — a critical security risk in production.
+        include: "health,info,prometheus,metrics"
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: when-authorized
+  health:
+    circuitbreakers:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# ── Schedulers ─────────────────────────────────────────────────────────────────
+scheduler:
+  auto-reject-actions:
+    delay-ms: 100000
+  hard-delete-changes:
+    retention:
+      enabled: true
+      cron: "0 0 2 * * ?"
+      zone: UTC
+      days: 30
+
+# ── Outbox Relay & Retention ───────────────────────────────────────────────────────────────
+outbox:
+  relay:
+    delay-ms: 5000
+  retention:
+    enabled: true
+    cron: "0 30 2 * * ?"
+    zone: UTC
+    days: 14
+
+
+# ── Idempotency Retention ───────────────────────────────────────────────────────
+idempotency:
+  retention:
+    enabled: true
+    cron: "0 0 3 * * ?"
+    zone: UTC
+    days: 30
+
+# ── SpringDoc / Swagger ────────────────────────────────────────────────────────
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
