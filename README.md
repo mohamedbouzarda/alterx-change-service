@@ -134,6 +134,7 @@ Produced topics include:
 - `change.created.v1`
 - `change.team-review-started.v1`
 - `change.action.team-lead-assigned.v1`
+- `change.action.team-lead-decision-recorded.v1`
 - `change.submitted-for-supplier-review.v1`
 - `change.scheduled.v1`
 - `change.execution-started.v1`
