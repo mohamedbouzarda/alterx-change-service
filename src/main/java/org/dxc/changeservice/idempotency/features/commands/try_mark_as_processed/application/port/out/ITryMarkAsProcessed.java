@@ -14,8 +14,7 @@ public interface ITryMarkAsProcessed {
      * Attempts to mark a message as processed.
      *
      * @param messageId unique identifier for the message (e.g., topic-changeId)
-     * @return true  — first time seen, safe to process
-     * false — already processed, must be skipped
+     * @return false when first seen and safe to process, true when already processed and must be skipped
      */
     boolean tryMarkAsProcessed(String messageId);
 }

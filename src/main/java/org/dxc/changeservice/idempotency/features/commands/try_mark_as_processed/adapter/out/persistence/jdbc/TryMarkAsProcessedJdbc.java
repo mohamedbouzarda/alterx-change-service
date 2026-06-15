@@ -3,8 +3,6 @@ package org.dxc.changeservice.idempotency.features.commands.try_mark_as_processe
 import org.dxc.changeservice.idempotency.features.commands.try_mark_as_processed.application.port.out.ITryMarkAsProcessed;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -18,9 +16,8 @@ import java.time.Instant;
  * PostgreSQL's atomic INSERT ... ON CONFLICT DO NOTHING lets exactly one insert
  * succeed while all duplicate attempts return zero affected rows.
  * <p>
- * PROPAGATION: REQUIRES_NEW isolates the idempotency INSERT from the caller's transaction.
- * This ensures the mark persists even if the outer transaction rolls back for a non-business
- * reason, preventing ghost re-processing.
+ * The reservation must participate in the same transaction as the consumer's business
+ * work so failures roll back both the state change and the processed-message marker.
  *
  * @author SAADEN Yassin
  */
@@ -44,7 +41,6 @@ public class TryMarkAsProcessedJdbc implements ITryMarkAsProcessed {
      */
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public boolean tryMarkAsProcessed(String messageId) {
         int insertedRows = jdbcTemplate.update("""
                 INSERT INTO processed_messages (message_id, processed_at)

@@ -13,6 +13,7 @@ import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.lang.reflect.Method;
 /**
@@ -28,6 +29,7 @@ public class IdempotentConsumerAspect {
     private static final Logger log = LoggerFactory.getLogger(IdempotentConsumerAspect.class);
 
     private final ITryMarkAsProcessedHandler handler;
+    private final TransactionOperations transactionOperations;
     private final ExpressionParser expressionParser = new SpelExpressionParser();
     private final DefaultParameterNameDiscoverer parameterNameDiscoverer =
             new DefaultParameterNameDiscoverer();
@@ -35,10 +37,13 @@ public class IdempotentConsumerAspect {
      * Creates a IdempotentConsumerAspect instance.
      *
      * @param handler handler value
+     * @param transactionOperations transaction operations value
      */
 
-    public IdempotentConsumerAspect(ITryMarkAsProcessedHandler handler) {
+    public IdempotentConsumerAspect(ITryMarkAsProcessedHandler handler,
+                                    TransactionOperations transactionOperations) {
         this.handler = handler;
+        this.transactionOperations = transactionOperations;
     }
     /**
      * Applies idempotency protection around an annotated consumer method.
@@ -66,14 +71,33 @@ public class IdempotentConsumerAspect {
             throw new IllegalArgumentException("@IdempotentConsumer key must resolve to a non-empty String");
         }
 
-        if (handler.handle(new TryMarkAsProcessedCommand(messageId))) {
-            log.warn("Duplicate message [{}] received by {}.{}; skipping.",
-                    messageId,
-                    method.getDeclaringClass().getSimpleName(),
-                    method.getName());
-            return null;
-        }
+        try {
+            return transactionOperations.execute(status -> {
+                if (handler.handle(new TryMarkAsProcessedCommand(messageId))) {
+                    log.warn("Duplicate message [{}] received by {}.{}; skipping.",
+                            messageId,
+                            method.getDeclaringClass().getSimpleName(),
+                            method.getName());
+                    return null;
+                }
 
-        return joinPoint.proceed();
+                try {
+                    return joinPoint.proceed();
+                } catch (RuntimeException | Error e) {
+                    throw e;
+                } catch (Throwable e) {
+                    throw new IdempotentConsumerInvocationException(e);
+                }
+            });
+        } catch (IdempotentConsumerInvocationException e) {
+            throw e.getCause();
+        }
+    }
+
+    private static final class IdempotentConsumerInvocationException extends RuntimeException {
+
+        private IdempotentConsumerInvocationException(Throwable cause) {
+            super(cause);
+        }
     }
 }

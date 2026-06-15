@@ -7,6 +7,9 @@ import org.dxc.changeservice.idempotency.features.commands.try_mark_as_processed
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.lang.reflect.Method;
 
@@ -23,7 +26,7 @@ class IdempotentConsumerAspectTest {
     @Test
     void given_new_message_when_deduplicated_then_join_point_proceeds() throws Throwable {
         ITryMarkAsProcessedHandler handler = mock(ITryMarkAsProcessedHandler.class);
-        IdempotentConsumerAspect aspect = new IdempotentConsumerAspect(handler);
+        IdempotentConsumerAspect aspect = new IdempotentConsumerAspect(handler, directTransactionOperations());
         SampleConsumer target = new SampleConsumer();
         ProceedingJoinPoint joinPoint = joinPoint(target, message("change-1"), "processed");
         when(handler.handle(org.mockito.ArgumentMatchers.any(TryMarkAsProcessedCommand.class))).thenReturn(false);
@@ -41,7 +44,7 @@ class IdempotentConsumerAspectTest {
     @Test
     void given_duplicate_message_when_deduplicated_then_join_point_is_skipped() throws Throwable {
         ITryMarkAsProcessedHandler handler = mock(ITryMarkAsProcessedHandler.class);
-        IdempotentConsumerAspect aspect = new IdempotentConsumerAspect(handler);
+        IdempotentConsumerAspect aspect = new IdempotentConsumerAspect(handler, directTransactionOperations());
         ProceedingJoinPoint joinPoint = joinPoint(new SampleConsumer(), message("change-1"), "processed");
         when(handler.handle(org.mockito.ArgumentMatchers.any(TryMarkAsProcessedCommand.class))).thenReturn(true);
 
@@ -54,12 +57,25 @@ class IdempotentConsumerAspectTest {
     @Test
     void given_blank_key_expression_when_deduplicated_then_exception_is_thrown() throws Throwable {
         ITryMarkAsProcessedHandler handler = mock(ITryMarkAsProcessedHandler.class);
-        IdempotentConsumerAspect aspect = new IdempotentConsumerAspect(handler);
+        IdempotentConsumerAspect aspect = new IdempotentConsumerAspect(handler, directTransactionOperations());
         ProceedingJoinPoint joinPoint = joinPoint(new SampleConsumer(), message("change-1"), "processed");
 
         assertThatThrownBy(() -> aspect.deduplicate(joinPoint, annotation("''")))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("@IdempotentConsumer key must resolve to a non-empty String");
+    }
+
+    @Test
+    void given_join_point_checked_exception_when_deduplicated_then_original_exception_is_rethrown() throws Throwable {
+        ITryMarkAsProcessedHandler handler = mock(ITryMarkAsProcessedHandler.class);
+        IdempotentConsumerAspect aspect = new IdempotentConsumerAspect(handler, directTransactionOperations());
+        ProceedingJoinPoint joinPoint = joinPoint(new SampleConsumer(), message("change-1"), "processed");
+        Exception failure = new Exception("consumer failed");
+        when(handler.handle(org.mockito.ArgumentMatchers.any(TryMarkAsProcessedCommand.class))).thenReturn(false);
+        when(joinPoint.proceed()).thenThrow(failure);
+
+        assertThatThrownBy(() -> aspect.deduplicate(joinPoint, annotation("'sample-' + #p0.changeId()")))
+                .isSameAs(failure);
     }
 
     private static IdempotentConsumer annotation(String key) {
@@ -87,6 +103,15 @@ class IdempotentConsumerAspectTest {
         when(joinPoint.proceed()).thenReturn(result);
         when(signature.getMethod()).thenReturn(method);
         return joinPoint;
+    }
+
+    private static TransactionOperations directTransactionOperations() {
+        return new TransactionOperations() {
+            @Override
+            public <T> T execute(TransactionCallback<T> action) throws TransactionException {
+                return action.doInTransaction(null);
+            }
+        };
     }
 
     private static SampleMessage message(String changeId) {

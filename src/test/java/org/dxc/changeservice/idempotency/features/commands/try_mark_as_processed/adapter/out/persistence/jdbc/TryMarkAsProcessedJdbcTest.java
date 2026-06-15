@@ -82,15 +82,15 @@ class TryMarkAsProcessedJdbcTest extends PostgresJdbcAdapterTestSupport {
     }
 
     @Test
-    void given_outer_transaction_rolls_back_when_marked_processed_then_processed_marker_is_committed() {
+    void given_outer_transaction_rolls_back_when_marked_processed_then_processed_marker_is_rolled_back() {
         TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
 
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> {
-            adapter.tryMarkAsProcessed("message-requires-new");
+            adapter.tryMarkAsProcessed("message-rollback");
             throw new RuntimeException("outer transaction failed");
         })).isInstanceOf(RuntimeException.class);
 
-        assertThat(processedMessageExists("message-requires-new")).isTrue();
+        assertThat(processedMessageExists("message-rollback")).isFalse();
     }
 
     private boolean processedMessageExists(String messageId) {
