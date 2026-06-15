@@ -26,7 +26,7 @@ public final class FeatureTestFixtures {
     }
 
     public static Change draftChange() {
-        Change change = Change.createChangeBuilder()
+        Change change = Change.createChangeStepBuilder()
                 .key(ChangeKey.of("CHG-202605-0001"))
                 .title(Title.of("Replace payment gateway"))
                 .description(Description.required("Switch payment gateway with controlled rollout."))
@@ -39,7 +39,7 @@ public final class FeatureTestFixtures {
     }
 
     public static Action action(String title) {
-        return Action.builder()
+        return Action.createActionStepBuilder()
                 .title(Title.of(title))
                 .description(Description.required("Description for " + title))
                 .rollbackPlan(RollbackPlan.required("Rollback " + title))

@@ -52,7 +52,7 @@ public class AddActionsHandler implements IAddActionsHandler {
 
         // Convert command items to Domain Entities
         Action[] actions = command.actionCommands().stream().map(item ->
-                Action.builder()
+                Action.createActionStepBuilder()
                         .title(Title.of(item.title()))
                         .description(Description.required(item.description()))
                         .rollbackPlan(RollbackPlan.required(item.rollbackPlan()))

@@ -20,7 +20,7 @@ final class ChangeDomainTestFixtures {
     }
 
     static Change draftChange() {
-        return Change.createChangeBuilder()
+        return Change.createChangeStepBuilder()
                 .key(ChangeKey.of("CHG-202605-0001"))
                 .title(Title.of("Replace payment gateway"))
                 .description(Description.required("Switch payment gateway with controlled rollout."))
@@ -31,7 +31,7 @@ final class ChangeDomainTestFixtures {
     }
 
     static Action action(String title) {
-        return Action.builder()
+        return Action.createActionStepBuilder()
                 .title(Title.of(title))
                 .description(Description.required("Implementation action for " + title))
                 .rollbackPlan(RollbackPlan.required("Rollback " + title))

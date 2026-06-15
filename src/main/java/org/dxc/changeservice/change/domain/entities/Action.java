@@ -74,7 +74,7 @@ public final class Action {
      *
      * @return first builder step
      */
-    public static TitleStep builder() {
+    public static TitleStep createActionStepBuilder() {
         return new Steps();
     }
 

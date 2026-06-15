@@ -48,7 +48,7 @@ public class AddActionHandler implements IAddActionHandler {
         if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId()))) //2
             throw new ForbiddenResourceAccessException("add action", "change");
 
-        Action action = Action.builder()
+        Action action = Action.createActionStepBuilder()
                 .title(Title.of(command.title()))
                 .description(Description.required(command.description()))
                 .rollbackPlan(RollbackPlan.required(command.rollbackPlan()))

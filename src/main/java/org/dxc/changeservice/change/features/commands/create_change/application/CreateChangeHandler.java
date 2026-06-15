@@ -54,7 +54,7 @@ public class CreateChangeHandler implements ICreateChangeHandler {
             throw new DuplicateResourceException("Change", key);
         }
 
-        Change change = Change.createChangeBuilder()
+        Change change = Change.createChangeStepBuilder()
                 .key(key)
                 .title(Title.of(command.title()))
                 .description(Description.required(command.description()))

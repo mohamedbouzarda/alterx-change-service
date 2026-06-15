@@ -16,7 +16,7 @@ final class ValueObjectTestFixtures {
     }
 
     static Action action(String title) {
-        return Action.builder()
+        return Action.createActionStepBuilder()
                 .title(Title.of(title))
                 .description(Description.required("Description for " + title))
                 .rollbackPlan(RollbackPlan.required("Rollback " + title))

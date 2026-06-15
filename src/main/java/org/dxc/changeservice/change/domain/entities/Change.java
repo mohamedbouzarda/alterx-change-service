@@ -131,7 +131,7 @@ public final class Change extends AggregateRoot<UUID> {
      *
      * @return first builder step
      */
-    public static KeyStep createChangeBuilder() {
+    public static KeyStep createChangeStepBuilder() {
         return new CreateChangeSteps();
     }
 
