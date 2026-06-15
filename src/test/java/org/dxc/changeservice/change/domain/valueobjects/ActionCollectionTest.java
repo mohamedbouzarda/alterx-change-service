@@ -52,6 +52,23 @@ class ActionCollectionTest {
     }
 
     @Test
+    void given_action_collection_when_duplicate_action_is_added_then_duplicate_entity_exception_is_thrown() {
+        Action action = action("Duplicate");
+        ActionCollection collection = ActionCollection.of(action);
+
+        assertThatThrownBy(() -> collection.add(action))
+                .isInstanceOf(DuplicateEntityException.class)
+                .hasMessageContaining("Action");
+    }
+
+    @Test
+    void given_null_action_array_when_collection_is_created_then_invalid_value_object_exception_is_thrown() {
+        assertThatThrownBy(() -> ActionCollection.of((Action[]) null))
+                .isInstanceOf(InvalidValueObjectException.class)
+                .hasMessage("Action list must not be null.");
+    }
+
+    @Test
     void given_action_collection_when_action_is_removed_then_it_is_no_longer_found() {
         Action action = action("Removable");
         ActionCollection collection = ActionCollection.of(action);
@@ -60,6 +77,24 @@ class ActionCollectionTest {
 
         assertThat(collection.isEmpty()).isTrue();
         assertThat(collection.findById(action.getId())).isEmpty();
+    }
+
+    @Test
+    void given_non_empty_action_collection_when_queries_are_called_then_size_list_and_lookup_are_consistent() {
+        Action first = action("First");
+        Action second = action("Second");
+        Action third = action("Third");
+        ActionCollection collection = ActionCollection.of(first);
+
+        collection.add(second);
+        var actions = collection.toUnmodifiableList();
+
+        assertThat(collection.isEmpty()).isFalse();
+        assertThat(collection.size()).isEqualTo(2);
+        assertThat(collection.findById(second.getId())).contains(second);
+        assertThat(actions).containsExactly(first, second);
+        assertThatThrownBy(() -> actions.add(third))
+                .isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test

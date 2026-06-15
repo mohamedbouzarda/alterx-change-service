@@ -15,14 +15,36 @@ class AttachmentExtensionTest {
     @Test
     void given_valid_attachment_extension_when_created_then_value_is_lowercase() {
         AttachmentExtension extension = AttachmentExtension.of(" PDF ");
+        AttachmentExtension expected = AttachmentExtension.of("pdf");
 
         assertThat(extension.value()).isEqualTo("pdf");
-        assertThat(extension).isEqualTo(AttachmentExtension.of("pdf"));
+        assertThat(extension)
+                .isEqualTo(expected)
+                .hasSameHashCodeAs(expected);
+    }
+
+    @Test
+    void given_different_attachment_extensions_when_compared_then_they_are_not_equal() {
+        AttachmentExtension extension = AttachmentExtension.of("pdf");
+
+        assertThat(extension)
+                .isNotEqualTo(AttachmentExtension.of("docx"))
+                .isNotEqualTo("pdf");
+    }
+
+    @Test
+    void given_attachment_extension_at_max_length_when_created_then_it_is_accepted() {
+        String value = "a".repeat(DomainConstraints.ATTACHMENT_EXTENSION_MAX_LENGTH);
+
+        assertThat(AttachmentExtension.of(value).value()).isEqualTo(value);
     }
 
     @Test
     void given_invalid_attachment_extension_when_created_then_invalid_value_object_exception_is_thrown() {
-        assertThatThrownBy(() -> AttachmentExtension.of(nullString()))
+        String nullValue = nullString();
+        String tooLongValue = "a".repeat(DomainConstraints.ATTACHMENT_EXTENSION_MAX_LENGTH + 1);
+
+        assertThatThrownBy(() -> AttachmentExtension.of(nullValue))
                 .isInstanceOf(InvalidValueObjectException.class)
                 .hasMessage(DomainConstraints.ATTACHMENT_EXTENSION_NOT_NULL_MESSAGE);
         assertThatThrownBy(() -> AttachmentExtension.of(" "))
@@ -31,7 +53,7 @@ class AttachmentExtensionTest {
         assertThatThrownBy(() -> AttachmentExtension.of("tar.gz"))
                 .isInstanceOf(InvalidValueObjectException.class)
                 .hasMessage(DomainConstraints.ATTACHMENT_EXTENSION_PATTERN_UNMATCHED_MESSAGE);
-        assertThatThrownBy(() -> AttachmentExtension.of("a".repeat(DomainConstraints.ATTACHMENT_EXTENSION_MAX_LENGTH + 1)))
+        assertThatThrownBy(() -> AttachmentExtension.of(tooLongValue))
                 .isInstanceOf(InvalidValueObjectException.class)
                 .hasMessage(DomainConstraints.ATTACHMENT_EXTENSION_MAX_LENGTH_EXCEEDED_MESSAGE);
     }

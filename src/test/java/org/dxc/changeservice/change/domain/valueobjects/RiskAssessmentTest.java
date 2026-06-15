@@ -27,6 +27,25 @@ class RiskAssessmentTest {
     }
 
     @Test
+    void given_same_probability_and_impact_when_compared_then_value_object_equality_uses_score_and_level() {
+        RiskAssessment risk = RiskAssessment.of(Probability.POSSIBLE, ImpactLevel.MODERATE);
+        RiskAssessment expected = RiskAssessment.of(Probability.POSSIBLE, ImpactLevel.MODERATE);
+
+        assertThat(risk)
+                .isEqualTo(expected)
+                .hasSameHashCodeAs(expected);
+    }
+
+    @Test
+    void given_different_risk_assessments_when_compared_then_they_are_not_equal() {
+        RiskAssessment risk = RiskAssessment.of(Probability.POSSIBLE, ImpactLevel.MODERATE);
+
+        assertThat(risk)
+                .isNotEqualTo(RiskAssessment.of(Probability.LIKELY, ImpactLevel.MODERATE))
+                .isNotEqualTo("MEDIUM");
+    }
+
+    @Test
     void given_null_probability_or_impact_when_risk_assessment_is_created_then_null_pointer_exception_is_thrown() {
         assertThatNullPointerException()
                 .isThrownBy(() -> RiskAssessment.of(nullProbability(), ImpactLevel.MAJOR));

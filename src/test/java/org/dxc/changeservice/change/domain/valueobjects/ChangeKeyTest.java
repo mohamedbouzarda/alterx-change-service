@@ -15,15 +15,28 @@ class ChangeKeyTest {
     @Test
     void given_valid_change_key_when_created_then_value_object_equality_uses_value() {
         ChangeKey key = ChangeKey.of("CHG-202605-0001");
+        ChangeKey expected = ChangeKey.of("CHG-202605-0001");
 
         assertThat(key.value()).isEqualTo("CHG-202605-0001");
-        assertThat(key).isEqualTo(ChangeKey.of("CHG-202605-0001"));
-        assertThat(key).hasSameHashCodeAs(ChangeKey.of("CHG-202605-0001"));
+        assertThat(key)
+                .isEqualTo(expected)
+                .hasSameHashCodeAs(expected);
+    }
+
+    @Test
+    void given_different_change_keys_when_compared_then_they_are_not_equal() {
+        ChangeKey key = ChangeKey.of("CHG-202605-0001");
+
+        assertThat(key)
+                .isNotEqualTo(ChangeKey.of("CHG-202605-0002"))
+                .isNotEqualTo("CHG-202605-0001");
     }
 
     @Test
     void given_invalid_change_key_when_created_then_invalid_value_object_exception_is_thrown() {
-        assertThatThrownBy(() -> ChangeKey.of(nullString()))
+        String nullValue = nullString();
+
+        assertThatThrownBy(() -> ChangeKey.of(nullValue))
                 .isInstanceOf(InvalidValueObjectException.class)
                 .hasMessage(DomainConstraints.CHANGE_KEY_NOT_NULL_MESSAGE);
         assertThatThrownBy(() -> ChangeKey.of(" "))
