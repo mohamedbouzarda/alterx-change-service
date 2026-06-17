@@ -6,6 +6,7 @@ import org.dxc.changeservice.change.domain.entities.Action;
 import org.dxc.changeservice.change.domain.entities.Attachment;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.features.FeatureTestFixtures;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +28,7 @@ class ChangeJpaMapperTest {
                 TeamLeadId.of(FeatureTestFixtures.TEAM_LEAD_ID),
                 ReviewDecision.APPROVED,
                 "Approved");
-        change.restore(org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId.of(FeatureTestFixtures.CHANGE_LEAD_ID));
+        change.restore(ChangeLeadId.of(FeatureTestFixtures.CHANGE_LEAD_ID));
         change.addAttachments(attachment);
 
         ChangeJpaEntity jpa = ChangeJpaMapper.toJpa(change);

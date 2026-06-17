@@ -4,6 +4,7 @@ import org.dxc.changeservice.change.domain.entities.Action;
 import org.dxc.changeservice.change.domain.entities.Attachment;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.features.FeatureTestFixtures;
 import org.dxc.changeservice.change.features.queries.common.dtos.ChangeDetailResponse;
@@ -23,7 +24,7 @@ class ChangeDomainToDtoTest {
         Change change = FeatureTestFixtures.teamReviewChangeWith(action);
         change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(FeatureTestFixtures.TEAM_LEAD_ID));
         change.recordTeamLeadDecisionOnAction(action.getId(), TeamLeadId.of(FeatureTestFixtures.TEAM_LEAD_ID), ReviewDecision.APPROVED, "Approved");
-        change.restore(org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId.of(FeatureTestFixtures.CHANGE_LEAD_ID));
+        change.restore(ChangeLeadId.of(FeatureTestFixtures.CHANGE_LEAD_ID));
         change.addAttachments(attachment);
 
         ChangeDetailResponse response = ChangeDomainToDto.toDetailResponse(

@@ -3,7 +3,11 @@ package org.dxc.changeservice.change.adapter.out.persistence.jpa;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
+import org.dxc.changeservice.change.domain.enums.ImpactLevel;
+import org.dxc.changeservice.change.domain.enums.Probability;
+import org.dxc.changeservice.change.domain.enums.RiskLevel;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.change.features.FeatureTestFixtures;
 import org.dxc.changeservice.testsupport.PostgresJpaAdapterTestSupport;
@@ -108,10 +112,10 @@ class ChangeRepositoryJpaTest extends PostgresJpaAdapterTestSupport {
         UUID attachmentId = UUID.randomUUID();
         insertChange(changeId, "CHG-202605-9999", "Deleted change", ChangeStatus.DRAFT,
                 "lead-1", Instant.parse("2026-05-25T08:00:00Z"), null,
-                org.dxc.changeservice.change.domain.enums.Probability.POSSIBLE,
-                org.dxc.changeservice.change.domain.enums.ImpactLevel.MAJOR,
+                Probability.POSSIBLE,
+                ImpactLevel.MAJOR,
                 12,
-                org.dxc.changeservice.change.domain.enums.RiskLevel.HIGH,
+                RiskLevel.HIGH,
                 true);
         insertAction(actionId, changeId, "Restored action", ActionStatus.DRAFT,
                 Instant.parse("2026-05-25T08:10:00Z"));
@@ -136,13 +140,13 @@ class ChangeRepositoryJpaTest extends PostgresJpaAdapterTestSupport {
         UUID changeId = UUID.randomUUID();
         insertChange(changeId, "CHG-202605-9998", "Deleted change", ChangeStatus.CANCELLED,
                 "lead-1", Instant.parse("2026-05-25T08:00:00Z"), null,
-                org.dxc.changeservice.change.domain.enums.Probability.POSSIBLE,
-                org.dxc.changeservice.change.domain.enums.ImpactLevel.MAJOR,
+                Probability.POSSIBLE,
+                ImpactLevel.MAJOR,
                 12,
-                org.dxc.changeservice.change.domain.enums.RiskLevel.HIGH,
+                RiskLevel.HIGH,
                 true);
         Change change = repository.findRestorableById(changeId).orElseThrow();
-        change.restore(org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId.of("lead-1"));
+        change.restore(ChangeLeadId.of("lead-1"));
 
         Change restored = repository.saveRestored(change);
 

@@ -4,6 +4,7 @@ import org.dxc.changeservice.change.domain.entities.Action;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
+import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.seedwork.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
@@ -47,7 +48,7 @@ class CompleteChangeHandlerTest {
     void given_in_progress_change_with_all_actions_done_when_complete_then_change_is_completed() {
         Action action = action("Complete action");
         Change change = inProgressChangeWithApprovedAction(action);
-        change.markActionAsDone(action.getId(), org.dxc.changeservice.change.domain.valueobjects.TeamLeadId.of(TEAM_LEAD_ID));
+        change.markActionAsDone(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
         change.clearDomainEvents();
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
 
