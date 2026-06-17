@@ -49,8 +49,6 @@
         <pitest.version>1.23.1</pitest.version>
         <pitest.junit5.plugin.version>1.2.3</pitest.junit5.plugin.version>
         <sonar.maven.plugin.version>5.6.0.6792</sonar.maven.plugin.version>
-        <pitest.target.classes>org.dxc.changeservice.change.domain.valueobjects.*</pitest.target.classes>
-        <pitest.target.tests>org.dxc.changeservice.change.domain.valueobjects.*Test</pitest.target.tests>
         <sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
 
@@ -441,10 +439,16 @@
                         </dependencies>
                         <configuration>
                             <targetClasses>
-                                <param>${pitest.target.classes}</param>
+                                <param>org.dxc.changeservice.change.domain.entities.*</param>
+                                <param>org.dxc.changeservice.change.domain.valueobjects.*</param>
+                                <param>org.dxc.changeservice.change.features.commands.*.application.*Handler</param>
+                                <param>org.dxc.changeservice.change.features.queries.*.application.*Handler</param>
                             </targetClasses>
                             <targetTests>
-                                <param>${pitest.target.tests}</param>
+                                <param>org.dxc.changeservice.change.domain.entities.*Test</param>
+                                <param>org.dxc.changeservice.change.domain.valueobjects.*Test</param>
+                                <param>org.dxc.changeservice.change.features.commands.*.application.*HandlerTest</param>
+                                <param>org.dxc.changeservice.change.features.queries.*.application.*HandlerTest</param>
                             </targetTests>
                             <excludedClasses>
                                 <param>*Config</param>
