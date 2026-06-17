@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @ConditionalOnProperty(
-        prefix = "hard-delete-changes.retention",
+        prefix = "scheduler.hard-delete-changes.retention",
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true

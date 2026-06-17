@@ -14,3 +14,20 @@ minio:
   access-key: test-access-key
   secret-key: test-secret-key
   bucket-name: change-service-test-attachments
+
+scheduler:
+  auto-reject-actions:
+    enabled: false
+  hard-delete-changes:
+    retention:
+      enabled: false
+
+outbox:
+  relay:
+    enabled: false
+  retention:
+    enabled: false
+
+idempotency:
+  retention:
+    enabled: false
