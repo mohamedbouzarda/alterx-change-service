@@ -19,9 +19,9 @@ public class FindUnpublishedEventsJpa implements IFindUnpublishedEvents {
 
     private final IOutboxJpaRepository jpaRepository;
     /**
-     * Creates a FindUnpublishedEventsJpa instance.
+     * Initializes FindUnpublishedEventsJpa with its required collaborators.
      *
-     * @param jpaRepository jpa repository value
+     * @param jpaRepository jpa repository
      */
 
     public FindUnpublishedEventsJpa(IOutboxJpaRepository jpaRepository) {
@@ -30,7 +30,7 @@ public class FindUnpublishedEventsJpa implements IFindUnpublishedEvents {
     /**
      * Finds unpublished outbox events up to the requested limit.
      *
-     * @param limit limit value
+     * @param limit limit
      * @return result
      */
 

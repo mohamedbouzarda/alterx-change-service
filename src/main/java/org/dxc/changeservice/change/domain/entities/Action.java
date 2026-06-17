@@ -101,7 +101,7 @@ public final class Action {
     }
 
     // -------------------------------------------------------------------------
-    // Domain methods — all package-private; called only through Change
+
     // -------------------------------------------------------------------------
 
     /**
@@ -397,7 +397,7 @@ public final class Action {
         /**
          * Sets the title.
          *
-         * @param title title value
+         * @param title title
          * @return result
          */
         @Override
@@ -408,7 +408,7 @@ public final class Action {
         /**
          * Sets the description.
          *
-         * @param description description value
+         * @param description description
          * @return result
          */
 
@@ -420,7 +420,7 @@ public final class Action {
         /**
          * Sets the rollback plan.
          *
-         * @param rollbackPlan rollback plan value
+         * @param rollbackPlan rollback plan
          * @return result
          */
 

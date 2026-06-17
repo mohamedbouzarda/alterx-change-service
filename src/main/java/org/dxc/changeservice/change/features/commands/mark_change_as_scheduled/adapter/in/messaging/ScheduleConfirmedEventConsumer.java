@@ -27,9 +27,9 @@ public class ScheduleConfirmedEventConsumer {
 
     private final IMarkChangeAsScheduledHandler handler;
     /**
-     * Creates a ScheduleConfirmedEventConsumer instance.
+     * Initializes ScheduleConfirmedEventConsumer with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public ScheduleConfirmedEventConsumer(IMarkChangeAsScheduledHandler handler) {
@@ -38,7 +38,7 @@ public class ScheduleConfirmedEventConsumer {
     /**
      * Consumes a scheduling confirmation event.
      *
-     * @param message message value
+     * @param message message
      */
 
     @RetryableTopic(
@@ -57,7 +57,7 @@ public class ScheduleConfirmedEventConsumer {
     /**
      * Marks the change as scheduled from the consumed event.
      *
-     * @param message message value
+     * @param message message
      */
     @IdempotentConsumer(key = "'schedule-confirmed-' + #p0.eventId()")
     @Transactional

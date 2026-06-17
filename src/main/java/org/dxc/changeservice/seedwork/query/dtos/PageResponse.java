@@ -41,8 +41,8 @@ public record PageResponse<T>(
                 page.pageNumber(),
                 page.pageSize(),
                 page.totalElements(),
-                page.totalPages(),  // domain method: Math.ceil(total / size)
-                page.hasNext(),// domain method: pageNumber < totalPages - 1
+                page.totalPages(),
+                page.hasNext(),
                 page.sorts().stream().map(SortResponse::from).toList()
         );
     }

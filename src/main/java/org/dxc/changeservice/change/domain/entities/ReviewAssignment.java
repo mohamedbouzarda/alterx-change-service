@@ -16,7 +16,7 @@ import java.util.UUID;
 public final class ReviewAssignment {
 
     private final UUID id;
-    private final TeamLeadId teamLeadId;   // cross-service reference to User Identity Service
+    private final TeamLeadId teamLeadId;
     private final Instant assignedAt;
 
     private ReviewDecision reviewDecision;
@@ -84,7 +84,7 @@ public final class ReviewAssignment {
     }
 
     // -------------------------------------------------------------------------
-    // Domain methods
+
     // -------------------------------------------------------------------------
 
     /**

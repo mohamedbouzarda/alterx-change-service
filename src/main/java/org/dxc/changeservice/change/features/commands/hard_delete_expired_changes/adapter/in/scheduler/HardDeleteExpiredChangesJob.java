@@ -28,9 +28,9 @@ public class HardDeleteExpiredChangesJob {
     private final IHardDeleteExpiredChangesHandler handler;
     private final int retentionDays;
     /**
-     * Creates a HardDeleteExpiredChangesJob instance.
+     * Initializes HardDeleteExpiredChangesJob with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public HardDeleteExpiredChangesJob(IHardDeleteExpiredChangesHandler handler,

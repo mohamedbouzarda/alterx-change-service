@@ -20,7 +20,7 @@ public class ActionProjectionToDto {
      * Maps the projection to a summary response.
      *
      * @param projection query projection
-     * @return mapped value
+     * @return the converted
      */
     public static ActionSummaryResponse toSummaryResponse(ActionSummaryProjection projection) {
         return new ActionSummaryResponse(

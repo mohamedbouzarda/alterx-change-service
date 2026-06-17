@@ -35,9 +35,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class RestoreChangeController {
     private final IRestoreChangeHandler handler;
     /**
-     * Creates a RestoreChangeController instance.
+     * Initializes RestoreChangeController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public RestoreChangeController(IRestoreChangeHandler handler) {
@@ -62,12 +62,12 @@ public class RestoreChangeController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the restore change operation.
+     * Performs the restore change operation.
      *
-     * @param changeId change id value
+     * @param changeId change id
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping("/{changeId}/restore")
     public ResponseEntity<UUID> restoreChange(

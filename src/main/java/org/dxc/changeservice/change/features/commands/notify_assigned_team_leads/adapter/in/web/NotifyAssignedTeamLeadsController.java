@@ -35,9 +35,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class NotifyAssignedTeamLeadsController {
     private final INotifyAssignedTeamLeadsHandler notifyAssignedTeamLeadsHandler;
     /**
-     * Creates a NotifyAssignedTeamLeadsController instance.
+     * Initializes NotifyAssignedTeamLeadsController with its required collaborators.
      *
-     * @param notifyAssignedTeamLeadsHandler notify assigned team leads handler value
+     * @param notifyAssignedTeamLeadsHandler notify assigned team leads handler
      */
 
     public NotifyAssignedTeamLeadsController(INotifyAssignedTeamLeadsHandler notifyAssignedTeamLeadsHandler) {
@@ -62,12 +62,12 @@ public class NotifyAssignedTeamLeadsController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the notify assigned team leads operation.
+     * Performs the notify assigned team leads operation.
      *
-     * @param changeId change id value
+     * @param changeId change id
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping("/{changeId}/notifyAssignedTeamLeads")
     public ResponseEntity<Void> notifyAssignedTeamLeads(@PathVariable UUID changeId,

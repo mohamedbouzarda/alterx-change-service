@@ -24,11 +24,11 @@ public class CreateChangeHandler implements ICreateChangeHandler {
     private final ISequenceChangeKeyGenerator keyGenerator;
     private final IEventPublisher eventPublisher;
     /**
-     * Creates a CreateChangeHandler instance.
+     * Initializes CreateChangeHandler with its required collaborators.
      *
-     * @param changeRepository change repository value
-     * @param keyGenerator key generator value
-     * @param eventPublisher event publisher value
+     * @param changeRepository change repository
+     * @param keyGenerator key generator
+     * @param eventPublisher event publisher
      */
 
     public CreateChangeHandler(IChangeRepository changeRepository,
@@ -39,7 +39,7 @@ public class CreateChangeHandler implements ICreateChangeHandler {
         this.eventPublisher = eventPublisher;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      * @return handler result

@@ -21,9 +21,9 @@ public class CleanupProcessedMessagesJdbc implements ICleanupProcessedMessages {
 
     private final JdbcTemplate jdbcTemplate;
     /**
-     * Creates a CleanupProcessedMessagesJdbc instance.
+     * Initializes CleanupProcessedMessagesJdbc with its required collaborators.
      *
-     * @param jdbcTemplate jdbc template value
+     * @param jdbcTemplate jdbc template
      */
 
     public CleanupProcessedMessagesJdbc(JdbcTemplate jdbcTemplate) {
@@ -32,7 +32,7 @@ public class CleanupProcessedMessagesJdbc implements ICleanupProcessedMessages {
     /**
      * Deletes processed message records before the cutoff instant.
      *
-     * @param cutoff cutoff value
+     * @param cutoff cutoff
      * @return result
      */
 

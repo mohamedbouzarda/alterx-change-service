@@ -22,7 +22,7 @@ public final class AggregateId<T> {
     /**
      * Creates a validated aggregate identifier.
      *
-     * @param value aggregate identifier value
+     * @param value aggregate identifier
      * @param <T> identifier type
      * @return validated aggregate identifier
      */
@@ -46,7 +46,7 @@ public final class AggregateId<T> {
     /**
      * Compares this object with another value for equality.
      *
-     * @param o o value
+     * @param o o
      * @return result
      */
     @Override
@@ -68,7 +68,7 @@ public final class AggregateId<T> {
     /**
      * Returns a diagnostic string representation.
      *
-     * @return mapped value
+     * @return the converted
      */
 
     @Override

@@ -15,16 +15,16 @@ public class CleanupProcessedMessagesHandler implements ICleanupProcessedMessage
 
     ICleanupProcessedMessages cleanupProcessedMessages;
     /**
-     * Creates a CleanupProcessedMessagesHandler instance.
+     * Initializes CleanupProcessedMessagesHandler with its required collaborators.
      *
-     * @param cleanupProcessedMessages cleanup processed messages value
+     * @param cleanupProcessedMessages cleanup processed messages
      */
 
     public CleanupProcessedMessagesHandler(ICleanupProcessedMessages cleanupProcessedMessages) {
         this.cleanupProcessedMessages = cleanupProcessedMessages;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      */

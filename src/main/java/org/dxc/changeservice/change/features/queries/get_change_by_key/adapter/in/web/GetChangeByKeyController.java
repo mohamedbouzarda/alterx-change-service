@@ -28,9 +28,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class GetChangeByKeyController {
     private final IGetChangeByKeyHandler handler;
     /**
-     * Creates a GetChangeByKeyController instance.
+     * Initializes GetChangeByKeyController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public GetChangeByKeyController(IGetChangeByKeyHandler handler) {
@@ -39,8 +39,8 @@ public class GetChangeByKeyController {
     /**
      * Returns the by key.
      *
-     * @param key key value
-     * @return by key value
+     * @param key key
+     * @return by key
      */
 
     @Operation(
@@ -54,11 +54,11 @@ public class GetChangeByKeyController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the get by key operation.
+     * Performs the get by key operation.
      *
-     * @param key key value
+     * @param key key
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @GetMapping("/by-key/{key}")
     public ResponseEntity<ChangeDetailResponse> getByKey(@PathVariable String key) {

@@ -33,9 +33,9 @@ public class FindExpiredAssignmentsJpa implements IFindExpiredAssignments {
 
     private final IChangeJpaRepository jpaRepository;
     /**
-     * Creates a FindExpiredAssignmentsJpa instance.
+     * Initializes FindExpiredAssignmentsJpa with its required collaborators.
      *
-     * @param jpaRepository jpa repository value
+     * @param jpaRepository jpa repository
      */
 
     public FindExpiredAssignmentsJpa(IChangeJpaRepository jpaRepository) {
@@ -44,7 +44,7 @@ public class FindExpiredAssignmentsJpa implements IFindExpiredAssignments {
     /**
      * Finds team review assignments that exceeded the allowed review window.
      *
-     * @param assignedBefore assigned before value
+     * @param assignedBefore assigned before
      * @return result
      */
 

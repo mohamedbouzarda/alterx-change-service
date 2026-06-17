@@ -26,11 +26,11 @@ public class AddAttachmentsHandler implements IAddAttachmentsHandler {
     private final IEventPublisher eventPublisher;
     private final IFileStorage fileStorage;
     /**
-     * Creates a AddAttachmentsHandler instance.
+     * Initializes AddAttachmentsHandler with its required collaborators.
      *
-     * @param changeRepository change repository value
-     * @param eventPublisher event publisher value
-     * @param fileStorage file storage value
+     * @param changeRepository change repository
+     * @param eventPublisher event publisher
+     * @param fileStorage file storage
      */
 
     public AddAttachmentsHandler(IChangeRepository changeRepository,
@@ -41,7 +41,7 @@ public class AddAttachmentsHandler implements IAddAttachmentsHandler {
         this.fileStorage = fileStorage;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      * @return handler result

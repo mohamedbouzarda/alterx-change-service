@@ -15,7 +15,7 @@ public class KafkaTopicProperties {
     /**
      * Returns the produced.
      *
-     * @return produced value
+     * @return produced
      */
 
     public Map<String, String> getProduced() {
@@ -25,7 +25,7 @@ public class KafkaTopicProperties {
     /**
      * Returns the consumed.
      *
-     * @return consumed value
+     * @return consumed
      */
     public Map<String, String> getConsumed() {
         return consumed;
@@ -34,7 +34,7 @@ public class KafkaTopicProperties {
     /**
      * Returns the outbox event types.
      *
-     * @return outbox event types value
+     * @return outbox event types
      */
     public Map<String, String> getOutboxEventTypes() {
         return outboxEventTypes;
@@ -43,8 +43,8 @@ public class KafkaTopicProperties {
     /**
      * Resolves the Kafka topic configured for an outbox event type.
      *
-     * @param eventType event type value
-     * @return mapped value
+     * @param eventType event type
+     * @return the converted
      */
     public String topicForOutboxEventType(String eventType) {
         String topic = outboxEventTypes.get(eventType);

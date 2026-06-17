@@ -29,7 +29,7 @@ public record ChangeCancelledIntegrationEvent(
     /**
      * Creates the integration event from the domain event.
      *
-     * @param changeCancelledEvent change cancelled event value
+     * @param changeCancelledEvent change cancelled event
      * @return predicate built from the filter
      */
     public static ChangeCancelledIntegrationEvent fromDomainEvent(ChangeCancelledEvent changeCancelledEvent) {

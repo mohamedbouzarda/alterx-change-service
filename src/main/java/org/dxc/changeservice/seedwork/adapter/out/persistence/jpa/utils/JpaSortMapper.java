@@ -20,9 +20,9 @@ public final class JpaSortMapper {
      * Maps the service sort query to a Spring Data sort.
      *
      * @param request request payload
-     * @param allowedSortFields allowed sort fields value
-     * @param defaultSort default sort value
-     * @return mapped value
+     * @param allowedSortFields allowed sort fields
+     * @param defaultSort default sort
+     * @return the converted
      */
     public static Sort toSpringSort(
             PageQuery request,

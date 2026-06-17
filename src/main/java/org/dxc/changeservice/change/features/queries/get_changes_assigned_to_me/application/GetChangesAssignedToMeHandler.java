@@ -15,18 +15,18 @@ public class GetChangesAssignedToMeHandler implements IGetChangesAssignedToMeHan
 
     private final IGetChangesAssignedToMe getChangesAssignedToMe;
     /**
-     * Creates a GetChangesAssignedToMeHandler instance.
+     * Initializes GetChangesAssignedToMeHandler with its required collaborators.
      *
-     * @param assignedToMeReadModel assigned to me read model value
+     * @param assignedToMeReadModel assigned to me read model
      */
 
     public GetChangesAssignedToMeHandler(IGetChangesAssignedToMe assignedToMeReadModel) {
         this.getChangesAssignedToMe = assignedToMeReadModel;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param query query value
+     * @param query query
      * @return handler result
      */
 

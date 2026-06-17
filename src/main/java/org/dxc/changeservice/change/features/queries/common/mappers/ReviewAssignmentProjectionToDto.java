@@ -20,7 +20,7 @@ public class ReviewAssignmentProjectionToDto {
      * Maps the projection to a summary response.
      *
      * @param projection query projection
-     * @return mapped value
+     * @return the converted
      */
     public static ReviewAssignmentSummaryResponse toSummaryResponse(
             ReviewAssignmentSummaryProjection projection) {

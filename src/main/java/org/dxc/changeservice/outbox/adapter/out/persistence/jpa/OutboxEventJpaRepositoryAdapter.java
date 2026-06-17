@@ -20,9 +20,9 @@ public class OutboxEventJpaRepositoryAdapter implements IOutboxEventRepository {
 
     private final IOutboxJpaRepository jpaRepository;
     /**
-     * Creates a OutboxEventJpaRepositoryAdapter instance.
+     * Initializes OutboxEventJpaRepositoryAdapter with its required collaborators.
      *
-     * @param jpaRepository jpa repository value
+     * @param jpaRepository jpa repository
      */
 
     public OutboxEventJpaRepositoryAdapter(IOutboxJpaRepository jpaRepository) {
@@ -31,7 +31,7 @@ public class OutboxEventJpaRepositoryAdapter implements IOutboxEventRepository {
     /**
      * Finds an aggregate by its identifier.
      *
-     * @param eventId event id value
+     * @param eventId event id
      * @return result
      */
     @Override
@@ -43,7 +43,7 @@ public class OutboxEventJpaRepositoryAdapter implements IOutboxEventRepository {
     /**
      * Persists the aggregate state.
      *
-     * @param outboxEvent outbox event value
+     * @param outboxEvent outbox event
      * @return result
      */
 
@@ -53,7 +53,7 @@ public class OutboxEventJpaRepositoryAdapter implements IOutboxEventRepository {
         Optional<OutboxEventJpaEntity> existingEntityOpt = jpaRepository.findById(outboxEvent.getId());
         OutboxEventJpaEntity saved;
         if (existingEntityOpt.isPresent()) {
-            // SCENARIO A: It exists. We UPDATE it.
+            // Update the managed entity when the aggregate already exists.
             OutboxEventJpaEntity existingEntity = existingEntityOpt.get();
 
             // Overwrite the fields in memory using our new mapper method
@@ -62,7 +62,7 @@ public class OutboxEventJpaRepositoryAdapter implements IOutboxEventRepository {
             // Save it. Hibernate sees the existing @Version and issues an UPDATE.
             saved = jpaRepository.save(existingEntity);
         } else {
-            // SCENARIO B: It does not exist. We INSERT it.
+            // Map a new persistence entity for a new aggregate.
             OutboxEventJpaEntity newEntity = OutboxEventMapper.toJpa(outboxEvent);
 
             // Save it. Hibernate sees @Version is null and issues an INSERT.

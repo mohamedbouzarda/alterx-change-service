@@ -33,7 +33,7 @@ public class ReviewAssignmentJpaEntity extends BaseJpaEntity<UUID> {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "review_decision", length = 50)
-    private ReviewDecision reviewDecision;      // null = pending
+    private ReviewDecision reviewDecision;
 
     @Column(name = "reviewed_at")
     private Instant reviewedAt;

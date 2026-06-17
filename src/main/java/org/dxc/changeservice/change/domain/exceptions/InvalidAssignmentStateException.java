@@ -22,12 +22,12 @@ public class InvalidAssignmentStateException extends AbstractDomainException {
     /**
      * Returns the HTTP status associated with this domain error.
      *
-     * @return current mapped status value
+     * @return current mapped status
      */
     /**
      * Returns the http status.
      *
-     * @return http status value
+     * @return http status
      */
     @Override
     public int getHttpStatus() {

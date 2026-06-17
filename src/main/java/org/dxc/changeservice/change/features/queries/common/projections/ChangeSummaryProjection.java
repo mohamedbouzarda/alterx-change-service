@@ -14,25 +14,36 @@ import java.util.UUID;
  * @author SAADEN Yassin
  */
 public interface ChangeSummaryProjection {
+    /** @return aggregate identifier */
     UUID getId();
 
+    /** @return business key */
     String getChangeKey();
 
+    /** @return change title */
     String getTitle();
 
+    /** @return lifecycle status */
     ChangeStatus getStatus();
 
+    /** @return derived risk level */
     RiskLevel getRiskLevel();
 
+    /** @return numeric risk score */
     int getRiskScore();
 
+    /** @return owning Change Lead identifier */
     String getChangeLeadId();
 
+    /** @return creation timestamp */
     Instant getCreatedAt();
 
+    /** @return supplier-submission timestamp, or {@code null} */
     Instant getSubmittedAt();
 
-    long getActionCount();      // computed: COUNT(actions)
+    /** @return number of actions computed by the query */
+    long getActionCount();
 
-    long getAttachmentCount();  // computed: COUNT(attachments)
+    /** @return number of attachments computed by the query */
+    long getAttachmentCount();
 }

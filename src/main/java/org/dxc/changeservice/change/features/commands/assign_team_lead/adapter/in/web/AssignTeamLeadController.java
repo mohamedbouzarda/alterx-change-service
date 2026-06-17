@@ -33,9 +33,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class AssignTeamLeadController {
     private final IAssignTeamLeadHandler assignTeamLeadHandler;
     /**
-     * Creates a AssignTeamLeadController instance.
+     * Initializes AssignTeamLeadController with its required collaborators.
      *
-     * @param assignTeamLeadHandler assign team lead handler value
+     * @param assignTeamLeadHandler assign team lead handler
      */
 
     public AssignTeamLeadController(IAssignTeamLeadHandler assignTeamLeadHandler) {
@@ -62,14 +62,14 @@ public class AssignTeamLeadController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the assign team lead operation.
+     * Performs the assign team lead operation.
      *
-     * @param changeId change id value
-     * @param actionId action id value
-     * @param request request value
+     * @param changeId change id
+     * @param actionId action id
+     * @param request request
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping("/{changeId}/actions/{actionId}/team-lead-assignment")
     public ResponseEntity<Void> assignTeamLead(@PathVariable UUID changeId,

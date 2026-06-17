@@ -35,9 +35,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class CreateChangeController {
     private final ICreateChangeHandler handler;
     /**
-     * Creates a CreateChangeController instance.
+     * Initializes CreateChangeController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public CreateChangeController(ICreateChangeHandler handler) {
@@ -62,12 +62,12 @@ public class CreateChangeController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the create change operation.
+     * Performs the create change operation.
      *
-     * @param request request value
+     * @param request request
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping
     public ResponseEntity<UUID> createChange(@Valid @RequestBody CreateChangeRequest request,

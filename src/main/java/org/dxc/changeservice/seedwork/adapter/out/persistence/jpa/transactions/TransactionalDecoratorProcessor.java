@@ -21,9 +21,9 @@ public class TransactionalDecoratorProcessor implements BeanPostProcessor {
 
     private final ObjectProvider<TransactionTemplate> transactionTemplateProvider;
     /**
-     * Creates a TransactionalDecoratorProcessor instance.
+     * Initializes TransactionalDecoratorProcessor with its required collaborators.
      *
-     * @param transactionTemplateProvider transaction template provider value
+     * @param transactionTemplateProvider transaction template provider
      */
 
     public TransactionalDecoratorProcessor(ObjectProvider<TransactionTemplate> transactionTemplateProvider) {
@@ -32,8 +32,8 @@ public class TransactionalDecoratorProcessor implements BeanPostProcessor {
     /**
      * Wraps eligible application handlers with transaction-aware decorators after bean initialization.
      *
-     * @param bean bean value
-     * @param beanName bean name value
+     * @param bean bean
+     * @param beanName bean name
      * @return result
      */
 

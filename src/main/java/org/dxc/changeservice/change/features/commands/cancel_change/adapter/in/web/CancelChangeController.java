@@ -32,9 +32,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class CancelChangeController {
     private final ICancelChangeHandler cancelChangeHandler;
     /**
-     * Creates a CancelChangeController instance.
+     * Initializes CancelChangeController with its required collaborators.
      *
-     * @param cancelChangeHandler cancel change handler value
+     * @param cancelChangeHandler cancel change handler
      */
 
     public CancelChangeController(ICancelChangeHandler cancelChangeHandler) {
@@ -59,12 +59,12 @@ public class CancelChangeController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the cancel change operation.
+     * Performs the cancel change operation.
      *
-     * @param changeId change id value
+     * @param changeId change id
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping("/{changeId}/cancel")
     public ResponseEntity<Void> cancelChange(

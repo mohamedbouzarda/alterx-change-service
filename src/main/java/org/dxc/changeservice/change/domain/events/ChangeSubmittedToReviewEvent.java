@@ -17,10 +17,10 @@ import java.util.UUID;
 public final class ChangeSubmittedToReviewEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
-    private final Title title;         // added — Approval Service needs the title for its review case
-    private final ChangeLeadId changeLeadId;  // added
-    private final RiskLevel riskLevel;     // added — Approval Service decides priority by risk
-    private final int riskScore;        // added
+    private final Title title;
+    private final ChangeLeadId changeLeadId;
+    private final RiskLevel riskLevel;
+    private final int riskScore;
 
     /**
      * Creates a change-submitted-to-review event.

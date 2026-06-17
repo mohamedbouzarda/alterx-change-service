@@ -28,7 +28,7 @@ public record ChangeRestoredIntegrationEvent(
     /**
      * Creates the integration event from the domain event.
      *
-     * @param event event value
+     * @param event event
      * @return predicate built from the filter
      */
     public static ChangeRestoredIntegrationEvent fromDomainEvent(ChangeRestoredEvent event) {

@@ -41,7 +41,7 @@ public final class EventType {
     /**
      * Compares this object with another value for equality.
      *
-     * @param o o value
+     * @param o o
      * @return result
      */
     @Override
@@ -63,7 +63,7 @@ public final class EventType {
     /**
      * Returns a diagnostic string representation.
      *
-     * @return mapped value
+     * @return the converted
      */
 
     @Override

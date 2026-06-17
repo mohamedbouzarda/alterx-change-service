@@ -20,9 +20,9 @@ public class UserServiceOpenfeign implements IUserService {
     private static final Logger log = LoggerFactory.getLogger(UserServiceOpenfeign.class);
     private final UserServiceOpenfeignClient userServiceOpenfeignClient;
     /**
-     * Creates a UserServiceOpenfeign instance.
+     * Initializes UserServiceOpenfeign with its required collaborators.
      *
-     * @param userServiceOpenfeignClient user service openfeign client value
+     * @param userServiceOpenfeignClient user service openfeign client
      */
 
     public UserServiceOpenfeign(UserServiceOpenfeignClient userServiceOpenfeignClient) {
@@ -31,7 +31,7 @@ public class UserServiceOpenfeign implements IUserService {
     /**
      * Finds a user summary by its identifier.
      *
-     * @param userId user id value
+     * @param userId user id
      * @return result
      */
     @CircuitBreaker(name = "user-service_findUserById", fallbackMethod = "fallbackFindUserById")

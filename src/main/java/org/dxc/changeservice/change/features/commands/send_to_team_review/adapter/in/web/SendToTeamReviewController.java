@@ -35,9 +35,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class SendToTeamReviewController {
     private final ISendToTeamReviewHandler sendToTeamReviewHandler;
     /**
-     * Creates a SendToTeamReviewController instance.
+     * Initializes SendToTeamReviewController with its required collaborators.
      *
-     * @param sendToTeamReviewHandler send to team review handler value
+     * @param sendToTeamReviewHandler send to team review handler
      */
 
     public SendToTeamReviewController(ISendToTeamReviewHandler sendToTeamReviewHandler) {
@@ -62,12 +62,12 @@ public class SendToTeamReviewController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the send to team review operation.
+     * Performs the send to team review operation.
      *
-     * @param changeId change id value
+     * @param changeId change id
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping("/{changeId}/send-to-team-review")
     public ResponseEntity<Void> sendToTeamReview(@PathVariable UUID changeId,

@@ -138,7 +138,7 @@ public final class RollbackPlan {
     /**
      * Compares this object with another value for equality.
      *
-     * @param o o value
+     * @param o o
      * @return result
      */
     @Override
@@ -160,7 +160,7 @@ public final class RollbackPlan {
     /**
      * Returns a diagnostic string representation.
      *
-     * @return mapped value
+     * @return the converted
      */
 
     @Override

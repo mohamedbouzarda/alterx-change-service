@@ -25,7 +25,7 @@ public record SortQuery(String field, SortDirection direction) {
     /**
      * Creates an ascending sort query.
      *
-     * @param field field value
+     * @param field field
      * @return result
      */
     public static SortQuery asc(String field) {
@@ -35,7 +35,7 @@ public record SortQuery(String field, SortDirection direction) {
     /**
      * Creates a descending sort query.
      *
-     * @param field field value
+     * @param field field
      * @return result
      */
     public static SortQuery desc(String field) {

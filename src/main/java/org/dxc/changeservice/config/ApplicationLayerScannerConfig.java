@@ -23,11 +23,11 @@ import org.springframework.context.annotation.FullyQualifiedAnnotationBeanNameGe
  */
 @Configuration
 @ComponentScan(
-        basePackages = "org.dxc.changeservice", // Points to your features folder
+        basePackages = "org.dxc.changeservice",
         useDefaultFilters = false,
         nameGenerator = FullyQualifiedAnnotationBeanNameGenerator.class,
         includeFilters = @ComponentScan.Filter(
-                type = FilterType.ASSIGNABLE_TYPE, // <-- The Magic!
+                type = FilterType.ASSIGNABLE_TYPE, 
                 classes = {IReturnCommandHandler.class, IVoidCommandHandler.class, IQueryHandler.class}
         )
 )

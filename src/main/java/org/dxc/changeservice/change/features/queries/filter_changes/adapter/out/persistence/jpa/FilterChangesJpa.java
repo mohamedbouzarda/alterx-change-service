@@ -40,9 +40,9 @@ public class FilterChangesJpa implements IFilterChanges {
 
     private final IChangeJpaRepository jpaRepository;
     /**
-     * Creates a FilterChangesJpa instance.
+     * Initializes FilterChangesJpa with its required collaborators.
      *
-     * @param jpaRepository jpa repository value
+     * @param jpaRepository jpa repository
      */
 
     public FilterChangesJpa(IChangeJpaRepository jpaRepository) {
@@ -52,7 +52,7 @@ public class FilterChangesJpa implements IFilterChanges {
      * Applies the supplied filter to the read model.
      *
      * @param filter filter criteria
-     * @param req req value
+     * @param req req
      * @return result
      */
 

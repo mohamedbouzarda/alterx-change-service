@@ -31,22 +31,27 @@ public record PageResult<T>(
     /**
      * Calculates the total number of pages.
      *
-     * @return mapped value
+     * @return the converted
      */
     public int totalPages() {
         return pageSize == 0 ? 1 : (int) Math.ceil((double) totalElements / pageSize);
     }
 
     /**
-     * Consumed by PageResponse.from() to populate the hasNext field.
+     * Indicates whether another page exists after this one.
+     *
+     * @return {@code true} when this is not the last page
      */
     public boolean hasNext() {
         return pageNumber < totalPages() - 1;
     }
 
     /**
-     * Projects every element using mapper. Pagination metadata is preserved unchanged.
-     * Usage: changeRepository.findByStatus(status, req).map(ChangeResponseMapper::toSummary)
+     * Projects every element while preserving pagination metadata.
+     *
+     * @param <R> projected element type
+     * @param mapper element projection
+     * @return page containing the projected elements
      */
     public <R> PageResult<R> map(Function<T, R> mapper) {
         return new PageResult<>(content.stream().map(mapper).toList(), pageNumber, pageSize, totalElements, sorts);

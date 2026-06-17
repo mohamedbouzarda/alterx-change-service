@@ -21,9 +21,9 @@ public class CleanupPublishedOutboxEventsJdbc implements ICleanupPublishedOutbox
 
     private final JdbcTemplate jdbcTemplate;
     /**
-     * Creates a CleanupPublishedOutboxEventsJdbc instance.
+     * Initializes CleanupPublishedOutboxEventsJdbc with its required collaborators.
      *
-     * @param jdbcTemplate jdbc template value
+     * @param jdbcTemplate jdbc template
      */
 
     public CleanupPublishedOutboxEventsJdbc(JdbcTemplate jdbcTemplate) {
@@ -32,7 +32,7 @@ public class CleanupPublishedOutboxEventsJdbc implements ICleanupPublishedOutbox
     /**
      * Removes published outbox events older than the retention cutoff.
      *
-     * @param cutoff cutoff value
+     * @param cutoff cutoff
      * @return result
      */
 

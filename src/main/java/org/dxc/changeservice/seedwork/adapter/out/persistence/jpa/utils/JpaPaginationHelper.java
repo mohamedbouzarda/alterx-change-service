@@ -22,11 +22,11 @@ public final class JpaPaginationHelper {
     /**
      * Runs a two-phase JPA query for stable pagination.
      *
-     * @param entityPage entity page value
-     * @param entityIdExtractor entity id extractor value
-     * @param projectionFetcher projection fetcher value
-     * @param projectionIdExtractor projection id extractor value
-     * @param pageRequest page request value
+     * @param entityPage entity page
+     * @param entityIdExtractor entity id extractor
+     * @param projectionFetcher projection fetcher
+     * @param projectionIdExtractor projection id extractor
+     * @param pageRequest page request
      * @return result
      */
     public static <E, P, ID> PageResult<P> executeTwoPhaseQuery(

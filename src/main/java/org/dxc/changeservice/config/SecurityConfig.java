@@ -37,11 +37,11 @@ public class SecurityConfig {
     private final boolean publicApiDocs;
     private final boolean publicMetrics;
     /**
-     * Creates a SecurityConfig instance.
+     * Initializes SecurityConfig with its required collaborators.
      *
-     * @param keycloakRoleConverter keycloak role converter value
-     * @param authenticationEntryPoint authentication entry point value
-     * @param accessDeniedHandler access denied handler value
+     * @param keycloakRoleConverter keycloak role converter
+     * @param authenticationEntryPoint authentication entry point
+     * @param accessDeniedHandler access denied handler
      */
 
     public SecurityConfig(KeycloakRoleConverter keycloakRoleConverter,
@@ -50,7 +50,7 @@ public class SecurityConfig {
     /**
      * Configures the Spring Security filter chain.
      *
-     * @param http http value
+     * @param http http
      * @return result
      */
                           @Value("${app.security.public-api-docs:false}") boolean publicApiDocs,
@@ -62,11 +62,11 @@ public class SecurityConfig {
         this.publicMetrics = publicMetrics;
     }
     /**
-     * Returns the security filter chain operation.
+     * Performs the security filter chain operation.
      *
-     * @param http http value
+     * @param http http
      *
-     * @return result of the operation
+     * @return the operation result
      */
 
     @Bean

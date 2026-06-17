@@ -14,9 +14,9 @@ import java.util.UUID;
 public final class Attachment {
 
     private final UUID id;
-    private final AttachmentName name;       // original filename without extension
-    private final AttachmentExtension extension;  // without dot, e.g. "pdf"
-    private final String storagePath;// MinIO object key — set by infrastructure, opaque to domain
+    private final AttachmentName name;
+    private final AttachmentExtension extension;
+    private final String storagePath;
 
     private Attachment(UUID id,
                        AttachmentName name,

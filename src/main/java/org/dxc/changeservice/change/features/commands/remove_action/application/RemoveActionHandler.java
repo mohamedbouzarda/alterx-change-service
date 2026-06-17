@@ -17,10 +17,10 @@ public class RemoveActionHandler implements IRemoveActionHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     /**
-     * Creates a RemoveActionHandler instance.
+     * Initializes RemoveActionHandler with its required collaborators.
      *
-     * @param changeRepository change repository value
-     * @param eventPublisher event publisher value
+     * @param changeRepository change repository
+     * @param eventPublisher event publisher
      */
 
     public RemoveActionHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
@@ -28,7 +28,7 @@ public class RemoveActionHandler implements IRemoveActionHandler {
         this.eventPublisher = eventPublisher;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      */

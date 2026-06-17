@@ -32,9 +32,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class MarkActionAsDoneController {
     private final IMarkActionAsDoneHandler handler;
     /**
-     * Creates a MarkActionAsDoneController instance.
+     * Initializes MarkActionAsDoneController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public MarkActionAsDoneController(IMarkActionAsDoneHandler handler) {
@@ -60,13 +60,13 @@ public class MarkActionAsDoneController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the mark as done operation.
+     * Performs the mark as done operation.
      *
-     * @param changeId change id value
-     * @param actionId action id value
+     * @param changeId change id
+     * @param actionId action id
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping("/{changeId}/actions/{actionId}/done")
     public ResponseEntity<Void> markAsDone(@PathVariable UUID changeId,

@@ -23,9 +23,9 @@ public class ChangeDomainToDto {
     /**
      * Maps the aggregate to a detail response.
      *
-     * @param change change value
-     * @param user user value
-     * @return mapped value
+     * @param change change
+     * @param user user
+     * @return the converted
      */
     public static ChangeDetailResponse toDetailResponse(Change change, UserResponse user) {
         return new ChangeDetailResponse(

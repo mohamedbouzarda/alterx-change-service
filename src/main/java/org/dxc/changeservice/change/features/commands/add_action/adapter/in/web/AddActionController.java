@@ -34,9 +34,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class AddActionController {
     private final IAddActionHandler handler;
     /**
-     * Creates a AddActionController instance.
+     * Initializes AddActionController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public AddActionController(IAddActionHandler handler) {
@@ -62,13 +62,13 @@ public class AddActionController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the add action operation.
+     * Performs the add action operation.
      *
-     * @param changeId change id value
-     * @param request request value
+     * @param changeId change id
+     * @param request request
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping("/{changeId}/actions")
     public ResponseEntity<UUID> addAction(@PathVariable UUID changeId,

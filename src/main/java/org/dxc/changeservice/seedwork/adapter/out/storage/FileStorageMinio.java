@@ -31,7 +31,7 @@ public class FileStorageMinio implements IFileStorage {
     private final MinioClient minioClient;
     private final String bucketName;
     /**
-     * Creates a FileStorageMinio instance.
+     * Initializes FileStorageMinio with its required collaborators.
      */
 
     @Autowired
@@ -60,8 +60,8 @@ public class FileStorageMinio implements IFileStorage {
     /**
      * Uploads file content to object storage.
      *
-     * @param content content value
-     * @param filename filename value
+     * @param content content
+     * @param filename filename
      * @return result
      */
     @Override
@@ -84,7 +84,7 @@ public class FileStorageMinio implements IFileStorage {
     /**
      * Handles the delete request.
      *
-     * @param storagePath storage path value
+     * @param storagePath storage path
      */
 
     @Override

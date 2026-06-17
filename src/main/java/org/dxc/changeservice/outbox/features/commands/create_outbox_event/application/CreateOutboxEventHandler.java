@@ -18,16 +18,16 @@ import java.util.UUID;
 public class CreateOutboxEventHandler implements ICreateOutboxEventHandler {
     IOutboxEventRepository outboxEventRepository;
     /**
-     * Creates a CreateOutboxEventHandler instance.
+     * Initializes CreateOutboxEventHandler with its required collaborators.
      *
-     * @param outboxEventRepository outbox event repository value
+     * @param outboxEventRepository outbox event repository
      */
 
     public CreateOutboxEventHandler(IOutboxEventRepository outboxEventRepository) {
         this.outboxEventRepository = outboxEventRepository;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      * @return handler result

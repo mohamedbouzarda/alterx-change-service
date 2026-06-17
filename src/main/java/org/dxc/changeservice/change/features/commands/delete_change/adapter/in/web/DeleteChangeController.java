@@ -32,9 +32,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class DeleteChangeController {
     private final IDeleteChangeHandler handler;
     /**
-     * Creates a DeleteChangeController instance.
+     * Initializes DeleteChangeController with its required collaborators.
      *
-     * @param deleteChangeHandler delete change handler value
+     * @param deleteChangeHandler delete change handler
      */
 
     public DeleteChangeController(IDeleteChangeHandler deleteChangeHandler) {
@@ -59,12 +59,12 @@ public class DeleteChangeController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the delete change operation.
+     * Performs the delete change operation.
      *
-     * @param changeId change id value
+     * @param changeId change id
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @DeleteMapping("/{changeId}")
     public ResponseEntity<Void> deleteChange(

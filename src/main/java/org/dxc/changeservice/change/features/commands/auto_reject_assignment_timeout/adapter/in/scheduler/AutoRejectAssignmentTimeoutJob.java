@@ -25,9 +25,9 @@ public class AutoRejectAssignmentTimeoutJob {
 
     private final IAutoRejectAssignmentTimeoutHandler handler;
     /**
-     * Creates a AutoRejectAssignmentTimeoutJob instance.
+     * Initializes AutoRejectAssignmentTimeoutJob with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public AutoRejectAssignmentTimeoutJob(IAutoRejectAssignmentTimeoutHandler handler) {

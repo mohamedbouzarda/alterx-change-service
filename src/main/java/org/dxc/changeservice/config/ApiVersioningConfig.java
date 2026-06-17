@@ -22,7 +22,7 @@ public class ApiVersioningConfig implements WebMvcConfigurer {
     /**
      * Registers the API version prefix for feature controllers that do not declare one explicitly.
      *
-     * @param configurer configurer value
+     * @param configurer configurer
      */
 
     @Override

@@ -37,9 +37,9 @@ public class GetChangesAssignedToMeJpa implements IGetChangesAssignedToMe {
 
     private final IChangeJpaRepository jpaRepository;
     /**
-     * Creates a GetChangesAssignedToMeJpa instance.
+     * Initializes GetChangesAssignedToMeJpa with its required collaborators.
      *
-     * @param jpaRepository jpa repository value
+     * @param jpaRepository jpa repository
      */
 
     public GetChangesAssignedToMeJpa(IChangeJpaRepository jpaRepository) {
@@ -49,7 +49,7 @@ public class GetChangesAssignedToMeJpa implements IGetChangesAssignedToMe {
      * Finds changes assigned to the given Team Lead.
      *
      * @param teamLeadId Team Lead identifier
-     * @param req req value
+     * @param req req
      * @return result
      */
 

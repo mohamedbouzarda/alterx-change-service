@@ -60,13 +60,13 @@ public class UpdateChangeController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the partial update change operation.
+     * Performs the partial update change operation.
      *
-     * @param changeId change id value
-     * @param request request value
+     * @param changeId change id
+     * @param request request
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PatchMapping("/{changeId}")
     public ResponseEntity<Void> partialUpdateChange(@PathVariable UUID changeId,
@@ -104,13 +104,13 @@ public class UpdateChangeController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the update change operation.
+     * Performs the update change operation.
      *
-     * @param changeId change id value
-     * @param request request value
+     * @param changeId change id
+     * @param request request
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PutMapping("/{changeId}")
     public ResponseEntity<Void> updateChange(@PathVariable UUID changeId,

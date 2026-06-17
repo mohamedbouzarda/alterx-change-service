@@ -47,7 +47,7 @@ public class AttachmentExtension {
     /**
      * Returns the normalized extension.
      *
-     * @return extension value
+     * @return extension
      */
     public String value() {
         return value;
@@ -55,7 +55,7 @@ public class AttachmentExtension {
     /**
      * Compares this object with another value for equality.
      *
-     * @param o o value
+     * @param o o
      * @return result
      */
     @Override
@@ -77,7 +77,7 @@ public class AttachmentExtension {
     /**
      * Returns a diagnostic string representation.
      *
-     * @return mapped value
+     * @return the converted
      */
 
     @Override

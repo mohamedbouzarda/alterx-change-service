@@ -30,9 +30,9 @@ public class GlobalExceptionHandler {
 
     // ── Domain exceptions (business violations) ──────────────────────── 4xx
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param ex ex value
+     * @param ex ex
      * @param request request payload
      * @return handler result
      */
@@ -47,9 +47,9 @@ public class GlobalExceptionHandler {
 
     // ── Application exceptions (resource not found, duplicates, forbidden) ─ 4xx
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param ex ex value
+     * @param ex ex
      * @param request request payload
      * @return handler result
      */
@@ -64,9 +64,9 @@ public class GlobalExceptionHandler {
 
     // ── @Valid failures on @RequestBody ──────────────────────────────── 400
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param ex ex value
+     * @param ex ex
      * @param request request payload
      * @return handler result
      */
@@ -97,9 +97,9 @@ public class GlobalExceptionHandler {
 
     // ── @Valid failures on @RequestParam / @PathVariable ─────────────── 400
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param ex ex value
+     * @param ex ex
      * @param request request payload
      * @return handler result
      */
@@ -136,9 +136,9 @@ public class GlobalExceptionHandler {
     // ── Enum / type mismatch in URL parameters ────────────────────────── 400
     // Example: ?status=INVALID_STATUS → valueOf() throws IllegalArgumentException
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param ex ex value
+     * @param ex ex
      * @param request request payload
      * @return handler result
      */
@@ -164,9 +164,9 @@ public class GlobalExceptionHandler {
     // ── Enum parsing in filter controllers ───────────────────────────── 400
     // Example: ChangeStatus.valueOf("INVALID") in FilterChangesController
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param ex ex value
+     * @param ex ex
      * @param request request payload
      * @return handler result
      */
@@ -179,9 +179,9 @@ public class GlobalExceptionHandler {
 
     // ── Malformed JSON body ───────────────────────────────────────────── 400
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param ex ex value
+     * @param ex ex
      * @param request request payload
      * @return handler result
      */
@@ -198,9 +198,9 @@ public class GlobalExceptionHandler {
 
     // ── DB unique constraint violation ────────────────────────────────── 409
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param ex ex value
+     * @param ex ex
      * @param request request payload
      * @return handler result
      */
@@ -218,9 +218,9 @@ public class GlobalExceptionHandler {
 
     // ── Spring Security: role-based access denial ─────────────────────── 403
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param ex ex value
+     * @param ex ex
      * @param request request payload
      * @return handler result
      */
@@ -237,9 +237,9 @@ public class GlobalExceptionHandler {
     // ── Unhandled exceptions (bugs) ───────────────────────────────────── 500
     // Stack trace is intentional here — these are unexpected and need investigation.
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param ex ex value
+     * @param ex ex
      * @param request request payload
      * @return handler result
      */

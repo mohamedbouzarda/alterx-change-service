@@ -35,7 +35,7 @@ public record ChangeSubmittedToReviewIntegrationEvent(
     /**
      * Creates the integration event from the domain event.
      *
-     * @param changeSubmittedToReviewEvent change submitted to review event value
+     * @param changeSubmittedToReviewEvent change submitted to review event
      * @return predicate built from the filter
      */
     public static ChangeSubmittedToReviewIntegrationEvent fromDomainEvent(ChangeSubmittedToReviewEvent changeSubmittedToReviewEvent) {

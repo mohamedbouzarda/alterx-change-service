@@ -32,7 +32,7 @@ public final class Payload {
     /**
      * Returns the serialized payload.
      *
-     * @return payload value
+     * @return payload
      */
     public String value() {
         return value;
@@ -40,7 +40,7 @@ public final class Payload {
     /**
      * Compares this object with another value for equality.
      *
-     * @param o o value
+     * @param o o
      * @return result
      */
     @Override
@@ -62,7 +62,7 @@ public final class Payload {
     /**
      * Returns a diagnostic string representation.
      *
-     * @return mapped value
+     * @return the converted
      */
 
     @Override

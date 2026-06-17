@@ -20,10 +20,10 @@ public class UpdateActionHandler implements IUpdateActionHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     /**
-     * Creates a UpdateActionHandler instance.
+     * Initializes UpdateActionHandler with its required collaborators.
      *
-     * @param changeRepository change repository value
-     * @param eventPublisher event publisher value
+     * @param changeRepository change repository
+     * @param eventPublisher event publisher
      */
 
     public UpdateActionHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
@@ -31,7 +31,7 @@ public class UpdateActionHandler implements IUpdateActionHandler {
         this.eventPublisher = eventPublisher;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      */

@@ -36,9 +36,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class FilterReviewAssignmentsController {
     private final IFilterReviewAssignmentsHandler handler;
     /**
-     * Creates a FilterReviewAssignmentsController instance.
+     * Initializes FilterReviewAssignmentsController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public FilterReviewAssignmentsController(IFilterReviewAssignmentsHandler handler) {

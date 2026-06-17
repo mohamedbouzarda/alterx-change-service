@@ -32,9 +32,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class RemoveAttachmentController {
     private final IRemoveAttachmentHandler removeAttachmentHandler;
     /**
-     * Creates a RemoveAttachmentController instance.
+     * Initializes RemoveAttachmentController with its required collaborators.
      *
-     * @param removeAttachmentHandler remove attachment handler value
+     * @param removeAttachmentHandler remove attachment handler
      */
 
     public RemoveAttachmentController(IRemoveAttachmentHandler removeAttachmentHandler) {
@@ -60,13 +60,13 @@ public class RemoveAttachmentController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the remove attachment operation.
+     * Performs the remove attachment operation.
      *
-     * @param changeId change id value
-     * @param attachmentId attachment id value
+     * @param changeId change id
+     * @param attachmentId attachment id
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @DeleteMapping("/{changeId}/attachments/{attachmentId}")
     public ResponseEntity<Void> removeAttachment(@PathVariable UUID changeId,

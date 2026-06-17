@@ -23,10 +23,10 @@ public class AddActionHandler implements IAddActionHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     /**
-     * Creates a AddActionHandler instance.
+     * Initializes AddActionHandler with its required collaborators.
      *
-     * @param changeRepository change repository value
-     * @param eventPublisher event publisher value
+     * @param changeRepository change repository
+     * @param eventPublisher event publisher
      */
 
     public AddActionHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
@@ -34,7 +34,7 @@ public class AddActionHandler implements IAddActionHandler {
         this.eventPublisher = eventPublisher;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      * @return handler result
@@ -43,20 +43,20 @@ public class AddActionHandler implements IAddActionHandler {
     @Override
     public UUID handle(AddActionCommand command) {
         Change change = changeRepository.findById(command.changeId())
-                .orElseThrow(() -> new ResourceNotFoundException("Change", command.changeId())); // 1
+                .orElseThrow(() -> new ResourceNotFoundException("Change", command.changeId()));
 
-        if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId()))) //2
+        if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId())))
             throw new ForbiddenResourceAccessException("add action", "change");
 
         Action action = Action.createActionStepBuilder()
                 .title(Title.of(command.title()))
                 .description(Description.required(command.description()))
                 .rollbackPlan(RollbackPlan.required(command.rollbackPlan()))
-                .build(); // 3
+                .build();
 
-        change.addActions(action); // 4
-        changeRepository.save(change); // 5
-        eventPublisher.publishAll(change.pullDomainEvents()); // 6
+        change.addActions(action);
+        changeRepository.save(change);
+        eventPublisher.publishAll(change.pullDomainEvents());
         return action.getId();
     }
 }

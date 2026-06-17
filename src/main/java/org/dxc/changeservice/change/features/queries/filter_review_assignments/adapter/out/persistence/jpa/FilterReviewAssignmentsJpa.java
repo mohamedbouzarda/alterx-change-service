@@ -38,9 +38,9 @@ public class FilterReviewAssignmentsJpa implements IFilterReviewAssignments {
 
     private final IReviewAssignmentJpaRepository jpaRepository;
     /**
-     * Creates a FilterReviewAssignmentsJpa instance.
+     * Initializes FilterReviewAssignmentsJpa with its required collaborators.
      *
-     * @param jpaRepository jpa repository value
+     * @param jpaRepository jpa repository
      */
 
     public FilterReviewAssignmentsJpa(IReviewAssignmentJpaRepository jpaRepository) {
@@ -50,7 +50,7 @@ public class FilterReviewAssignmentsJpa implements IFilterReviewAssignments {
      * Applies the supplied filter to the read model.
      *
      * @param filter filter criteria
-     * @param req req value
+     * @param req req
      * @return result
      */
 

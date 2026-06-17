@@ -15,18 +15,18 @@ public class GetMyChangesHandler implements IGetMyChangesHandler {
 
     private final IGetMyChanges getMyChanges;
     /**
-     * Creates a GetMyChangesHandler instance.
+     * Initializes GetMyChangesHandler with its required collaborators.
      *
-     * @param myChangesReadModel my changes read model value
+     * @param myChangesReadModel my changes read model
      */
 
     public GetMyChangesHandler(IGetMyChanges myChangesReadModel) {
         this.getMyChanges = myChangesReadModel;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param query query value
+     * @param query query
      * @return handler result
      */
 

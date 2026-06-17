@@ -37,9 +37,9 @@ public class GetMyChangesJpa implements IGetMyChanges {
 
     private final IChangeJpaRepository jpaRepository;
     /**
-     * Creates a GetMyChangesJpa instance.
+     * Initializes GetMyChangesJpa with its required collaborators.
      *
-     * @param jpaRepository jpa repository value
+     * @param jpaRepository jpa repository
      */
 
     public GetMyChangesJpa(IChangeJpaRepository jpaRepository) {
@@ -49,7 +49,7 @@ public class GetMyChangesJpa implements IGetMyChanges {
      * Finds changes owned by the given Change Lead.
      *
      * @param changeLeadId Change Lead identifier
-     * @param req req value
+     * @param req req
      * @return result
      */
 

@@ -32,9 +32,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class GetChangesAssignedToMeController {
     private final IGetChangesAssignedToMeHandler handler;
     /**
-     * Creates a GetChangesAssignedToMeController instance.
+     * Initializes GetChangesAssignedToMeController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public GetChangesAssignedToMeController(IGetChangesAssignedToMeHandler handler) {
@@ -43,10 +43,10 @@ public class GetChangesAssignedToMeController {
     /**
      * Returns the assigned to me.
      *
-     * @param page page value
-     * @param size size value
+     * @param page page
+     * @param size size
      * @param jwt authenticated user JWT
-     * @return assigned to me value
+     * @return assigned to me
      */
 
     @Operation(
@@ -60,13 +60,13 @@ public class GetChangesAssignedToMeController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the get assigned to me operation.
+     * Performs the get assigned to me operation.
      *
-     * @param page page value
-     * @param size size value
+     * @param page page
+     * @param size size
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @GetMapping("/assigned-to-me")
     public ResponseEntity<PageResponse<ChangeSummaryResponse>> getAssignedToMe(

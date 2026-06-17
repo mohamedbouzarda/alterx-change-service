@@ -16,18 +16,18 @@ public class FilterChangesHandler implements IFilterChangesHandler {
 
     private final IFilterChanges filterChanges;
     /**
-     * Creates a FilterChangesHandler instance.
+     * Initializes FilterChangesHandler with its required collaborators.
      *
-     * @param readModel read model value
+     * @param readModel read model
      */
 
     public FilterChangesHandler(IFilterChanges readModel) {
         this.filterChanges = readModel;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param query query value
+     * @param query query
      * @return handler result
      */
 

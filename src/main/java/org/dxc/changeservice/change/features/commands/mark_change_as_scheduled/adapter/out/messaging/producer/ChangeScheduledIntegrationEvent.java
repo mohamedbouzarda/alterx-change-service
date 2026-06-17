@@ -29,7 +29,7 @@ public record ChangeScheduledIntegrationEvent(
     /**
      * Creates the integration event from the domain event.
      *
-     * @param changeScheduledEvent change scheduled event value
+     * @param changeScheduledEvent change scheduled event
      * @return predicate built from the filter
      */
     public static ChangeScheduledIntegrationEvent fromDomainEvent(ChangeScheduledEvent changeScheduledEvent) {

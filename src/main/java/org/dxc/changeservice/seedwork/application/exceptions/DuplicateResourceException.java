@@ -5,19 +5,19 @@ package org.dxc.changeservice.seedwork.application.exceptions;
  */
 public class DuplicateResourceException extends AbstractApplicationException {
     /**
-     * Creates a DuplicateResourceException instance.
+     * Initializes DuplicateResourceException with its required collaborators.
      *
-     * @param resourceName resource name value
-     * @param resourceId resource id value
+     * @param resourceName resource name
+     * @param resourceId resource id
      */
 
     public DuplicateResourceException(String resourceName, Object resourceId) {
         super(String.format("%s with info=[ %s ] already exists", resourceName, resourceId));
     }
     /**
-     * Creates a DuplicateResourceException instance.
+     * Initializes DuplicateResourceException with its required collaborators.
      *
-     * @param message message value
+     * @param message message
      */
 
     public DuplicateResourceException(String message) {
@@ -26,7 +26,7 @@ public class DuplicateResourceException extends AbstractApplicationException {
     /**
      * Returns the http status.
      *
-     * @return http status value
+     * @return http status
      */
 
     @Override

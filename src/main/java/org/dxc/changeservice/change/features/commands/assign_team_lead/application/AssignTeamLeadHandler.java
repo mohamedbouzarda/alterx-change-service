@@ -18,10 +18,10 @@ public class AssignTeamLeadHandler implements IAssignTeamLeadHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     /**
-     * Creates a AssignTeamLeadHandler instance.
+     * Initializes AssignTeamLeadHandler with its required collaborators.
      *
-     * @param changeRepository change repository value
-     * @param eventPublisher event publisher value
+     * @param changeRepository change repository
+     * @param eventPublisher event publisher
      */
 
     public AssignTeamLeadHandler(IChangeRepository changeRepository,
@@ -30,7 +30,7 @@ public class AssignTeamLeadHandler implements IAssignTeamLeadHandler {
         this.eventPublisher = eventPublisher;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      */

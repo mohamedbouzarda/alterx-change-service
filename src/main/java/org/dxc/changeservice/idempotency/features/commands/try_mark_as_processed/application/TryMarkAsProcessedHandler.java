@@ -12,16 +12,16 @@ public class TryMarkAsProcessedHandler implements ITryMarkAsProcessedHandler {
 
     private final ITryMarkAsProcessed tryMarkAsProcessed;
     /**
-     * Creates a TryMarkAsProcessedHandler instance.
+     * Initializes TryMarkAsProcessedHandler with its required collaborators.
      *
-     * @param writeModel write model value
+     * @param writeModel write model
      */
 
     public TryMarkAsProcessedHandler(ITryMarkAsProcessed writeModel) {
         this.tryMarkAsProcessed = writeModel;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      * @return handler result

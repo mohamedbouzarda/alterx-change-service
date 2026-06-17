@@ -35,9 +35,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class SubmitToSupplierManagerController {
     private final ISubmitToSupplierManagerHandler submitToSupplierManagerHandler;
     /**
-     * Creates a SubmitToSupplierManagerController instance.
+     * Initializes SubmitToSupplierManagerController with its required collaborators.
      *
-     * @param submitToSupplierManagerHandler submit to supplier manager handler value
+     * @param submitToSupplierManagerHandler submit to supplier manager handler
      */
 
     public SubmitToSupplierManagerController(ISubmitToSupplierManagerHandler submitToSupplierManagerHandler) {
@@ -62,12 +62,12 @@ public class SubmitToSupplierManagerController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the submit to supplier manager operation.
+     * Performs the submit to supplier manager operation.
      *
-     * @param changeId change id value
+     * @param changeId change id
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping("/{changeId}/submit-to-supplier-manager")
     public ResponseEntity<Void> submitToSupplierManager(@PathVariable UUID changeId,

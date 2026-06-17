@@ -38,9 +38,9 @@ public class FilterActionsJpa implements IFilterActions {
 
     private final IActionJpaRepository jpaRepository;
     /**
-     * Creates a FilterActionsJpa instance.
+     * Initializes FilterActionsJpa with its required collaborators.
      *
-     * @param jpaRepository jpa repository value
+     * @param jpaRepository jpa repository
      */
 
     public FilterActionsJpa(IActionJpaRepository jpaRepository) {
@@ -50,7 +50,7 @@ public class FilterActionsJpa implements IFilterActions {
      * Applies the supplied filter to the read model.
      *
      * @param filter filter criteria
-     * @param req req value
+     * @param req req
      * @return result
      */
 

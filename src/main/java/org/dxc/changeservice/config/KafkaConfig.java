@@ -20,9 +20,9 @@ public class KafkaConfig {
 
     private final KafkaProperties kafkaProperties;
     /**
-     * Creates a KafkaConfig instance.
+     * Initializes KafkaConfig with its required collaborators.
      *
-     * @param kafkaProperties kafka properties value
+     * @param kafkaProperties kafka properties
      */
 
     public KafkaConfig(KafkaProperties kafkaProperties) {

@@ -39,10 +39,10 @@ public class AnnotationDrivenOutboxEventPublisher implements IEventPublisher {
     private final ObjectMapper objectMapper;
     private final Map<Class<? extends IDomainEvent>, OutboxMapping> mappings;
     /**
-     * Creates a AnnotationDrivenOutboxEventPublisher instance.
+     * Initializes AnnotationDrivenOutboxEventPublisher with its required collaborators.
      *
-     * @param createOutboxEventHandler create outbox event handler value
-     * @param objectMapper object mapper value
+     * @param createOutboxEventHandler create outbox event handler
+     * @param objectMapper object mapper
      */
 
     public AnnotationDrivenOutboxEventPublisher(
@@ -51,7 +51,7 @@ public class AnnotationDrivenOutboxEventPublisher implements IEventPublisher {
     /**
      * Publishes the given domain events through the outbox pipeline.
      *
-     * @param events events value
+     * @param events events
      */
             @Value("${change-service.outbox.integration-event-base-package:org.dxc.changeservice.change.features}") String basePackage
     ) {
@@ -63,7 +63,7 @@ public class AnnotationDrivenOutboxEventPublisher implements IEventPublisher {
     /**
      * Publishes the pending domain events through the outbox pipeline.
      *
-     * @param events events value
+     * @param events events
      */
 
     @Override

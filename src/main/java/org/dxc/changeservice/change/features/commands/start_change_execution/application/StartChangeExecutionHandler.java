@@ -15,10 +15,10 @@ public class StartChangeExecutionHandler implements IStartChangeExecution {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     /**
-     * Creates a StartChangeExecutionHandler instance.
+     * Initializes StartChangeExecutionHandler with its required collaborators.
      *
-     * @param changeRepository change repository value
-     * @param eventPublisher event publisher value
+     * @param changeRepository change repository
+     * @param eventPublisher event publisher
      */
 
     public StartChangeExecutionHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
@@ -26,7 +26,7 @@ public class StartChangeExecutionHandler implements IStartChangeExecution {
         this.eventPublisher = eventPublisher;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      */

@@ -75,12 +75,12 @@ public final class CollectionSynchronizer {
         final List<J> toAdd = new ArrayList<>();
         for (D domainItem : domainCollection) {
             final UUID id = domainIdExtractor.apply(domainItem);
-            final J existingJpa = jpaLookup.remove(id); // O(1) — the key trick
+            final J existingJpa = jpaLookup.remove(id);
 
             if (existingJpa != null) {
-                updater.accept(domainItem, existingJpa); // update tracked entity in-place
+                updater.accept(domainItem, existingJpa);
             } else {
-                toAdd.add(creator.apply(domainItem)); // stage for insertion
+                toAdd.add(creator.apply(domainItem));
             }
         }
 
@@ -107,7 +107,7 @@ public final class CollectionSynchronizer {
      * Example: 10 items → capacity 14, never triggers rehash at 10 entries.
      */
     private static int initialCapacity(int size) {
-        if (size == 0) return 16; // HashMap default
+        if (size == 0) return 16;
         return (int) Math.ceil(size / 0.75);
     }
 }

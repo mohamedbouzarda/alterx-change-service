@@ -22,7 +22,7 @@ public class IllegalValueObjectStateException extends AbstractDomainException {
     /**
      * Returns the http status.
      *
-     * @return http status value
+     * @return http status
      */
     @Override
     public int getHttpStatus() {

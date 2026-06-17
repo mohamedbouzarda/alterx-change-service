@@ -15,7 +15,7 @@ import java.util.UUID;
 public final class ChangeCompletedEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
-    private final Title title;  // added — Notification Service and dashboards need the title
+    private final Title title;
 
     /**
      * Creates a change-completed event.

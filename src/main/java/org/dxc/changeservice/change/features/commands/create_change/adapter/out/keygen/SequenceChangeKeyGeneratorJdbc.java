@@ -19,9 +19,9 @@ public class SequenceChangeKeyGeneratorJdbc implements ISequenceChangeKeyGenerat
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyyMM");
     private final JdbcTemplate jdbcTemplate;
     /**
-     * Creates a SequenceChangeKeyGeneratorJdbc instance.
+     * Initializes SequenceChangeKeyGeneratorJdbc with its required collaborators.
      *
-     * @param jdbcTemplate jdbc template value
+     * @param jdbcTemplate jdbc template
      */
 
     public SequenceChangeKeyGeneratorJdbc(JdbcTemplate jdbcTemplate) {

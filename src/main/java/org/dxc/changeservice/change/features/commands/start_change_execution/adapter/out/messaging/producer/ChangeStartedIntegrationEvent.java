@@ -31,7 +31,7 @@ public record ChangeStartedIntegrationEvent(
     /**
      * Creates the integration event from the domain event.
      *
-     * @param changeStartedEvent change started event value
+     * @param changeStartedEvent change started event
      * @return predicate built from the filter
      */
     public static ChangeStartedIntegrationEvent fromDomainEvent(ChangeStartedEvent changeStartedEvent) {

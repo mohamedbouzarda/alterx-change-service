@@ -17,7 +17,7 @@ public class ChangeServiceApplication {
     /**
      * Starts the Change Service application.
      *
-     * @param args args value
+     * @param args args
      */
 
     public static void main(String[] args) {

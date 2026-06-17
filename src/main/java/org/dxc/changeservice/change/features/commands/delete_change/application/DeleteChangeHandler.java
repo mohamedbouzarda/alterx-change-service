@@ -17,10 +17,10 @@ public class DeleteChangeHandler implements IDeleteChangeHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     /**
-     * Creates a DeleteChangeHandler instance.
+     * Initializes DeleteChangeHandler with its required collaborators.
      *
-     * @param changeRepository change repository value
-     * @param eventPublisher event publisher value
+     * @param changeRepository change repository
+     * @param eventPublisher event publisher
      */
 
     public DeleteChangeHandler(IChangeRepository changeRepository,
@@ -29,7 +29,7 @@ public class DeleteChangeHandler implements IDeleteChangeHandler {
         this.eventPublisher = eventPublisher;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      */

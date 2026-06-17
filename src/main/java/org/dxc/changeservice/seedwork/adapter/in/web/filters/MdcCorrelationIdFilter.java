@@ -51,7 +51,7 @@ public class MdcCorrelationIdFilter extends OncePerRequestFilter {
      *
      * @param request request payload
      * @param response HTTP servlet response
-     * @param filterChain filter chain value
+     * @param filterChain filter chain
      */
 /**
  * Contract for mdc correlation id filter.

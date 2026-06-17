@@ -23,20 +23,20 @@ public class SecurityAccessDeniedHandler implements AccessDeniedHandler {
 
     private final ObjectMapper objectMapper;
     /**
-     * Creates a SecurityAccessDeniedHandler instance.
+     * Initializes SecurityAccessDeniedHandler with its required collaborators.
      *
-     * @param objectMapper object mapper value
+     * @param objectMapper object mapper
      */
 
     public SecurityAccessDeniedHandler(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param request request payload
      * @param response HTTP servlet response
-     * @param accessDeniedException access denied exception value
+     * @param accessDeniedException access denied exception
      */
 
     @Override

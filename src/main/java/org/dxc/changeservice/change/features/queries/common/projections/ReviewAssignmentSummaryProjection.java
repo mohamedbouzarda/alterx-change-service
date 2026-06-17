@@ -27,9 +27,9 @@ public interface ReviewAssignmentSummaryProjection {
 
     Instant getAssignedAt();
 
-    ReviewDecision getReviewDecision();   // null = pending
+    ReviewDecision getReviewDecision();
 
-    Instant getReviewedAt();       // null = pending
+    Instant getReviewedAt();
 
-    String getJustification();   // null = pending
+    String getJustification();
 }

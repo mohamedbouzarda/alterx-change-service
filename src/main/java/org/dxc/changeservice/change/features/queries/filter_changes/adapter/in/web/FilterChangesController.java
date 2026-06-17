@@ -32,9 +32,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class FilterChangesController {
     private final IFilterChangesHandler handler;
     /**
-     * Creates a FilterChangesController instance.
+     * Initializes FilterChangesController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public FilterChangesController(IFilterChangesHandler handler) {
@@ -58,11 +58,11 @@ public class FilterChangesController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the filter operation.
+     * Performs the filter operation.
      *
-     * @param request request value
+     * @param request request
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @GetMapping("/filter")
     public ResponseEntity<PageResponse<ChangeSummaryResponse>> filter(

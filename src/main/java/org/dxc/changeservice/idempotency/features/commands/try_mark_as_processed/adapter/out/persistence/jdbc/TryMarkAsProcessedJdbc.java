@@ -36,7 +36,7 @@ public class TryMarkAsProcessedJdbc implements ITryMarkAsProcessed {
     /**
      * Attempts to reserve an idempotency key for processing.
      *
-     * @param messageId message id value
+     * @param messageId message id
      * @return result
      */
 

@@ -36,9 +36,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class FilterActionsController {
     private final IFilterActionsHandler handler;
     /**
-     * Creates a FilterActionsController instance.
+     * Initializes FilterActionsController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public FilterActionsController(IFilterActionsHandler handler) {

@@ -29,7 +29,7 @@ public record ChangeCompletedIntegrationEvent(
     /**
      * Creates the integration event from the domain event.
      *
-     * @param changeCompletedEvent change completed event value
+     * @param changeCompletedEvent change completed event
      * @return predicate built from the filter
      */
     public static ChangeCompletedIntegrationEvent fromDomainEvent(ChangeCompletedEvent changeCompletedEvent) {

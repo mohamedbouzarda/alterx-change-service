@@ -32,9 +32,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class RecordTeamLeadDecisionController {
     private final IRecordTeamLeadDecisionHandler recordTeamLeadDecisionHandler;
     /**
-     * Returns the record team lead decision controller operation.
+     * Performs the record team lead decision controller operation.
      *
-     * @param recordTeamLeadDecisionHandler record team lead decision handler value
+     * @param recordTeamLeadDecisionHandler record team lead decision handler
      *
      */
 
@@ -62,14 +62,14 @@ public class RecordTeamLeadDecisionController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the record decision operation.
+     * Performs the record decision operation.
      *
-     * @param changeId change id value
-     * @param actionId action id value
-     * @param request request value
+     * @param changeId change id
+     * @param actionId action id
+     * @param request request
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping("/{changeId}/actions/{actionId}/team-lead-decision")
     public ResponseEntity<Void> recordDecision(@PathVariable UUID changeId,

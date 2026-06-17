@@ -20,8 +20,8 @@ public final class ChangeJpaUpdater {
     /**
      * Handles the update jpa entity request.
      *
-     * @param domain domain value
-     * @param existingJpa existing jpa value
+     * @param domain domain
+     * @param existingJpa existing jpa
      */
     public static void updateJpaEntity(Change domain, ChangeJpaEntity existingJpa) {
         existingJpa.setTitle(domain.getTitle().value());

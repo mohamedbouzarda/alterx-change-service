@@ -19,9 +19,9 @@ public class HardDeleteExpiredChangesJdbc
 
     private final JdbcTemplate jdbcTemplate;
     /**
-     * Creates a HardDeleteExpiredChangesJdbc instance.
+     * Initializes HardDeleteExpiredChangesJdbc with its required collaborators.
      *
-     * @param jdbcTemplate jdbc template value
+     * @param jdbcTemplate jdbc template
      */
 
     public HardDeleteExpiredChangesJdbc(JdbcTemplate jdbcTemplate) {
@@ -30,7 +30,7 @@ public class HardDeleteExpiredChangesJdbc
     /**
      * Permanently deletes soft-deleted changes past the retention window.
      *
-     * @param retentionDays retention days value
+     * @param retentionDays retention days
      * @return result
      */
 

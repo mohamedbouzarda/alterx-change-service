@@ -19,9 +19,9 @@ import java.time.Instant;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@SuperBuilder // <-- Fix #1: Use SuperBuilder for inheritance
-@MappedSuperclass // <-- Fix #2: CRITICAL! Tells Hibernate to inherit these fields
-@EntityListeners(AuditingEntityListener.class) // <-- Required if using @CreatedDate
+@SuperBuilder 
+@MappedSuperclass 
+@EntityListeners(AuditingEntityListener.class) 
 public abstract class BaseJpaEntity<ID> implements Serializable {
 
     @Id

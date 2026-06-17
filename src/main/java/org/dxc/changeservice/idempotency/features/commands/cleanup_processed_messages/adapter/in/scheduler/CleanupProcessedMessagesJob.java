@@ -28,10 +28,10 @@ public class CleanupProcessedMessagesJob {
     private final ICleanupProcessedMessagesHandler handler;
     private final int retentionDays;
     /**
-     * Creates a CleanupProcessedMessagesJob instance.
+     * Initializes CleanupProcessedMessagesJob with its required collaborators.
      *
-     * @param handler handler value
-     * @param retentionDays retention days value
+     * @param handler handler
+     * @param retentionDays retention days
      */
 
     public CleanupProcessedMessagesJob(ICleanupProcessedMessagesHandler handler,

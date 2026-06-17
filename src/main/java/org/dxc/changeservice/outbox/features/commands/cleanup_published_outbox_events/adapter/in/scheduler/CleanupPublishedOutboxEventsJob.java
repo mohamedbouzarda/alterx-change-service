@@ -28,10 +28,10 @@ public class CleanupPublishedOutboxEventsJob {
     private final ICleanupPublishedOutboxEventsHandler handler;
     private final int retentionDays;
     /**
-     * Creates a CleanupPublishedOutboxEventsJob instance.
+     * Initializes CleanupPublishedOutboxEventsJob with its required collaborators.
      *
-     * @param handler handler value
-     * @param retentionDays retention days value
+     * @param handler handler
+     * @param retentionDays retention days
      */
 
     public CleanupPublishedOutboxEventsJob(ICleanupPublishedOutboxEventsHandler handler,

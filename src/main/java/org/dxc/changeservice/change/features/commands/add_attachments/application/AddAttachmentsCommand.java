@@ -53,7 +53,7 @@ public record AttachmentItem(
         /**
          * Compares this object with another value for equality.
          *
-         * @param object object value
+         * @param object object
          * @return result
          */
 
@@ -87,7 +87,7 @@ public record AttachmentItem(
         /**
          * Returns a diagnostic string representation.
          *
-         * @return mapped value
+         * @return the converted
          */
 
         @Override

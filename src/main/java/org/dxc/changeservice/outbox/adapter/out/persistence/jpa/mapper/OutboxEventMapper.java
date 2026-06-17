@@ -17,8 +17,8 @@ public final class OutboxEventMapper {
     /**
      * Handles the update jpa entity request.
      *
-     * @param domain domain value
-     * @param existingJpa existing jpa value
+     * @param domain domain
+     * @param existingJpa existing jpa
      */
     public static void updateJpaEntity(OutboxEvent domain, OutboxEventJpaEntity existingJpa) {
         existingJpa.setEventType(domain.getEventType().value());
@@ -32,8 +32,8 @@ public final class OutboxEventMapper {
     /**
      * Maps the domain model to the JPA representation.
      *
-     * @param domain domain value
-     * @return mapped value
+     * @param domain domain
+     * @return the converted
      */
     public static OutboxEventJpaEntity toJpa(OutboxEvent domain) {
         return OutboxEventJpaEntity.builder()
@@ -50,8 +50,8 @@ public final class OutboxEventMapper {
     /**
      * Maps the persistence model back to the domain model.
      *
-     * @param jpa jpa value
-     * @return mapped value
+     * @param jpa jpa
+     * @return the converted
      */
     public static OutboxEvent toDomain(OutboxEventJpaEntity jpa) {
         return OutboxEvent.reconstitute(

@@ -20,7 +20,7 @@ public final class ApiErrorWriter {
      *
      * @param response HTTP servlet response
      * @param objectMapper JSON object mapper
-     * @param error error value
+     * @param error error
      */
     public static void write(HttpServletResponse response,
                              ObjectMapper objectMapper,

@@ -33,8 +33,8 @@ public final class RiskAssessment {
     /**
      * Derives a risk assessment from probability and impact values.
      *
-     * @param probability probability axis value
-     * @param impactLevel impact axis value
+     * @param probability probability axis
+     * @param impactLevel impact axis
      * @return derived risk assessment
      */
     public static RiskAssessment of(Probability probability, ImpactLevel impactLevel) {
@@ -62,7 +62,7 @@ public final class RiskAssessment {
     /**
      * Compares this object with another value for equality.
      *
-     * @param o o value
+     * @param o o
      * @return result
      */
     @Override
@@ -84,7 +84,7 @@ public final class RiskAssessment {
     /**
      * Returns a diagnostic string representation.
      *
-     * @return mapped value
+     * @return the converted
      */
 
     @Override

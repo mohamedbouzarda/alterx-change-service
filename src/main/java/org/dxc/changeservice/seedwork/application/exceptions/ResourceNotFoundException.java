@@ -5,19 +5,19 @@ package org.dxc.changeservice.seedwork.application.exceptions;
  */
 public class ResourceNotFoundException extends AbstractApplicationException {
     /**
-     * Creates a ResourceNotFoundException instance.
+     * Initializes ResourceNotFoundException with its required collaborators.
      *
-     * @param resourceName resource name value
-     * @param resourceId resource id value
+     * @param resourceName resource name
+     * @param resourceId resource id
      */
 
     public ResourceNotFoundException(String resourceName, Object resourceId){
         super(String.format("%s with id=[ %s ] was not found.", resourceName, resourceId.toString()));
     }
     /**
-     * Creates a ResourceNotFoundException instance.
+     * Initializes ResourceNotFoundException with its required collaborators.
      *
-     * @param message message value
+     * @param message message
      */
 
     public ResourceNotFoundException(String message) {
@@ -26,7 +26,7 @@ public class ResourceNotFoundException extends AbstractApplicationException {
     /**
      * Returns the http status.
      *
-     * @return http status value
+     * @return http status
      */
 
     @Override

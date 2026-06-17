@@ -33,7 +33,7 @@ public record TeamLeadAssignedToActionIntegrationEvent(
     /**
      * Creates the integration event from the domain event.
      *
-     * @param teamLeadAssignedToActionEvent team lead assigned to action event value
+     * @param teamLeadAssignedToActionEvent team lead assigned to action event
      * @return predicate built from the filter
      */
     public static TeamLeadAssignedToActionIntegrationEvent fromDomainEvent(TeamLeadAssignedToActionEvent teamLeadAssignedToActionEvent) {

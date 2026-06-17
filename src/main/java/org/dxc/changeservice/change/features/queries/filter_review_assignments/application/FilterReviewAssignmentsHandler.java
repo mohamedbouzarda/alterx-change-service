@@ -14,18 +14,18 @@ import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
 public class FilterReviewAssignmentsHandler implements IFilterReviewAssignmentsHandler {
     private final IFilterReviewAssignments filterReviewAssignments;
     /**
-     * Creates a FilterReviewAssignmentsHandler instance.
+     * Initializes FilterReviewAssignmentsHandler with its required collaborators.
      *
-     * @param readModel read model value
+     * @param readModel read model
      */
 
     public FilterReviewAssignmentsHandler(IFilterReviewAssignments readModel) {
         this.filterReviewAssignments = readModel;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param query query value
+     * @param query query
      * @return handler result
      */
 

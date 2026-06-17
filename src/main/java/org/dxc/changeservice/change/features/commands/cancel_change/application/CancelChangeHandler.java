@@ -17,10 +17,10 @@ public class CancelChangeHandler implements ICancelChangeHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     /**
-     * Creates a CancelChangeHandler instance.
+     * Initializes CancelChangeHandler with its required collaborators.
      *
-     * @param changeRepository change repository value
-     * @param eventPublisher event publisher value
+     * @param changeRepository change repository
+     * @param eventPublisher event publisher
      */
 
     public CancelChangeHandler(IChangeRepository changeRepository,
@@ -29,7 +29,7 @@ public class CancelChangeHandler implements ICancelChangeHandler {
         this.eventPublisher = eventPublisher;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      */

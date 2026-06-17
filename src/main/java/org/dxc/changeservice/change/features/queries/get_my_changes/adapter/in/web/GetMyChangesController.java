@@ -35,9 +35,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class GetMyChangesController {
     private final IGetMyChangesHandler handler;
     /**
-     * Creates a GetMyChangesController instance.
+     * Initializes GetMyChangesController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public GetMyChangesController(IGetMyChangesHandler handler) {
@@ -46,10 +46,10 @@ public class GetMyChangesController {
     /**
      * Returns the my changes.
      *
-     * @param page page value
-     * @param size size value
+     * @param page page
+     * @param size size
      * @param jwt authenticated user JWT
-     * @return my changes value
+     * @return my changes
      */
 
     @Operation(
@@ -63,13 +63,13 @@ public class GetMyChangesController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the get my changes operation.
+     * Performs the get my changes operation.
      *
-     * @param page page value
-     * @param size size value
+     * @param page page
+     * @param size size
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @GetMapping("/my")
     public ResponseEntity<PageResponse<ChangeSummaryResponse>> getMyChanges(

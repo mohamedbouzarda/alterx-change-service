@@ -31,9 +31,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class GetChangeByIdController {
     private final IGetChangeByIdHandler handler;
     /**
-     * Creates a GetChangeByIdController instance.
+     * Initializes GetChangeByIdController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public GetChangeByIdController(IGetChangeByIdHandler handler) {
@@ -43,7 +43,7 @@ public class GetChangeByIdController {
      * Returns the by id.
      *
      * @param changeId change aggregate identifier
-     * @return by id value
+     * @return by id
      */
 
     @Operation(
@@ -57,11 +57,11 @@ public class GetChangeByIdController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the get by id operation.
+     * Performs the get by id operation.
      *
-     * @param changeId change id value
+     * @param changeId change id
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @GetMapping("/{changeId}")
     public ResponseEntity<ChangeDetailResponse> getById(@PathVariable UUID changeId) {

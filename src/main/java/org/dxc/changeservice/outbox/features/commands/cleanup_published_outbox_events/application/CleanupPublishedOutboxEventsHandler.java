@@ -15,16 +15,16 @@ public class CleanupPublishedOutboxEventsHandler implements ICleanupPublishedOut
 
     ICleanupPublishedOutboxEvents cleanupPublishedOutboxEvents;
     /**
-     * Creates a CleanupPublishedOutboxEventsHandler instance.
+     * Initializes CleanupPublishedOutboxEventsHandler with its required collaborators.
      *
-     * @param cleanupPublishedOutboxEvents cleanup published outbox events value
+     * @param cleanupPublishedOutboxEvents cleanup published outbox events
      */
 
     public CleanupPublishedOutboxEventsHandler(ICleanupPublishedOutboxEvents cleanupPublishedOutboxEvents) {
         this.cleanupPublishedOutboxEvents = cleanupPublishedOutboxEvents;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      */

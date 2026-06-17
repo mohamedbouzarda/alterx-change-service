@@ -29,8 +29,8 @@ public record PageQuery(int pageNumber, int pageSize, List<SortQuery> sorts) {
     /**
      * Creates a value object from the supplied input.
      *
-     * @param pageNumber page number value
-     * @param pageSize page size value
+     * @param pageNumber page number
+     * @param pageSize page size
      * @return result
      */
     public static PageQuery of(int pageNumber, int pageSize) {
@@ -39,9 +39,9 @@ public record PageQuery(int pageNumber, int pageSize, List<SortQuery> sorts) {
     /**
      * Creates a value object from the supplied input.
      *
-     * @param pageNumber page number value
-     * @param pageSize page size value
-     * @param sorts sorts value
+     * @param pageNumber page number
+     * @param pageSize page size
+     * @param sorts sorts
      * @return result
      */
     public static PageQuery of(int pageNumber, int pageSize, SortQuery... sorts) {

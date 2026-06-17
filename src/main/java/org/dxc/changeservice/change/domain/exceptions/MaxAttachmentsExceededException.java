@@ -26,7 +26,7 @@ public final class MaxAttachmentsExceededException extends AbstractDomainExcepti
     /**
      * Returns the http status.
      *
-     * @return http status value
+     * @return http status
      */
     @Override
     public int getHttpStatus() {

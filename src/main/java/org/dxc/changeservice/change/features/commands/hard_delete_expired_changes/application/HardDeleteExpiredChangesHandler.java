@@ -13,16 +13,16 @@ public class HardDeleteExpiredChangesHandler
 
     private final IHardDeleteExpiredChanges hardDeleteExpiredChanges;
     /**
-     * Creates a HardDeleteExpiredChangesHandler instance.
+     * Initializes HardDeleteExpiredChangesHandler with its required collaborators.
      *
-     * @param hardDeleteExpiredChanges hard delete expired changes value
+     * @param hardDeleteExpiredChanges hard delete expired changes
      */
 
     public HardDeleteExpiredChangesHandler(IHardDeleteExpiredChanges hardDeleteExpiredChanges) {
         this.hardDeleteExpiredChanges = hardDeleteExpiredChanges;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      */

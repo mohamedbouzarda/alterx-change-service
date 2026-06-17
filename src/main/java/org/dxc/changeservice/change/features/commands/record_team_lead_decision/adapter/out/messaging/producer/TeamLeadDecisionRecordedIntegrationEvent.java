@@ -27,19 +27,19 @@ import java.util.UUID;
  *
  */@Builder
 /**
- * Creates a TeamLeadDecisionRecordedIntegrationEvent instance.
+ * Initializes TeamLeadDecisionRecordedIntegrationEvent with its required collaborators.
  *
- * @param eventId event id value
- * @param changeId change id value
- * @param changeKey change key value
- * @param changeTitle change title value
- * @param changeLeadId change lead id value
- * @param actionId action id value
- * @param actionTitle action title value
- * @param teamLeadId team lead id value
- * @param decision decision value
- * @param justification justification value
- * @param occurredOn occurred on value
+ * @param eventId event id
+ * @param changeId change id
+ * @param changeKey change key
+ * @param changeTitle change title
+ * @param changeLeadId change lead id
+ * @param actionId action id
+ * @param actionTitle action title
+ * @param teamLeadId team lead id
+ * @param decision decision
+ * @param justification justification
+ * @param occurredOn occurred on
  */
 
 @PublishToOutbox(domainEvent = TeamLeadDecisionRecordedEvent.class, eventType = "TEAM_LEAD_DECISION_RECORDED")

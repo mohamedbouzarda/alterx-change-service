@@ -34,10 +34,10 @@ public class IdempotentConsumerAspect {
     private final DefaultParameterNameDiscoverer parameterNameDiscoverer =
             new DefaultParameterNameDiscoverer();
     /**
-     * Creates a IdempotentConsumerAspect instance.
+     * Initializes IdempotentConsumerAspect with its required collaborators.
      *
-     * @param handler handler value
-     * @param transactionOperations transaction operations value
+     * @param handler handler
+     * @param transactionOperations transaction operations
      */
 
     public IdempotentConsumerAspect(ITryMarkAsProcessedHandler handler,
@@ -48,8 +48,8 @@ public class IdempotentConsumerAspect {
     /**
      * Applies idempotency protection around an annotated consumer method.
      *
-     * @param joinPoint join point value
-     * @param idempotentConsumer idempotent consumer value
+     * @param joinPoint join point
+     * @param idempotentConsumer idempotent consumer
      * @return result
      */
 

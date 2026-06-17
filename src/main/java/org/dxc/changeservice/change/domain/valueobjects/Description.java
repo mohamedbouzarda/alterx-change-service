@@ -110,7 +110,7 @@ public final class Description {
     /**
      * Compares this object with another value for equality.
      *
-     * @param o o value
+     * @param o o
      * @return result
      */
     /**
@@ -131,7 +131,7 @@ public final class Description {
     /**
      * Returns a diagnostic string representation.
      *
-     * @return mapped value
+     * @return the converted
      */
     @Override
     public boolean equals(Object o) {
@@ -140,9 +140,9 @@ public final class Description {
         return Objects.equals(value, description.value);
     }
     /**
-     * Returns the hash code operation.
+     * Performs the hash code operation.
      *
-     * @return result of the operation
+     * @return the operation result
      */
 
     @Override
@@ -150,9 +150,9 @@ public final class Description {
         return Objects.hash(value);
     }
     /**
-     * Returns the to string operation.
+     * Performs the to string operation.
      *
-     * @return result of the operation
+     * @return the operation result
      */
 
     @Override

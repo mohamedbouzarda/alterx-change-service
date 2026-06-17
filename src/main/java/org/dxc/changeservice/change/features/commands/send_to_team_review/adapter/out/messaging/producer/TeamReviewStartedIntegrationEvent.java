@@ -31,7 +31,7 @@ public record TeamReviewStartedIntegrationEvent(
     /**
      * Creates the integration event from the domain event.
      *
-     * @param teamReviewStartedEvent team review started event value
+     * @param teamReviewStartedEvent team review started event
      * @return predicate built from the filter
      */
     public static TeamReviewStartedIntegrationEvent fromDomainEvent(TeamReviewStartedEvent teamReviewStartedEvent) {

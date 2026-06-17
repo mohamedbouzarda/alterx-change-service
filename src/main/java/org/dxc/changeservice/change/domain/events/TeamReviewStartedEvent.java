@@ -16,8 +16,8 @@ import java.util.UUID;
 public final class TeamReviewStartedEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
-    private final Title title;         // added — needed by Notification Service
-    private final ChangeLeadId changeLeadId;  // added — needed by Notification Service
+    private final Title title;
+    private final ChangeLeadId changeLeadId;
 
     /**
      * Creates a team-review-started event.

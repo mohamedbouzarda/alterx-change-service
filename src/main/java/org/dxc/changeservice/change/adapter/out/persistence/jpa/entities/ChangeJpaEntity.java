@@ -62,7 +62,7 @@ public class ChangeJpaEntity extends BaseJpaEntity<UUID> {
     @Column(name = "submitted_at")
     private Instant submittedAt;
 
-    @Builder.Default // Prevents the list from being null if omitted in the builder
+    @Builder.Default
     @OneToMany(
             mappedBy = "change",
             cascade = CascadeType.ALL,
@@ -71,7 +71,7 @@ public class ChangeJpaEntity extends BaseJpaEntity<UUID> {
     @OrderBy("createdAt ASC")
     private Set<ActionJpaEntity> actions = new HashSet<>();
 
-    @Builder.Default // Prevents the list from being null if omitted in the builder
+    @Builder.Default
     @OneToMany(
             mappedBy = "change",
             cascade = CascadeType.ALL,

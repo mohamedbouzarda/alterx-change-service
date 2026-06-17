@@ -48,7 +48,7 @@ public final class TeamLeadsNotificationRequestedEvent extends AbstractDomainEve
                                                Instant occurredOn) {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
-        this.pendingAssignments = List.copyOf(pendingAssignments); // defensive copy, unmodifiable
+        this.pendingAssignments = List.copyOf(pendingAssignments);
     }
 
     /**

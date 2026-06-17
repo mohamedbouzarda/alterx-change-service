@@ -15,18 +15,18 @@ public class GetUnpublishedEventsHandler implements IGetUnpublishedEventsHandler
 
     private final IFindUnpublishedEvents findUnpublishedEvents;
     /**
-     * Creates a GetUnpublishedEventsHandler instance.
+     * Initializes GetUnpublishedEventsHandler with its required collaborators.
      *
-     * @param findUnpublishedEvents find unpublished events value
+     * @param findUnpublishedEvents find unpublished events
      */
 
     public GetUnpublishedEventsHandler(IFindUnpublishedEvents findUnpublishedEvents) {
         this.findUnpublishedEvents = findUnpublishedEvents;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param query query value
+     * @param query query
      * @return handler result
      */
 

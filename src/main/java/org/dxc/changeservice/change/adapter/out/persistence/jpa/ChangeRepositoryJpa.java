@@ -34,7 +34,7 @@ public class ChangeRepositoryJpa implements IChangeRepository {
     /**
      * Persists the aggregate state.
      *
-     * @param change change value
+     * @param change change
      * @return result
      */
 
@@ -44,7 +44,7 @@ public class ChangeRepositoryJpa implements IChangeRepository {
         Optional<ChangeJpaEntity> existingEntityOpt = jpaRepository.findById(change.getId());
         ChangeJpaEntity saved;
         if (existingEntityOpt.isPresent()) {
-            // SCENARIO A: It exists. We UPDATE it.
+            // Update the managed entity when the aggregate already exists.
             ChangeJpaEntity existingEntity = existingEntityOpt.get();
 
             // Overwrite the fields in memory using our new mapper method
@@ -53,7 +53,7 @@ public class ChangeRepositoryJpa implements IChangeRepository {
             // Save it. Hibernate sees the existing @Version and issues an UPDATE.
             saved = jpaRepository.save(existingEntity);
         } else {
-            // SCENARIO B: It does not exist. We INSERT it.
+            // Map a new persistence entity for a new aggregate.
             ChangeJpaEntity newEntity = ChangeJpaMapper.toJpa(change);
 
             // Save it. Hibernate sees @Version is null and issues an INSERT.
@@ -87,7 +87,7 @@ public class ChangeRepositoryJpa implements IChangeRepository {
     /**
      * Persists a restored change aggregate.
      *
-     * @param change change value
+     * @param change change
      * @return result
      */
 
@@ -105,7 +105,7 @@ public class ChangeRepositoryJpa implements IChangeRepository {
     /**
      * Finds an aggregate by its identifier.
      *
-     * @param id id value
+     * @param id id
      * @return result
      */
 
@@ -117,7 +117,7 @@ public class ChangeRepositoryJpa implements IChangeRepository {
     /**
      * Finds a change aggregate by its business key.
      *
-     * @param key key value
+     * @param key key
      * @return result
      */
 
@@ -130,7 +130,7 @@ public class ChangeRepositoryJpa implements IChangeRepository {
     /**
      * Checks whether a change exists for the given business key.
      *
-     * @param key key value
+     * @param key key
      * @return result
      */
 

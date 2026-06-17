@@ -28,9 +28,9 @@ public class SupplierDecisionEventConsumer {
 
     private final IRecordSupplierManagerDecisionHandler handler;
     /**
-     * Creates a SupplierDecisionEventConsumer instance.
+     * Initializes SupplierDecisionEventConsumer with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public SupplierDecisionEventConsumer(IRecordSupplierManagerDecisionHandler handler) {
@@ -39,7 +39,7 @@ public class SupplierDecisionEventConsumer {
     /**
      * Consumes a supplier manager decision event.
      *
-     * @param message message value
+     * @param message message
      */
 
     @RetryableTopic(
@@ -58,7 +58,7 @@ public class SupplierDecisionEventConsumer {
     /**
      * Records the supplier manager decision from the consumed event.
      *
-     * @param message message value
+     * @param message message
      */
     @IdempotentConsumer(key = "'supplier-decision-' + #p0.eventId()")
     @Transactional

@@ -14,18 +14,18 @@ import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
 public class FilterActionsHandler implements IFilterActionsHandler {
     private final IFilterActions filterActions;
     /**
-     * Creates a FilterActionsHandler instance.
+     * Initializes FilterActionsHandler with its required collaborators.
      *
-     * @param readModel read model value
+     * @param readModel read model
      */
 
     public FilterActionsHandler(IFilterActions readModel) {
         this.filterActions = readModel;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
-     * @param query query value
+     * @param query query
      * @return handler result
      */
 

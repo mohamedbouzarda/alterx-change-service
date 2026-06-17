@@ -80,7 +80,7 @@ public final class ChangeKey {
     /**
      * Compares this object with another value for equality.
      *
-     * @param obj obj value
+     * @param obj obj
      * @return result
      */
     /**
@@ -101,7 +101,7 @@ public final class ChangeKey {
     /**
      * Returns a diagnostic string representation.
      *
-     * @return mapped value
+     * @return the converted
      */
     @Override
     public boolean equals(Object obj) {
@@ -110,9 +110,9 @@ public final class ChangeKey {
         return Objects.equals(value, changeKey.value);
     }
     /**
-     * Returns the hash code operation.
+     * Performs the hash code operation.
      *
-     * @return result of the operation
+     * @return the operation result
      */
 
     @Override
@@ -120,9 +120,9 @@ public final class ChangeKey {
         return Objects.hash(value);
     }
     /**
-     * Returns the to string operation.
+     * Performs the to string operation.
      *
-     * @return result of the operation
+     * @return the operation result
      */
 
     @Override

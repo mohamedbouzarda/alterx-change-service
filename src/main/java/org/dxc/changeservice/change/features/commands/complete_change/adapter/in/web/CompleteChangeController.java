@@ -32,9 +32,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class CompleteChangeController {
     private final ICompleteChangeHandler handler;
     /**
-     * Creates a CompleteChangeController instance.
+     * Initializes CompleteChangeController with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public CompleteChangeController(ICompleteChangeHandler handler) {
@@ -59,12 +59,12 @@ public class CompleteChangeController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the complete operation.
+     * Performs the complete operation.
      *
-     * @param changeId change id value
+     * @param changeId change id
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping("/{changeId}/complete")
     public ResponseEntity<Void> complete(@PathVariable UUID changeId, @AuthenticationPrincipal Jwt jwt) {

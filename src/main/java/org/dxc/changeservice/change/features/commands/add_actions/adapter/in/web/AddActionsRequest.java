@@ -25,11 +25,11 @@ public record AddActionsRequest(
         List<@Valid ActionRequest> actions
 ) {
 /**
- * Returns the action request operation.
+ * Performs the action request operation.
  *
- * @param title title value
- * @param description description value
- * @param rollbackPlan rollback plan value
+ * @param title title
+ * @param description description
+ * @param rollbackPlan rollback plan
  *
  */
 public record ActionRequest(

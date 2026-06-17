@@ -64,14 +64,14 @@ public class UpdateActionController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the partial update action operation.
+     * Performs the partial update action operation.
      *
-     * @param changeId change id value
-     * @param actionId action id value
-     * @param request request value
+     * @param changeId change id
+     * @param actionId action id
+     * @param request request
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PatchMapping("/{changeId}/actions/{actionId}")
     public ResponseEntity<Void> partialUpdateAction(@PathVariable UUID changeId,
@@ -110,14 +110,14 @@ public class UpdateActionController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the update action operation.
+     * Performs the update action operation.
      *
-     * @param changeId change id value
-     * @param actionId action id value
-     * @param request request value
+     * @param changeId change id
+     * @param actionId action id
+     * @param request request
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PutMapping("/{changeId}/actions/{actionId}")
     public ResponseEntity<Void> updateAction(@PathVariable UUID changeId,

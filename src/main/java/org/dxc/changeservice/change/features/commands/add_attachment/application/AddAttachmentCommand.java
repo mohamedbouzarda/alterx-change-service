@@ -40,7 +40,7 @@ public record AddAttachmentCommand(
     /**
      * Compares this object with another value for equality.
      *
-     * @param object object value
+     * @param object object
      * @return result
      */
 
@@ -78,7 +78,7 @@ public record AddAttachmentCommand(
     /**
      * Returns a diagnostic string representation.
      *
-     * @return mapped value
+     * @return the converted
      */
 
     @Override

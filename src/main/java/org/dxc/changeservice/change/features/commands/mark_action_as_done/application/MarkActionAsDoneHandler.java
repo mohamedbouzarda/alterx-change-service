@@ -17,10 +17,10 @@ public class MarkActionAsDoneHandler implements IMarkActionAsDoneHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     /**
-     * Creates a MarkActionAsDoneHandler instance.
+     * Initializes MarkActionAsDoneHandler with its required collaborators.
      *
-     * @param changeRepository change repository value
-     * @param eventPublisher event publisher value
+     * @param changeRepository change repository
+     * @param eventPublisher event publisher
      */
 
     public MarkActionAsDoneHandler(IChangeRepository changeRepository,
@@ -29,7 +29,7 @@ public class MarkActionAsDoneHandler implements IMarkActionAsDoneHandler {
         this.eventPublisher = eventPublisher;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      */

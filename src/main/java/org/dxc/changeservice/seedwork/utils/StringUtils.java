@@ -12,7 +12,7 @@ public class StringUtils {
     /**
      * Capitalizes the first letter of the given text.
      *
-     * @param input input value
+     * @param input input
      * @return result
      */
     public static String capitalizeFirstLetter(String input) {

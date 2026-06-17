@@ -23,8 +23,8 @@ import java.util.List;
  * @param submittedBefore inclusive upper supplier submission timestamp filter
  * @param createdAfter inclusive lower creation timestamp filter
  * @param createdBefore inclusive upper creation timestamp filter
- * @param page page value
- * @param size size value
+ * @param page page
+ * @param size size
  * @param sort applied sort metadata
  * @author SAADEN Yassin
  *

@@ -33,7 +33,7 @@ public record SupplierManagerDecisionRecordedIntegrationEvent(
     /**
      * Creates the integration event from the domain event.
      *
-     * @param supplierManagerDecisionRecordedEvent supplier manager decision recorded event value
+     * @param supplierManagerDecisionRecordedEvent supplier manager decision recorded event
      * @return predicate built from the filter
      */
     public static SupplierManagerDecisionRecordedIntegrationEvent fromDomainEvent(SupplierManagerDecisionRecordedEvent supplierManagerDecisionRecordedEvent) {

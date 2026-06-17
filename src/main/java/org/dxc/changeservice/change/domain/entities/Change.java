@@ -42,7 +42,7 @@ public final class Change extends AggregateRoot<UUID> {
     private ChangeStatus status;
     private Probability probability;
     private ImpactLevel impactLevel;
-    private RiskAssessment riskAssessment;  // always derived — never set directly
+    private RiskAssessment riskAssessment;
     private Instant submittedAt;
 
     // -------------------------------------------------------------------------
@@ -864,7 +864,7 @@ public final class Change extends AggregateRoot<UUID> {
         /**
          * Sets the business key.
          *
-         * @param key key value
+         * @param key key
          * @return result
          */
         @Override
@@ -875,7 +875,7 @@ public final class Change extends AggregateRoot<UUID> {
         /**
          * Sets the title.
          *
-         * @param title title value
+         * @param title title
          * @return result
          */
 
@@ -887,7 +887,7 @@ public final class Change extends AggregateRoot<UUID> {
         /**
          * Sets the description.
          *
-         * @param d d value
+         * @param d d
          * @return result
          */
 
@@ -899,7 +899,7 @@ public final class Change extends AggregateRoot<UUID> {
         /**
          * Sets the risk probability.
          *
-         * @param p p value
+         * @param p p
          * @return result
          */
 
@@ -911,7 +911,7 @@ public final class Change extends AggregateRoot<UUID> {
         /**
          * Sets the risk impact level.
          *
-         * @param il il value
+         * @param il il
          * @return result
          */
 

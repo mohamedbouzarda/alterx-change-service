@@ -25,10 +25,10 @@ public class AddActionsHandler implements IAddActionsHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     /**
-     * Creates a AddActionsHandler instance.
+     * Initializes AddActionsHandler with its required collaborators.
      *
-     * @param changeRepository change repository value
-     * @param eventPublisher event publisher value
+     * @param changeRepository change repository
+     * @param eventPublisher event publisher
      */
 
     public AddActionsHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
@@ -36,7 +36,7 @@ public class AddActionsHandler implements IAddActionsHandler {
         this.eventPublisher = eventPublisher;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      * @return handler result

@@ -16,8 +16,8 @@ import java.util.UUID;
 public final class ChangeStartedEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
-    private final Title title;         // added — Notification Service personalizes messages
-    private final ChangeLeadId changeLeadId;  // added
+    private final Title title;
+    private final ChangeLeadId changeLeadId;
 
     /**
      * Creates a change-started event.

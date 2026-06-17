@@ -25,9 +25,9 @@ public class SecurityAuthenticationEntryPoint implements AuthenticationEntryPoin
 
     private final ObjectMapper objectMapper;
     /**
-     * Creates a SecurityAuthenticationEntryPoint instance.
+     * Initializes SecurityAuthenticationEntryPoint with its required collaborators.
      *
-     * @param objectMapper object mapper value
+     * @param objectMapper object mapper
      */
 
     public SecurityAuthenticationEntryPoint(ObjectMapper objectMapper) {
@@ -38,7 +38,7 @@ public class SecurityAuthenticationEntryPoint implements AuthenticationEntryPoin
      *
      * @param request request payload
      * @param response HTTP servlet response
-     * @param authException auth exception value
+     * @param authException auth exception
      */
 
     @Override

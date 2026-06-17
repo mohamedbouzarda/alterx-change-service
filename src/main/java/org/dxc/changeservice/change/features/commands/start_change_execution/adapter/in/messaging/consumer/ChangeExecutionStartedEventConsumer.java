@@ -28,9 +28,9 @@ public class ChangeExecutionStartedEventConsumer {
 
     private final IStartChangeExecution handler;
     /**
-     * Creates a ChangeExecutionStartedEventConsumer instance.
+     * Initializes ChangeExecutionStartedEventConsumer with its required collaborators.
      *
-     * @param handler handler value
+     * @param handler handler
      */
 
     public ChangeExecutionStartedEventConsumer(IStartChangeExecution handler) {
@@ -39,7 +39,7 @@ public class ChangeExecutionStartedEventConsumer {
     /**
      * Consumes a scheduling event that starts change execution.
      *
-     * @param message message value
+     * @param message message
      */
 
     @RetryableTopic(
@@ -58,7 +58,7 @@ public class ChangeExecutionStartedEventConsumer {
     /**
      * Starts change execution from the consumed scheduling event.
      *
-     * @param message message value
+     * @param message message
      */
     @IdempotentConsumer(key = "'execution-started-' + #p0.eventId()")
     @Transactional

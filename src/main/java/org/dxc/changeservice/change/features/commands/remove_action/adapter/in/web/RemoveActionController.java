@@ -32,9 +32,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class RemoveActionController {
     private final IRemoveActionHandler removeActionHandler;
     /**
-     * Creates a RemoveActionController instance.
+     * Initializes RemoveActionController with its required collaborators.
      *
-     * @param removeActionHandler remove action handler value
+     * @param removeActionHandler remove action handler
      */
 
     public RemoveActionController(IRemoveActionHandler removeActionHandler) {
@@ -60,13 +60,13 @@ public class RemoveActionController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the remove action operation.
+     * Performs the remove action operation.
      *
-     * @param changeId change id value
-     * @param actionId action id value
+     * @param changeId change id
+     * @param actionId action id
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @DeleteMapping("/{changeId}/actions/{actionId}")
     public ResponseEntity<Void> removeAction(@PathVariable UUID changeId,

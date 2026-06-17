@@ -5,20 +5,20 @@ package org.dxc.changeservice.seedwork.application.exceptions;
  */
 public class ForbiddenResourceAccessException extends AbstractApplicationException {
     /**
-     * Creates a ForbiddenResourceAccessException instance.
+     * Initializes ForbiddenResourceAccessException with its required collaborators.
      *
-     * @param action action value
-     * @param resource resource value
+     * @param action action
+     * @param resource resource
      */
 
     public ForbiddenResourceAccessException(String action, String resource) {
         super(String.format("You are not authorized to perform this %s to this %s", action, resource));
     }
     /**
-     * Creates a ForbiddenResourceAccessException instance.
+     * Initializes ForbiddenResourceAccessException with its required collaborators.
      *
-     * @param message message value
-     * @param cause cause value
+     * @param message message
+     * @param cause cause
      */
 
     public ForbiddenResourceAccessException(String message, Throwable cause) {
@@ -27,7 +27,7 @@ public class ForbiddenResourceAccessException extends AbstractApplicationExcepti
     /**
      * Returns the http status.
      *
-     * @return http status value
+     * @return http status
      */
 
     @Override

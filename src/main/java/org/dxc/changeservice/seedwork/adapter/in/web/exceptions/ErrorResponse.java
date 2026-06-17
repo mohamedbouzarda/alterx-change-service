@@ -37,10 +37,10 @@ public record ErrorResponse(
      * Creates a value object from the supplied input.
      *
      * @param status HTTP status
-     * @param code code value
-     * @param detail detail value
-     * @param instance instance value
-     * @param correlationId correlation id value
+     * @param code code
+     * @param detail detail
+     * @param instance instance
+     * @param correlationId correlation id
      * @return result
      */
     public static ErrorResponse of(
@@ -52,11 +52,11 @@ public record ErrorResponse(
      * Creates a value object from the supplied input.
      *
      * @param status HTTP status
-     * @param code code value
-     * @param detail detail value
-     * @param instance instance value
-     * @param correlationId correlation id value
-     * @param errors errors value
+     * @param code code
+     * @param detail detail
+     * @param instance instance
+     * @param correlationId correlation id
+     * @param errors errors
      * @return result
      */
             @Nullable String correlationId
@@ -64,16 +64,16 @@ public record ErrorResponse(
         return of(status, code, detail, instance, correlationId, List.of());
     }
     /**
-     * Returns the of operation.
+     * Performs the of operation.
      *
-     * @param status status value
-     * @param code code value
-     * @param detail detail value
-     * @param instance instance value
-     * @param correlationId correlation id value
-     * @param errors errors value
+     * @param status status
+     * @param code code
+     * @param detail detail
+     * @param instance instance
+     * @param correlationId correlation id
+     * @param errors errors
      *
-     * @return result of the operation
+     * @return the operation result
      */
 
     public static ErrorResponse of(
@@ -86,7 +86,7 @@ public record ErrorResponse(
  *
  * @param field field name
  * @param message validation message
- * @param rejectedValue rejected field value
+ * @param rejectedValue rejected field
  */
             @Nullable String correlationId,
             List<FieldViolation> errors
@@ -104,11 +104,11 @@ public record ErrorResponse(
         );
     }
 /**
- * Returns the field violation operation.
+ * Performs the field violation operation.
  *
- * @param field field value
- * @param message message value
- * @param rejectedValue rejected value
+ * @param field field
+ * @param message message
+ * @param rejectedValue rejected
  *
  */
 

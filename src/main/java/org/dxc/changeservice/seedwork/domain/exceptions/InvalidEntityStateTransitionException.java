@@ -22,7 +22,7 @@ public final class InvalidEntityStateTransitionException extends AbstractDomainE
     /**
      * Returns the http status.
      *
-     * @return http status value
+     * @return http status
      */
     @Override
     public int getHttpStatus() {

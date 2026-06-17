@@ -15,8 +15,8 @@ import java.util.List;
  * @param assignedBefore inclusive upper assignment timestamp filter
  * @param reviewedAfter inclusive lower review timestamp filter
  * @param reviewedBefore inclusive upper review timestamp filter
- * @param page page value
- * @param size size value
+ * @param page page
+ * @param size size
  * @param sort applied sort metadata
  * @author SAADEN Yassin
  *

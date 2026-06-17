@@ -13,7 +13,7 @@ public record SortResponse(String field, String direction) {
     /**
      * Builds a predicate from the supplied filter.
      *
-     * @param sortQuery sort query value
+     * @param sortQuery sort query
      * @return predicate built from the filter
      */
     public static SortResponse from(SortQuery sortQuery) {

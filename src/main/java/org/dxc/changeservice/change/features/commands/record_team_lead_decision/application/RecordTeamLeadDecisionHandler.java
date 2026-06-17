@@ -16,10 +16,10 @@ public class RecordTeamLeadDecisionHandler implements IRecordTeamLeadDecisionHan
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     /**
-     * Returns the record team lead decision handler operation.
+     * Performs the record team lead decision handler operation.
      *
-     * @param changeRepository change repository value
-     * @param eventPublisher event publisher value
+     * @param changeRepository change repository
+     * @param eventPublisher event publisher
      *
      */
 
@@ -28,7 +28,7 @@ public class RecordTeamLeadDecisionHandler implements IRecordTeamLeadDecisionHan
         this.eventPublisher = eventPublisher;
     }
     /**
-     * Handles the use-case request.
+     * Executes the application request.
      *
      * @param command command to handle
      */

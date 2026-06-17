@@ -19,8 +19,8 @@ public class MultipartFileArrayValidator implements ConstraintValidator<ValidFil
     /**
      * Validates the uploaded file value.
      *
-     * @param files files value
-     * @param context context value
+     * @param files files
+     * @param context context
      * @return result
      */
 
@@ -56,7 +56,7 @@ public class MultipartFileArrayValidator implements ConstraintValidator<ValidFil
             }
         }
 
-        return true; // All files passed validation!
+        return true;
     }
 
     // Helper method to return specific error messages to the user

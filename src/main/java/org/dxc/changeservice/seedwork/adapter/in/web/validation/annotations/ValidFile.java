@@ -11,7 +11,7 @@ import java.lang.annotation.Target;
 
 @Target({ElementType.PARAMETER, ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
-@Constraint(validatedBy = MultipartFileValidator.class) // Links to the singular logic
+@Constraint(validatedBy = MultipartFileValidator.class)
 public @interface ValidFile {
     String message() default "Invalid file upload.";
 

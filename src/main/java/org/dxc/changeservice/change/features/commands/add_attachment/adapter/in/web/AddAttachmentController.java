@@ -37,9 +37,9 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 public class AddAttachmentController {
     private final IAddAttachmentHandler addAttachmentHandler;
     /**
-     * Creates a AddAttachmentController instance.
+     * Initializes AddAttachmentController with its required collaborators.
      *
-     * @param addAttachmentHandler add attachment handler value
+     * @param addAttachmentHandler add attachment handler
      */
 
     public AddAttachmentController(IAddAttachmentHandler addAttachmentHandler) {
@@ -49,7 +49,7 @@ public class AddAttachmentController {
      * Handles the add attachment request.
      *
      * @param changeId change aggregate identifier
-     * @param file file value
+     * @param file file
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
@@ -65,13 +65,13 @@ public class AddAttachmentController {
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     /**
-     * Returns the add attachment operation.
+     * Performs the add attachment operation.
      *
-     * @param changeId change id value
-     * @param file file value
+     * @param changeId change id
+     * @param file file
      * @param jwt authenticated user JWT
      *
-     * @return result of the operation
+     * @return the operation result
      */
     @PostMapping(path = "/{changeId}/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<UUID> addAttachment(@PathVariable UUID changeId,

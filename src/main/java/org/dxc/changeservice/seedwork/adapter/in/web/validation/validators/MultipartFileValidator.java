@@ -19,8 +19,8 @@ public class MultipartFileValidator implements ConstraintValidator<ValidFile, Mu
     /**
      * Validates the uploaded file value.
      *
-     * @param file file value
-     * @param context context value
+     * @param file file
+     * @param context context
      * @return result
      */
 
