@@ -45,12 +45,12 @@ final class ChangeDomainTestFixtures {
         return change;
     }
 
-    static Change supplierReviewChangeWithApprovedAction() {
+    static Change outsourcingReviewChangeWithApprovedAction() {
         Action action = action("Configure gateway");
         Change change = teamReviewChangeWith(action);
         change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
         change.recordTeamLeadDecisionOnAction(action.getId(), TEAM_LEAD_ID, ReviewDecision.APPROVED, "Ready");
-        change.submitToSupplierManager();
+        change.submitToOutsourcingManager();
         return change;
     }
 
@@ -58,8 +58,8 @@ final class ChangeDomainTestFixtures {
         Change change = teamReviewChangeWith(action);
         change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
         change.recordTeamLeadDecisionOnAction(action.getId(), TEAM_LEAD_ID, ReviewDecision.APPROVED, "Ready");
-        change.submitToSupplierManager();
-        change.recordSupplierManagerDecision(ReviewDecision.APPROVED, "Approved");
+        change.submitToOutsourcingManager();
+        change.recordOutsourcingManagerDecision(ReviewDecision.APPROVED, "Approved");
         change.markAsScheduled("schedule-1");
         return change;
     }

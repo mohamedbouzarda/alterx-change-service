@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.domain.enums;
 
 /**
- * Review decision recorded by a Team Lead or Supplier Manager.
+ * Review decision recorded by a Team Lead or Outsourcing Manager.
  *
  * @author SAADEN Yassin
  */

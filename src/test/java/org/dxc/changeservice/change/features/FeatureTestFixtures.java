@@ -58,18 +58,18 @@ public final class FeatureTestFixtures {
         return change;
     }
 
-    public static Change supplierReviewChangeWithApprovedAction(Action action) {
+    public static Change outsourcingReviewChangeWithApprovedAction(Action action) {
         Change change = teamReviewChangeWith(action);
         change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
         change.recordTeamLeadDecisionOnAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID), ReviewDecision.APPROVED, "Ready");
-        change.submitToSupplierManager();
+        change.submitToOutsourcingManager();
         change.clearDomainEvents();
         return change;
     }
 
     public static Change awaitingSchedulingChangeWithApprovedAction(Action action) {
-        Change change = supplierReviewChangeWithApprovedAction(action);
-        change.recordSupplierManagerDecision(ReviewDecision.APPROVED, "Approved");
+        Change change = outsourcingReviewChangeWithApprovedAction(action);
+        change.recordOutsourcingManagerDecision(ReviewDecision.APPROVED, "Approved");
         change.clearDomainEvents();
         return change;
     }

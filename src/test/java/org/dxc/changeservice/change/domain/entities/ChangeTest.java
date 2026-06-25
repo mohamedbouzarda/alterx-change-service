@@ -31,7 +31,7 @@ import static org.dxc.changeservice.change.domain.entities.ChangeDomainTestFixtu
 import static org.dxc.changeservice.change.domain.entities.ChangeDomainTestFixtures.action;
 import static org.dxc.changeservice.change.domain.entities.ChangeDomainTestFixtures.draftChange;
 import static org.dxc.changeservice.change.domain.entities.ChangeDomainTestFixtures.readyForImplementationChangeWithApprovedAction;
-import static org.dxc.changeservice.change.domain.entities.ChangeDomainTestFixtures.supplierReviewChangeWithApprovedAction;
+import static org.dxc.changeservice.change.domain.entities.ChangeDomainTestFixtures.outsourcingReviewChangeWithApprovedAction;
 import static org.dxc.changeservice.change.domain.entities.ChangeDomainTestFixtures.teamReviewChangeWith;
 
 @DisplayName("Change aggregate domain rules")
@@ -265,35 +265,35 @@ class ChangeTest {
     }
 
     @Test
-    void given_team_review_change_without_ready_actions_when_submitted_to_supplier_then_transition_is_rejected() {
+    void given_team_review_change_without_ready_actions_when_submitted_to_outsourcing_then_transition_is_rejected() {
         Action action = action("Not approved yet");
         Change change = teamReviewChangeWith(action);
 
-        assertThatThrownBy(change::submitToSupplierManager)
+        assertThatThrownBy(change::submitToOutsourcingManager)
                 .isInstanceOf(InvalidEntityStateTransitionException.class)
                 .hasMessageContaining("All Actions must be READY_FOR_EXECUTION");
     }
 
     @Test
-    void given_team_review_change_with_all_actions_ready_when_submitted_to_supplier_then_status_is_supplier_review_and_event_is_raised() {
+    void given_team_review_change_with_all_actions_ready_when_submitted_to_outsourcing_then_status_is_outsourcing_review_and_event_is_raised() {
         Action action = action("Ready action");
         Change change = teamReviewChangeWith(action);
         change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
         change.recordTeamLeadDecisionOnAction(action.getId(), TEAM_LEAD_ID, ReviewDecision.APPROVED, "Ready");
         change.clearDomainEvents();
 
-        change.submitToSupplierManager();
+        change.submitToOutsourcingManager();
 
-        assertThat(change.getStatus()).isEqualTo(ChangeStatus.SUPPLIER_REVIEW);
+        assertThat(change.getStatus()).isEqualTo(ChangeStatus.OUTSOURCING_REVIEW);
         assertThat(change.getSubmittedAt()).isNotNull();
         assertThat(change.pullDomainEvents()).singleElement().isInstanceOf(ChangeSubmittedToReviewEvent.class);
     }
 
     @Test
-    void given_supplier_review_change_when_supplier_approves_then_change_awaits_scheduling() {
-        Change change = supplierReviewChangeWithApprovedAction();
+    void given_outsourcing_review_change_when_outsourcing_approves_then_change_awaits_scheduling() {
+        Change change = outsourcingReviewChangeWithApprovedAction();
 
-        change.recordSupplierManagerDecision(ReviewDecision.APPROVED, "Approved");
+        change.recordOutsourcingManagerDecision(ReviewDecision.APPROVED, "Approved");
 
         assertThat(change.getStatus()).isEqualTo(ChangeStatus.AWAITING_SCHEDULING);
         assertThat(change.getActions()).allSatisfy(action ->
@@ -301,10 +301,10 @@ class ChangeTest {
     }
 
     @Test
-    void given_supplier_review_change_when_supplier_rejects_then_change_and_actions_are_cancelled() {
-        Change change = supplierReviewChangeWithApprovedAction();
+    void given_outsourcing_review_change_when_outsourcing_rejects_then_change_and_actions_are_cancelled() {
+        Change change = outsourcingReviewChangeWithApprovedAction();
 
-        change.recordSupplierManagerDecision(ReviewDecision.REJECTED, "Rejected");
+        change.recordOutsourcingManagerDecision(ReviewDecision.REJECTED, "Rejected");
 
         assertThat(change.getStatus()).isEqualTo(ChangeStatus.CANCELLED);
         assertThat(change.getActions()).allSatisfy(action ->
@@ -312,10 +312,10 @@ class ChangeTest {
     }
 
     @Test
-    void given_supplier_review_change_when_supplier_requests_rework_then_change_returns_to_draft_and_actions_need_assignment() {
-        Change change = supplierReviewChangeWithApprovedAction();
+    void given_outsourcing_review_change_when_outsourcing_requests_rework_then_change_returns_to_draft_and_actions_need_assignment() {
+        Change change = outsourcingReviewChangeWithApprovedAction();
 
-        change.recordSupplierManagerDecision(ReviewDecision.REQUEST_REWORK, "Rework");
+        change.recordOutsourcingManagerDecision(ReviewDecision.REQUEST_REWORK, "Rework");
 
         assertThat(change.getStatus()).isEqualTo(ChangeStatus.DRAFT);
         assertThat(change.getActions()).allSatisfy(action ->
@@ -324,8 +324,8 @@ class ChangeTest {
 
     @Test
     void given_awaiting_scheduling_change_when_marked_as_scheduled_then_change_is_ready_for_implementation() {
-        Change change = supplierReviewChangeWithApprovedAction();
-        change.recordSupplierManagerDecision(ReviewDecision.APPROVED, "Approved");
+        Change change = outsourcingReviewChangeWithApprovedAction();
+        change.recordOutsourcingManagerDecision(ReviewDecision.APPROVED, "Approved");
 
         change.markAsScheduled("schedule-42");
 

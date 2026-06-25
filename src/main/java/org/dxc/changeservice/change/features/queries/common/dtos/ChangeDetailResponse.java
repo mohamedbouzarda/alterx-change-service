@@ -25,7 +25,7 @@ import java.util.UUID;
  * @param changeLeadFirstName Change Lead first name
  * @param changeLeadLastName Change Lead last name
  * @param createdAt creation timestamp
- * @param submittedAt supplier submission timestamp
+ * @param submittedAt outsourcing submission timestamp
  * @param actions action items
  * @param attachments attachment items
  * @author SAADEN Yassin

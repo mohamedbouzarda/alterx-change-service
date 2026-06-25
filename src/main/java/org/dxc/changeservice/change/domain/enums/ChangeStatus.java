@@ -16,10 +16,10 @@ public enum ChangeStatus {
     /** Team Leads are reviewing assigned actions. */
     TEAM_REVIEW,
 
-    /** The Supplier Manager is reviewing the full change. */
-    SUPPLIER_REVIEW,
+    /** The Outsourcing Manager is reviewing the full change. */
+    OUTSOURCING_REVIEW,
 
-    /** Supplier approval is complete and the change is waiting to be scheduled. */
+    /** Outsourcing approval is complete and the change is waiting to be scheduled. */
     AWAITING_SCHEDULING,
 
     /** Scheduling is confirmed and the change is waiting for its start date. */

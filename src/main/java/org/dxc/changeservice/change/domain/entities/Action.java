@@ -182,7 +182,7 @@ public final class Action {
     /**
      * Cancels this Action.
      * Called by the Change aggregate when the parent Change is cancelled or
-     * outright rejected by the Supplier Manager.
+     * outright rejected by the Outsourcing Manager.
      * Terminal — no recovery from CANCELLED.
      */
     void cancel() {
@@ -194,9 +194,9 @@ public final class Action {
     }
 
     /**
-     * Resets this Action to PENDING_ASSIGNMENT after a Supplier Manager rework request.
+     * Resets this Action to PENDING_ASSIGNMENT after an Outsourcing Manager rework request.
      * Only valid from READY_FOR_EXECUTION — the only possible state when the
-     * Change is in SUPPLIER_REVIEW, which is the only state where a rework signal can arrive.
+     * Change is in OUTSOURCING_REVIEW, which is the only state where a rework signal can arrive.
      */
     void resetForRework() {
         requireOneOf("reset action for rework", ActionStatus.READY_FOR_EXECUTION);

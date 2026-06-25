@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Fired when the Change is submitted to the Supplier Manager.
+ * Fired when the Change is submitted to the Outsourcing Manager.
  *
  * @author SAADEN Yassin
  */

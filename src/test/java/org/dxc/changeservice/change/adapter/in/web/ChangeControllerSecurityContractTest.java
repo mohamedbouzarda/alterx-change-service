@@ -17,7 +17,7 @@ import org.dxc.changeservice.change.features.commands.remove_action.adapter.in.w
 import org.dxc.changeservice.change.features.commands.remove_attachment.adapter.in.web.RemoveAttachmentController;
 import org.dxc.changeservice.change.features.commands.restore_change.adapter.in.web.RestoreChangeController;
 import org.dxc.changeservice.change.features.commands.send_to_team_review.adapter.in.web.SendToTeamReviewController;
-import org.dxc.changeservice.change.features.commands.submit_to_supplier_manager.adapter.in.web.SubmitToSupplierManagerController;
+import org.dxc.changeservice.change.features.commands.submit_to_outsourcing_manager.adapter.in.web.SubmitToOutsourcingManagerController;
 import org.dxc.changeservice.change.features.commands.update_action.adapter.in.web.UpdateActionController;
 import org.dxc.changeservice.change.features.commands.update_change.adapter.in.web.UpdateChangeController;
 import org.dxc.changeservice.change.features.queries.filter_actions.adapter.in.web.FilterActionsController;
@@ -43,7 +43,7 @@ class ChangeControllerSecurityContractTest {
     private static final Set<String> VALID_ROLES = Set.of(
             "CHANGE_LEAD",
             "TEAM_LEAD",
-            "SUPPLIER_MANAGER",
+            "OUTSOURCING_MANAGER",
             "CHANGE_MANAGER",
             "INCIDENT_MANAGER"
     );
@@ -65,14 +65,14 @@ class ChangeControllerSecurityContractTest {
             Map.entry(RemoveAttachmentController.class, Set.of("CHANGE_LEAD")),
             Map.entry(RestoreChangeController.class, Set.of("CHANGE_LEAD")),
             Map.entry(SendToTeamReviewController.class, Set.of("CHANGE_LEAD")),
-            Map.entry(SubmitToSupplierManagerController.class, Set.of("CHANGE_LEAD")),
+            Map.entry(SubmitToOutsourcingManagerController.class, Set.of("CHANGE_LEAD")),
             Map.entry(UpdateActionController.class, Set.of("CHANGE_LEAD")),
             Map.entry(UpdateChangeController.class, Set.of("CHANGE_LEAD")),
             Map.entry(FilterActionsController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD")),
-            Map.entry(FilterChangesController.class, Set.of("CHANGE_LEAD", "SUPPLIER_MANAGER")),
+            Map.entry(FilterChangesController.class, Set.of("CHANGE_LEAD", "OUTSOURCING_MANAGER")),
             Map.entry(FilterReviewAssignmentsController.class, Set.of("CHANGE_LEAD")),
-            Map.entry(GetChangeByIdController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "SUPPLIER_MANAGER")),
-            Map.entry(GetChangeByKeyController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "SUPPLIER_MANAGER", "CHANGE_MANAGER")),
+            Map.entry(GetChangeByIdController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "OUTSOURCING_MANAGER")),
+            Map.entry(GetChangeByKeyController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "OUTSOURCING_MANAGER", "CHANGE_MANAGER")),
             Map.entry(GetChangesAssignedToMeController.class, Set.of("TEAM_LEAD")),
             Map.entry(GetMyChangesController.class, Set.of("CHANGE_LEAD"))
     );

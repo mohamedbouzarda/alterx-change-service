@@ -1,6 +1,6 @@
 # Change Service
 
-`change-service` is the Change Management microservice for the AlterX platform. It owns the lifecycle of a Change from draft creation through team review, supplier handoff, scheduling confirmation, execution, and completion.
+`change-service` is the Change Management microservice for the AlterX platform. It owns the lifecycle of a Change from draft creation through team review, outsourcing handoff, scheduling confirmation, execution, and completion.
 
 The service is built with Spring Boot 3, PostgreSQL, Kafka, Keycloak JWT security, and a hexagonal architecture. The core domain is kept framework-free; Spring, persistence, messaging, storage, and web concerns live in adapters.
 
@@ -11,8 +11,8 @@ The service is built with Spring Boot 3, PostgreSQL, Kafka, Keycloak JWT securit
 - Upload and remove Change attachments.
 - Assign Actions to TeamLeads.
 - Record TeamLead review decisions.
-- Submit approved Changes to supplier review.
-- Consume SupplierManager decisions from Kafka.
+- Submit approved Changes to outsourcing review.
+- Consume Outsourcing Manager decisions from Kafka.
 - Consume scheduling and execution events from scheduler-service.
 - Mark Actions as done and complete a Change.
 - Publish integration events through a transactional outbox.
@@ -135,7 +135,7 @@ Produced topics include:
 - `change.team-review-started.v1`
 - `change.action.team-lead-assigned.v1`
 - `change.action.team-lead-decision-recorded.v1`
-- `change.submitted-for-supplier-review.v1`
+- `change.submitted-for-outsourcing-review.v1`
 - `change.scheduled.v1`
 - `change.execution-started.v1`
 - `change.completed.v1`
@@ -145,7 +145,7 @@ Produced topics include:
 
 Consumed topics include:
 
-- `review.supplier-decision-recorded.v1`
+- `review.outsourcing-decision-recorded.v1`
 - `scheduler.schedule-confirmed.v1`
 - `scheduler.execution-started.v1`
 

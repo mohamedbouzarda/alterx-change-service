@@ -136,8 +136,8 @@ app:
         team-lead-assigned-to-action: change.action.team-lead-assigned.v1
         team-lead-decision-recorded: change.action.team-lead-decision-recorded.v1
         team-leads-notification-requested: change.team-leads-notification-requested.v1
-        change-submitted-for-supplier-review: change.submitted-for-supplier-review.v1
-        supplier-manager-decision-recorded: change.supplier-manager-decision-recorded.v1
+        change-submitted-for-outsourcing-review: change.submitted-for-outsourcing-review.v1
+        outsourcing-manager-decision-recorded: change.outsourcing-manager-decision-recorded.v1
         change-scheduled: change.scheduled.v1
         change-execution-started: change.execution-started.v1
         change-completed: change.completed.v1
@@ -145,7 +145,7 @@ app:
         change-deleted: change.deleted.v1
         change-restored: change.restored.v1
       consumed:
-        supplier-decision-recorded: review.supplier-decision-recorded.v1
+        outsourcing-decision-recorded: review.outsourcing-decision-recorded.v1
         schedule-confirmed: scheduler.schedule-confirmed.v1
         execution-started: scheduler.execution-started.v1
       outbox-event-types:
@@ -154,8 +154,8 @@ app:
         TEAM_LEAD_ASSIGNED_TO_ACTION: ${app.kafka.topics.produced.team-lead-assigned-to-action}
         TEAM_LEAD_DECISION_RECORDED: ${app.kafka.topics.produced.team-lead-decision-recorded}
         TEAM_LEADS_NOTIFICATION_REQUESTED: ${app.kafka.topics.produced.team-leads-notification-requested}
-        CHANGE_SUBMITTED_FOR_SUPPLIER_REVIEW: ${app.kafka.topics.produced.change-submitted-for-supplier-review}
-        SUPPLIER_MANAGER_DECISION_RECORDED: ${app.kafka.topics.produced.supplier-manager-decision-recorded}
+        CHANGE_SUBMITTED_FOR_OUTSOURCING_REVIEW: ${app.kafka.topics.produced.change-submitted-for-outsourcing-review}
+        OUTSOURCING_MANAGER_DECISION_RECORDED: ${app.kafka.topics.produced.outsourcing-manager-decision-recorded}
         CHANGE_SCHEDULED: ${app.kafka.topics.produced.change-scheduled}
         CHANGE_EXECUTION_STARTED: ${app.kafka.topics.produced.change-execution-started}
         CHANGE_COMPLETED: ${app.kafka.topics.produced.change-completed}

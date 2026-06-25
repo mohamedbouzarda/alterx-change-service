@@ -148,7 +148,7 @@ public final class Change extends AggregateRoot<UUID> {
      * @param impactLevel persisted impact input
      * @param changeLeadId owning Change Lead identifier
      * @param createdAt creation timestamp
-     * @param submittedAt supplier submission timestamp, or {@code null}
+     * @param submittedAt outsourcing submission timestamp, or {@code null}
      * @param actions persisted action collection
      * @param attachments persisted attachment collection
      * @return reconstituted change aggregate
@@ -177,7 +177,7 @@ public final class Change extends AggregateRoot<UUID> {
     /**
      * Cancels this Change. Only permitted from DRAFT.
      * <p>
-     * A Change that has been submitted to the Supplier Manager cannot be cancelled
+     * A Change that has been submitted to the Outsourcing Manager cannot be cancelled
      * by the Change Lead — doing so would destroy the audit trail for an in-flight review.
      * All Actions are cascade-cancelled regardless of their current state.
      *
@@ -239,34 +239,34 @@ public final class Change extends AggregateRoot<UUID> {
     }
 
     /**
-     * Submits the Change to the Supplier Manager for review.
+     * Submits the Change to the Outsourcing Manager for review.
      * All Actions must be READY_FOR_EXECUTION before this is allowed.
      */
-    public void submitToSupplierManager() {
-        final String operation = "submit change to supplier manager review";
+    public void submitToOutsourcingManager() {
+        final String operation = "submit change to outsourcing manager review";
         requireOneOf(operation, ChangeStatus.TEAM_REVIEW);
         requireAllActionsReadyForExecution(operation);
-        this.status = ChangeStatus.SUPPLIER_REVIEW;
+        this.status = ChangeStatus.OUTSOURCING_REVIEW;
         this.submittedAt = Instant.now();
         raiseDomainEvents(new ChangeSubmittedToReviewEvent(id, key, title, changeLeadId, riskAssessment.level(), riskAssessment.score(), this.submittedAt));
 
     }
 
     /**
-     * Records the Supplier Manager's review decision received from the Review Service.
+     * Records the Outsourcing Manager's review decision received from the Review Service.
      * <ul>
-     *   <li>APPROVED       → AWAITING_SCHEDULING; fires {@link SupplierManagerDecisionRecordedEvent}</li>
-     *   <li>REJECTED       → CANCELLED; all Actions cascade-cancelled; fires {@link SupplierManagerDecisionRecordedEvent}</li>
-     *   <li>REQUEST_REWORK → DRAFT; all Actions reset to PENDING_ASSIGNMENT; fires {@link SupplierManagerDecisionRecordedEvent}</li>
+     *   <li>APPROVED       → AWAITING_SCHEDULING; fires {@link OutsourcingManagerDecisionRecordedEvent}</li>
+     *   <li>REJECTED       → CANCELLED; all Actions cascade-cancelled; fires {@link OutsourcingManagerDecisionRecordedEvent}</li>
+     *   <li>REQUEST_REWORK → DRAFT; all Actions reset to PENDING_ASSIGNMENT; fires {@link OutsourcingManagerDecisionRecordedEvent}</li>
      * </ul>
      *
-     * @param decision      the Supplier Manager's decision
+     * @param decision      the Outsourcing Manager's decision
      * @param justification free-text reasoning, included in the domain event
      */
-    public void recordSupplierManagerDecision(ReviewDecision decision, String justification) {
-        requireOneOf("applySupplierManagerDecision", ChangeStatus.SUPPLIER_REVIEW);
-        applySupplierDecision(decision);
-        raiseDomainEvents(new SupplierManagerDecisionRecordedEvent(id, key, decision, justification, Instant.now()));
+    public void recordOutsourcingManagerDecision(ReviewDecision decision, String justification) {
+        requireOneOf("applyOutsourcingManagerDecision", ChangeStatus.OUTSOURCING_REVIEW);
+        applyOutsourcingDecision(decision);
+        raiseDomainEvents(new OutsourcingManagerDecisionRecordedEvent(id, key, decision, justification, Instant.now()));
     }
 
     /**
@@ -640,7 +640,7 @@ public final class Change extends AggregateRoot<UUID> {
     }
 
     /**
-     * Returns when the change was submitted to supplier review.
+     * Returns when the change was submitted to outsourcing review.
      *
      * @return submission timestamp, or {@code null} before submission
      */
@@ -706,7 +706,7 @@ public final class Change extends AggregateRoot<UUID> {
 
 
     /**
-     * Applies the Supplier Manager's decision to the Change status and cascades
+     * Applies the Outsourcing Manager's decision to the Change status and cascades
      * the appropriate state change to all Actions.
      * <ul>
      *   <li>APPROVED       — Change awaits scheduling; Actions stay READY_FOR_EXECUTION</li>
@@ -715,7 +715,7 @@ public final class Change extends AggregateRoot<UUID> {
      *                        so the full team-review cycle runs again</li>
      * </ul>
      */
-    private void applySupplierDecision(ReviewDecision decision) {
+    private void applyOutsourcingDecision(ReviewDecision decision) {
         switch (decision) {
             case APPROVED -> this.status = ChangeStatus.AWAITING_SCHEDULING;
             case REJECTED -> {

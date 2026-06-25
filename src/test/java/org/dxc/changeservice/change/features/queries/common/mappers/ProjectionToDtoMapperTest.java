@@ -27,14 +27,14 @@ class ProjectionToDtoMapperTest {
         Instant createdAt = Instant.parse("2026-05-25T08:00:00Z");
         Instant submittedAt = Instant.parse("2026-05-25T09:00:00Z");
         ChangeSummaryProjection projection = new TestChangeSummaryProjection(
-                id, "CHG-202605-0001", "Change title", ChangeStatus.SUPPLIER_REVIEW,
+                id, "CHG-202605-0001", "Change title", ChangeStatus.OUTSOURCING_REVIEW,
                 RiskLevel.HIGH, 12, "change-lead-1", createdAt, submittedAt, 2, 1);
 
         ChangeSummaryResponse response = ChangeProjectionToDto.toSummaryResponse(projection);
 
         assertThat(response.id()).isEqualTo(id);
         assertThat(response.key()).isEqualTo("CHG-202605-0001");
-        assertThat(response.status()).isEqualTo("SUPPLIER_REVIEW");
+        assertThat(response.status()).isEqualTo("OUTSOURCING_REVIEW");
         assertThat(response.riskLevel()).isEqualTo("HIGH");
         assertThat(response.actionCount()).isEqualTo(2);
         assertThat(response.attachmentCount()).isEqualTo(1);

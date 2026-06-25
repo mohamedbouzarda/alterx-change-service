@@ -16,7 +16,7 @@ import java.util.UUID;
  * @param riskScore derived risk score
  * @param changeLeadId Change Lead identifier
  * @param createdAt creation timestamp
- * @param submittedAt supplier submission timestamp
+ * @param submittedAt outsourcing submission timestamp
  * @param actionCount number of actions
  * @param attachmentCount number of attachments
  * @author SAADEN Yassin

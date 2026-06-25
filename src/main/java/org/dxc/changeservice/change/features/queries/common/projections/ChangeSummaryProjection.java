@@ -38,7 +38,7 @@ public interface ChangeSummaryProjection {
     /** @return creation timestamp */
     Instant getCreatedAt();
 
-    /** @return supplier-submission timestamp, or {@code null} */
+    /** @return outsourcing-submission timestamp, or {@code null} */
     Instant getSubmittedAt();
 
     /** @return number of actions computed by the query */

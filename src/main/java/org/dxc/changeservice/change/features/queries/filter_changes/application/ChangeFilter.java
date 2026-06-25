@@ -21,8 +21,8 @@ import java.time.Instant;
  * @param changeLeadId Change Lead identifier
  * @param titleContains case-insensitive title search term
  * @param descriptionContains case-insensitive description search term
- * @param submittedAfter inclusive lower supplier submission timestamp filter
- * @param submittedBefore inclusive upper supplier submission timestamp filter
+ * @param submittedAfter inclusive lower outsourcing submission timestamp filter
+ * @param submittedBefore inclusive upper outsourcing submission timestamp filter
  * @param createdAfter inclusive lower creation timestamp filter
  * @param createdBefore inclusive upper creation timestamp filter
  * @author SAADEN Yassin

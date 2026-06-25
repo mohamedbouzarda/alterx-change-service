@@ -28,7 +28,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RestController
 @RequestMapping("/changes")
-@RolesAllowed({"CHANGE_LEAD", "SUPPLIER_MANAGER"})
+@RolesAllowed({"CHANGE_LEAD", "OUTSOURCING_MANAGER"})
 public class FilterChangesController {
     private final IFilterChangesHandler handler;
     /**
