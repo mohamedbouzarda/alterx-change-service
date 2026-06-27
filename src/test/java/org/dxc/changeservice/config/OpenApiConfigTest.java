@@ -16,5 +16,6 @@ class OpenApiConfigTest {
         assertThat(openAPI.getInfo().getTitle()).isEqualTo("Change Service API");
         assertThat(openAPI.getComponents().getSecuritySchemes()).containsKey("BearerJWT");
         assertThat(openAPI.getSecurity()).hasSize(1);
+        assertThat(openAPI.getServers()).isNullOrEmpty();
     }
 }
