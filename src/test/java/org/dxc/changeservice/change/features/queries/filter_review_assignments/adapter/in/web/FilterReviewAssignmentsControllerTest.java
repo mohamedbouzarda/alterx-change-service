@@ -58,4 +58,30 @@ class FilterReviewAssignmentsControllerTest extends WebAdapterTestSupport {
         assertThat(captor.getValue().filter().decision()).isEqualTo(ReviewDecision.APPROVED);
         assertThat(captor.getValue().pageRequest().pageSize()).isEqualTo(20);
     }
+
+    @Test
+    void given_filter_params_without_pagination_when_assignments_are_filtered_then_default_pagination_is_used() throws Exception {
+        when(handler.handle(any(FilterReviewAssignmentsQuery.class))).thenReturn(
+                new PageResponse<ReviewAssignmentSummaryResponse>(List.of(), 0, 20, 0, 0, false, List.of()));
+
+        mockMvc.perform(get("/api/v1/review-assignments/filter")
+                        .param("isPending", "true")
+                        .with(jwtWithRole("change-lead-1", "CHANGE_LEAD")))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<FilterReviewAssignmentsQuery> captor =
+                ArgumentCaptor.forClass(FilterReviewAssignmentsQuery.class);
+        verify(handler).handle(captor.capture());
+        assertThat(captor.getValue().filter().isPending()).isTrue();
+        assertThat(captor.getValue().pageRequest().pageNumber()).isZero();
+        assertThat(captor.getValue().pageRequest().pageSize()).isEqualTo(20);
+    }
+
+    @Test
+    void given_invalid_pagination_when_assignments_are_filtered_then_bad_request_is_returned() throws Exception {
+        mockMvc.perform(get("/api/v1/review-assignments/filter")
+                        .param("page", "-1")
+                        .with(jwtWithRole("change-lead-1", "CHANGE_LEAD")))
+                .andExpect(status().isBadRequest());
+    }
 }

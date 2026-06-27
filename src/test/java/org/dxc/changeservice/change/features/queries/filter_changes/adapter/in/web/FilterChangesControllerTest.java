@@ -59,4 +59,30 @@ class FilterChangesControllerTest extends WebAdapterTestSupport {
         assertThat(captor.getValue().pageRequest().sorts().getFirst().field()).isEqualTo("createdAt");
         assertThat(captor.getValue().pageRequest().sorts().getFirst().direction()).isEqualTo(SortDirection.DESC);
     }
+
+    @Test
+    void given_filter_params_without_pagination_when_changes_are_filtered_then_default_pagination_is_used() throws Exception {
+        when(handler.handle(any(FilterChangesQuery.class))).thenReturn(
+                new PageResponse<ChangeSummaryResponse>(List.of(), 0, 20, 0, 0, false, List.of()));
+
+        mockMvc.perform(get("/api/v1/changes/filter")
+                        .param("status", "awaiting_scheduling")
+                        .with(jwtWithRole("change-lead-1", "CHANGE_LEAD")))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<FilterChangesQuery> captor = ArgumentCaptor.forClass(FilterChangesQuery.class);
+        verify(handler).handle(captor.capture());
+        assertThat(captor.getValue().filter().status()).isEqualTo(ChangeStatus.AWAITING_SCHEDULING);
+        assertThat(captor.getValue().pageRequest().pageNumber()).isZero();
+        assertThat(captor.getValue().pageRequest().pageSize()).isEqualTo(20);
+    }
+
+    @Test
+    void given_invalid_pagination_when_changes_are_filtered_then_bad_request_is_returned() throws Exception {
+        mockMvc.perform(get("/api/v1/changes/filter")
+                        .param("page", "-1")
+                        .param("size", "101")
+                        .with(jwtWithRole("change-lead-1", "CHANGE_LEAD")))
+                .andExpect(status().isBadRequest());
+    }
 }

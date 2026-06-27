@@ -1,5 +1,7 @@
 package org.dxc.changeservice.change.features.queries.filter_review_assignments.adapter.in.web;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.Instant;
@@ -29,14 +31,18 @@ public record FilterReviewAssignmentsRequest(
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant assignedBefore,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant reviewedAfter,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant reviewedBefore,
-        int page,
-        int size,
+        @Min(value = 0, message = "Page number must be greater than or equal to 0.")
+        Integer page,
+        @Min(value = 1, message = "Page size must be greater than or equal to 1.")
+        @Max(value = 100, message = "Page size must be less than or equal to 100.")
+        Integer size,
         List<String> sort
 ) {
     /**
      * Validates and normalizes the record components.
      */
     public FilterReviewAssignmentsRequest {
-        if (size == 0) size = 20;
+        page = page == null ? 0 : page;
+        size = size == null ? 20 : size;
     }
 }

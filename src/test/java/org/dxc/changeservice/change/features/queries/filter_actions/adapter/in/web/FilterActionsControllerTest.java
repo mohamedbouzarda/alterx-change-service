@@ -58,4 +58,29 @@ class FilterActionsControllerTest extends WebAdapterTestSupport {
         assertThat(captor.getValue().pageRequest().pageNumber()).isZero();
         assertThat(captor.getValue().pageRequest().pageSize()).isEqualTo(20);
     }
+
+    @Test
+    void given_filter_params_without_pagination_when_actions_are_filtered_then_default_pagination_is_used() throws Exception {
+        when(handler.handle(any(FilterActionsQuery.class))).thenReturn(
+                new PageResponse<ActionSummaryResponse>(List.of(), 0, 20, 0, 0, false, List.of()));
+
+        mockMvc.perform(get("/api/v1/actions/filter")
+                        .param("status", "in_review")
+                        .with(jwtWithRole("team-lead-1", "TEAM_LEAD")))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<FilterActionsQuery> captor = ArgumentCaptor.forClass(FilterActionsQuery.class);
+        verify(handler).handle(captor.capture());
+        assertThat(captor.getValue().filter().status()).isEqualTo(ActionStatus.IN_REVIEW);
+        assertThat(captor.getValue().pageRequest().pageNumber()).isZero();
+        assertThat(captor.getValue().pageRequest().pageSize()).isEqualTo(20);
+    }
+
+    @Test
+    void given_invalid_pagination_when_actions_are_filtered_then_bad_request_is_returned() throws Exception {
+        mockMvc.perform(get("/api/v1/actions/filter")
+                        .param("size", "0")
+                        .with(jwtWithRole("team-lead-1", "TEAM_LEAD")))
+                .andExpect(status().isBadRequest());
+    }
 }
