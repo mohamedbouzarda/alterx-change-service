@@ -198,6 +198,20 @@ class ChangeTest {
                     assertThat(assignment.getDecisionStatus()).isEqualTo(ReviewDecision.REJECTED);
                     assertThat(assignment.getJustification()).contains("48-hour review timeout");
                 });
+        assertThat(change.pullDomainEvents())
+                .filteredOn(TeamLeadAssignmentAutoRejectedEvent.class::isInstance)
+                .singleElement()
+                .satisfies(event -> {
+                    TeamLeadAssignmentAutoRejectedEvent autoRejectedEvent = (TeamLeadAssignmentAutoRejectedEvent) event;
+                    assertThat(autoRejectedEvent.getChangeKey()).isEqualTo(change.getKey());
+                    assertThat(autoRejectedEvent.getChangeTitle()).isEqualTo(change.getTitle());
+                    assertThat(autoRejectedEvent.getChangeLeadId()).isEqualTo(CHANGE_LEAD_ID);
+                    assertThat(autoRejectedEvent.getActionId()).isEqualTo(action.getId());
+                    assertThat(autoRejectedEvent.getActionTitle()).isEqualTo(action.getTitle());
+                    assertThat(autoRejectedEvent.getTeamLeadId()).isEqualTo(TEAM_LEAD_ID);
+                    assertThat(autoRejectedEvent.getReason()).contains("48-hour review timeout");
+                    assertThat(autoRejectedEvent.getOccurredOn()).isNotNull();
+                });
     }
 
     @Test

@@ -3,11 +3,13 @@ package org.dxc.changeservice.change.features.commands.auto_reject_assignment_ti
 import org.dxc.changeservice.change.domain.entities.Action;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
+import org.dxc.changeservice.change.domain.events.TeamLeadAssignmentAutoRejectedEvent;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.features.commands.auto_reject_assignment_timeout.application.port.out.IFindExpiredAssignments;
 import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
+import org.dxc.changeservice.seedwork.domain.events.IDomainEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,7 +29,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.TEAM_LEAD_ID;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.action;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.teamReviewChangeWith;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -58,6 +59,7 @@ class AutoRejectAssignmentTimeoutHandlerTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void given_expired_assignment_when_handler_runs_then_assignment_is_auto_rejected() {
         Action action = action("Expired action");
         Change change = teamReviewChangeWith(action);
@@ -71,7 +73,17 @@ class AutoRejectAssignmentTimeoutHandlerTest {
 
         assertThat(action.getStatus()).isEqualTo(ActionStatus.PENDING_ASSIGNMENT);
         verify(changeRepository).save(change);
-        verify(eventPublisher).publishAll(anyList());
+        ArgumentCaptor<List<IDomainEvent>> eventsCaptor = ArgumentCaptor.forClass(List.class);
+        verify(eventPublisher).publishAll(eventsCaptor.capture());
+        assertThat(eventsCaptor.getValue())
+                .filteredOn(TeamLeadAssignmentAutoRejectedEvent.class::isInstance)
+                .singleElement()
+                .satisfies(event -> {
+                    TeamLeadAssignmentAutoRejectedEvent autoRejectedEvent = (TeamLeadAssignmentAutoRejectedEvent) event;
+                    assertThat(autoRejectedEvent.getActionId()).isEqualTo(action.getId());
+                    assertThat(autoRejectedEvent.getTeamLeadId()).isEqualTo(TeamLeadId.of(TEAM_LEAD_ID));
+                    assertThat(autoRejectedEvent.getReason()).contains("48-hour review timeout");
+                });
         ArgumentCaptor<Instant> cutoffCaptor = ArgumentCaptor.forClass(Instant.class);
         verify(findExpiredAssignments).findExpiredAssignments(cutoffCaptor.capture());
         assertThat(cutoffCaptor.getValue()).isBefore(Instant.now().minusSeconds(47 * 60 * 60));

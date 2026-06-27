@@ -502,7 +502,18 @@ public final class Change extends AggregateRoot<UUID> {
      */
     public void autoRejectAssignmentTimeout(UUID actionId, TeamLeadId teamLeadId) {
         requireOneOf("auto reject timeout assignment on action", ChangeStatus.TEAM_REVIEW);
-        findActionOrThrow(actionId).autoRejectTimeoutAssignment(teamLeadId);
+        Action action = findActionOrThrow(actionId);
+        action.autoRejectTimeoutAssignment(teamLeadId);
+        raiseDomainEvents(new TeamLeadAssignmentAutoRejectedEvent(
+                id,
+                key,
+                title,
+                changeLeadId,
+                action.getId(),
+                action.getTitle(),
+                teamLeadId,
+                Action.AUTO_REJECT_TIMEOUT_REASON,
+                Instant.now()));
     }
 
     // =========================================================================

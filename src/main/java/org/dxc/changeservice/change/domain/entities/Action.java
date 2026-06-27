@@ -22,6 +22,7 @@ import java.util.UUID;
  * @author SAADEN Yassin
  */
 public final class Action {
+    static final String AUTO_REJECT_TIMEOUT_REASON = "Auto-rejected: 48-hour review timeout exceeded.";
 
     private final UUID id;
     private final Instant createdAt;
@@ -142,8 +143,7 @@ public final class Action {
                 .orElseThrow(() -> new InvalidAssignmentStateException(
                         "No pending assignment found for team lead id =" + teamLeadId));
 
-        assignment.recordDecision(ReviewDecision.REJECTED,
-                "Auto-rejected: 48-hour review timeout exceeded.");
+        assignment.recordDecision(ReviewDecision.REJECTED, AUTO_REJECT_TIMEOUT_REASON);
         teamLeadAssignments.clearPending(teamLeadId);
         applyDecisionToStatus(ReviewDecision.REJECTED);
     }

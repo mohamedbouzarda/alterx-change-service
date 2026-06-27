@@ -135,6 +135,7 @@ app:
         team-review-started: change.team-review-started.v1
         team-lead-assigned-to-action: change.action.team-lead-assigned.v1
         team-lead-decision-recorded: change.action.team-lead-decision-recorded.v1
+        team-lead-assignment-auto-rejected: change.action.team-lead-assignment-auto-rejected.v1
         team-leads-notification-requested: change.team-leads-notification-requested.v1
         change-submitted-for-outsourcing-review: change.submitted-for-outsourcing-review.v1
         outsourcing-manager-decision-recorded: change.outsourcing-manager-decision-recorded.v1
@@ -153,6 +154,7 @@ app:
         TEAM_REVIEW_STARTED: ${app.kafka.topics.produced.team-review-started}
         TEAM_LEAD_ASSIGNED_TO_ACTION: ${app.kafka.topics.produced.team-lead-assigned-to-action}
         TEAM_LEAD_DECISION_RECORDED: ${app.kafka.topics.produced.team-lead-decision-recorded}
+        TEAM_LEAD_ASSIGNMENT_AUTO_REJECTED: ${app.kafka.topics.produced.team-lead-assignment-auto-rejected}
         TEAM_LEADS_NOTIFICATION_REQUESTED: ${app.kafka.topics.produced.team-leads-notification-requested}
         CHANGE_SUBMITTED_FOR_OUTSOURCING_REVIEW: ${app.kafka.topics.produced.change-submitted-for-outsourcing-review}
         OUTSOURCING_MANAGER_DECISION_RECORDED: ${app.kafka.topics.produced.outsourcing-manager-decision-recorded}
