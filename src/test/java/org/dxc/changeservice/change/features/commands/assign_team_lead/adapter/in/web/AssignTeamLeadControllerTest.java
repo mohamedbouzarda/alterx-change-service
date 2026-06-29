@@ -50,5 +50,25 @@ class AssignTeamLeadControllerTest extends WebAdapterTestSupport {
         assertThat(captor.getValue().actionId()).isEqualTo(actionId);
         assertThat(captor.getValue().changeLeadId()).isEqualTo("change-lead-1");
         assertThat(captor.getValue().teamLeadId()).isEqualTo("team-lead-1");
+        assertThat(captor.getValue().previousAssignmentId()).isNull();
+    }
+
+    @Test
+    void given_replacement_request_when_team_lead_is_assigned_then_previous_assignment_is_forwarded() throws Exception {
+        UUID changeId = UUID.randomUUID();
+        UUID actionId = UUID.randomUUID();
+        UUID previousAssignmentId = UUID.randomUUID();
+
+        mockMvc.perform(post("/api/v1/changes/{changeId}/actions/{actionId}/team-lead-assignment", changeId, actionId)
+                        .with(jwtWithRole("change-lead-1", "CHANGE_LEAD"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsBytes(
+                                new AssignTeamLeadRequest("replacement-team-lead", previousAssignmentId))))
+                .andExpect(status().isNoContent());
+
+        ArgumentCaptor<AssignTeamLeadCommand> captor = ArgumentCaptor.forClass(AssignTeamLeadCommand.class);
+        verify(handler).handle(captor.capture());
+        assertThat(captor.getValue().teamLeadId()).isEqualTo("replacement-team-lead");
+        assertThat(captor.getValue().previousAssignmentId()).isEqualTo(previousAssignmentId);
     }
 }

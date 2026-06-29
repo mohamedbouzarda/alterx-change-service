@@ -31,6 +31,9 @@ public class ReviewAssignmentJpaEntity extends BaseJpaEntity<UUID> {
     @Column(name = "assigned_at", nullable = false, updatable = false)
     private Instant assignedAt;
 
+    @Column(name = "previous_assignment_id", updatable = false)
+    private UUID previousAssignmentId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "review_decision", length = 50)
     private ReviewDecision reviewDecision;

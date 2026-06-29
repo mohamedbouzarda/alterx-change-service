@@ -2,6 +2,7 @@ package org.dxc.changeservice.change.domain.valueobjects;
 
 import org.dxc.changeservice.change.domain.entities.ReviewAssignment;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
+import org.dxc.changeservice.change.domain.exceptions.InvalidAssignmentStateException;
 import org.dxc.changeservice.seedwork.domain.exceptions.DuplicateEntityException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,7 @@ class ReviewAssignmentCollectionTest {
 
         assertThatThrownBy(() -> collection.add(duplicate))
                 .isInstanceOf(DuplicateEntityException.class)
-                .hasMessageContaining("already has a Pending assignment");
+                .hasMessageContaining("already has an active assignment");
     }
 
     @Test
@@ -40,19 +41,21 @@ class ReviewAssignmentCollectionTest {
     }
 
     @Test
-    void given_closed_assignment_when_same_team_lead_is_added_again_then_assignment_is_allowed() {
+    void given_closed_assignment_when_same_team_lead_gets_successor_then_assignment_is_allowed() {
         TeamLeadId teamLeadId = TeamLeadId.of("team-lead-1");
         ReviewAssignment closed = ReviewAssignment.reconstitute(
                 UUID.randomUUID(),
                 teamLeadId,
                 REVIEWED_AT,
+                null,
                 ReviewDecision.REJECTED,
                 REVIEWED_AT,
                 "Rejected"
         );
         ReviewAssignmentCollection collection = ReviewAssignmentCollection.of(List.of(closed));
 
-        collection.add(ReviewAssignment.create(teamLeadId));
+        collection.add(ReviewAssignment.createReplacement(
+                teamLeadId, PreviousAssignmentId.of(closed.getId())));
 
         assertThat(collection.size()).isEqualTo(2);
         assertThat(collection.findPendingByTeamLeadId(teamLeadId)).isPresent();
@@ -95,6 +98,80 @@ class ReviewAssignmentCollectionTest {
 
         assertThatThrownBy(() -> ReviewAssignmentCollection.of(assignments))
                 .isInstanceOf(DuplicateEntityException.class)
-                .hasMessageContaining("more than one pending assignment");
+                .hasMessageContaining("more than one active assignment");
+    }
+
+    @Test
+    void given_persisted_assignments_with_duplicate_id_when_reconstituted_then_duplicate_is_rejected() {
+        UUID assignmentId = UUID.randomUUID();
+        ReviewAssignment first = ReviewAssignment.reconstitute(
+                assignmentId, TeamLeadId.of("team-lead-1"), REVIEWED_AT, null,
+                ReviewDecision.APPROVED, REVIEWED_AT, "Approved");
+        ReviewAssignment duplicate = ReviewAssignment.reconstitute(
+                assignmentId, TeamLeadId.of("team-lead-2"), REVIEWED_AT, null,
+                ReviewDecision.REJECTED, REVIEWED_AT, "Rejected");
+
+        assertThatThrownBy(() -> ReviewAssignmentCollection.of(List.of(first, duplicate)))
+                .isInstanceOf(DuplicateEntityException.class)
+                .hasMessageContaining("ReviewAssignment");
+    }
+
+    @Test
+    void given_pending_assignment_superseded_for_rework_when_reconstituted_then_only_successor_is_pending() {
+        TeamLeadId teamLeadId = TeamLeadId.of("team-lead-1");
+        ReviewAssignment original = ReviewAssignment.create(teamLeadId);
+        ReviewAssignment successor = ReviewAssignment.createReplacement(
+                teamLeadId, PreviousAssignmentId.of(original.getId()));
+
+        ReviewAssignmentCollection collection = ReviewAssignmentCollection.of(
+                List.of(original, successor));
+
+        assertThat(collection.findPendingByTeamLeadId(teamLeadId)).contains(successor);
+        assertThat(collection.activeAssignments()).containsExactly(successor);
+        assertThat(collection.toUnmodifiableList()).containsExactly(original, successor);
+    }
+
+    @Test
+    void given_closed_assignment_when_replacement_is_added_then_lineage_is_preserved() {
+        TeamLeadId originalLead = TeamLeadId.of("team-lead-1");
+        TeamLeadId replacementLead = TeamLeadId.of("team-lead-2");
+        ReviewAssignment original = ReviewAssignment.reconstitute(
+                UUID.randomUUID(), originalLead, REVIEWED_AT, null,
+                ReviewDecision.REJECTED, REVIEWED_AT, "Rejected");
+        ReviewAssignment replacement = ReviewAssignment.createReplacement(
+                replacementLead, PreviousAssignmentId.of(original.getId()));
+        ReviewAssignmentCollection collection = ReviewAssignmentCollection.of(List.of(original));
+
+        collection.add(replacement);
+
+        assertThat(replacement.getPreviousAssignmentId().value()).isEqualTo(original.getId());
+        assertThat(collection.toUnmodifiableList()).containsExactly(original, replacement);
+        assertThat(collection.findPendingByTeamLeadId(replacementLead)).contains(replacement);
+    }
+
+    @Test
+    void given_assignment_already_replaced_when_second_replacement_is_added_then_duplicate_is_rejected() {
+        ReviewAssignment original = ReviewAssignment.reconstitute(
+                UUID.randomUUID(), TeamLeadId.of("team-lead-1"), REVIEWED_AT, null,
+                ReviewDecision.REJECTED, REVIEWED_AT, "Rejected");
+        ReviewAssignmentCollection collection = ReviewAssignmentCollection.of(List.of(original));
+        collection.add(ReviewAssignment.createReplacement(
+                TeamLeadId.of("team-lead-2"), PreviousAssignmentId.of(original.getId())));
+
+        assertThatThrownBy(() -> collection.add(ReviewAssignment.createReplacement(
+                TeamLeadId.of("team-lead-3"), PreviousAssignmentId.of(original.getId()))))
+                .isInstanceOf(DuplicateEntityException.class)
+                .hasMessageContaining("already been replaced");
+    }
+
+    @Test
+    void given_replacement_references_another_action_when_added_then_invalid_value_object_is_thrown() {
+        ReviewAssignmentCollection collection = ReviewAssignmentCollection.empty();
+        ReviewAssignment replacement = ReviewAssignment.createReplacement(
+                TeamLeadId.of("team-lead-2"), PreviousAssignmentId.of(UUID.randomUUID()));
+
+        assertThatThrownBy(() -> collection.add(replacement))
+                .isInstanceOf(InvalidAssignmentStateException.class)
+                .hasMessageContaining("does not belong to this Action");
     }
 }

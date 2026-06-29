@@ -28,5 +28,8 @@ public record ActionSummaryResponse(
         String changeTitle,     // parent Change title for context
         Instant createdAt,
         long assignmentCount,        // total assignments (all history)
-        long pendingAssignmentCount  // currently pending (awaiting decision)
+        long pendingAssignmentCount, // currently pending (awaiting decision)
+        long approvedCount,
+        long reworkRequestedCount,
+        long replacementRequiredCount
 ) {}

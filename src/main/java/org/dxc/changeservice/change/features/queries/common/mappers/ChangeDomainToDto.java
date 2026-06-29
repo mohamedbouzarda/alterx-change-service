@@ -63,22 +63,29 @@ public class ChangeDomainToDto {
                 action.getDescription().value().orElse(null),
                 action.getRollbackPlan().value().orElse(null),
                 action.getStatus().name(),
+                action.hasUnsubmittedChanges(),
                 action.getCreatedAt(),
                 action.getTeamLeadAssignments().stream()
-                        .map(ChangeDomainToDto::toReviewAssignmentResponse)
+                        .map(assignment -> toReviewAssignmentResponse(action, assignment))
                         .toList()
         );
     }
 
 
-    private static ReviewAssignmentResponse toReviewAssignmentResponse(ReviewAssignment reviewAssignment) {
+    private static ReviewAssignmentResponse toReviewAssignmentResponse(Action action,
+                                                                       ReviewAssignment reviewAssignment) {
         return new ReviewAssignmentResponse(
+                reviewAssignment.getId(),
+                reviewAssignment.getPreviousAssignmentId() == null
+                        ? null
+                        : reviewAssignment.getPreviousAssignmentId().value(),
                 reviewAssignment.getTeamLeadId().value(),
                 reviewAssignment.getAssignedAt(),
                 reviewAssignment.getDecisionStatus() != null ? reviewAssignment.getDecisionStatus().name() : null,
                 reviewAssignment.getReviewedAt(),
                 reviewAssignment.getJustification(),
-                reviewAssignment.isPending()
+                reviewAssignment.isPending(),
+                action.isAssignmentActive(reviewAssignment.getId())
         );
     }
 

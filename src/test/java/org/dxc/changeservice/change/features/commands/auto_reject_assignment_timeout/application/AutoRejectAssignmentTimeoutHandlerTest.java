@@ -71,7 +71,8 @@ class AutoRejectAssignmentTimeoutHandlerTest {
 
         handler.handle(null);
 
-        assertThat(action.getStatus()).isEqualTo(ActionStatus.PENDING_ASSIGNMENT);
+        assertThat(action.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
+        assertThat(action.getReplacementRequiredCount()).isEqualTo(1);
         verify(changeRepository).save(change);
         ArgumentCaptor<List<IDomainEvent>> eventsCaptor = ArgumentCaptor.forClass(List.class);
         verify(eventPublisher).publishAll(eventsCaptor.capture());

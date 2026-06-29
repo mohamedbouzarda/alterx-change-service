@@ -25,7 +25,7 @@ class GetChangesAssignedToMeJpaTest extends PostgresJpaAdapterTestSupport {
     private GetChangesAssignedToMeJpa adapter;
 
     @Test
-    void given_team_lead_id_when_find_assigned_changes_then_only_pending_assignments_for_team_lead_are_returned() {
+    void given_team_lead_id_when_find_assigned_changes_then_all_current_assignments_are_returned() {
         UUID matchingChangeId = UUID.randomUUID();
         UUID decidedChangeId = UUID.randomUUID();
         UUID otherTeamChangeId = UUID.randomUUID();
@@ -55,11 +55,9 @@ class GetChangesAssignedToMeJpaTest extends PostgresJpaAdapterTestSupport {
         PageResult<ChangeSummaryProjection> result =
                 adapter.findByAssignedTeamLeadId("team-lead-1", PageQuery.of(0, 20));
 
-        assertThat(result.totalElements()).isEqualTo(1);
-        assertThat(result.content()).singleElement()
-                .satisfies(summary -> {
-                    assertThat(summary.getId()).isEqualTo(matchingChangeId);
-                    assertThat(summary.getActionCount()).isEqualTo(1);
-                });
+        assertThat(result.totalElements()).isEqualTo(2);
+        assertThat(result.content())
+                .extracting(ChangeSummaryProjection::getId)
+                .containsExactly(matchingChangeId, decidedChangeId);
     }
 }

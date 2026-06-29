@@ -3,7 +3,9 @@ package org.dxc.changeservice.change.features.commands.assign_team_lead.applicat
 import org.dxc.changeservice.change.domain.entities.Action;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
+import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
+import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.seedwork.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
@@ -54,6 +56,30 @@ class AssignTeamLeadHandlerTest {
         assertThat(action.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
         assertThat(action.getTeamLeadAssignments()).singleElement().satisfies(assignment ->
                 assertThat(assignment.getTeamLeadId().value()).isEqualTo(TEAM_LEAD_ID));
+        verify(changeRepository).save(change);
+        verify(eventPublisher).publishAll(anyList());
+    }
+
+    @Test
+    void given_rejected_assignment_when_replacement_is_assigned_then_lineage_is_preserved() {
+        Action action = action("Replace reviewer");
+        Change change = teamReviewChangeWith(action);
+        TeamLeadId rejectedTeamLeadId = TeamLeadId.of(TEAM_LEAD_ID);
+        change.assignTeamLeadToAction(action.getId(), rejectedTeamLeadId);
+        change.recordTeamLeadDecisionOnAction(
+                action.getId(), rejectedTeamLeadId, ReviewDecision.REJECTED, "Unavailable");
+        UUID rejectedAssignmentId = action.getTeamLeadAssignments().getFirst().getId();
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+
+        handler.handle(new AssignTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), "replacement-team-lead",
+                rejectedAssignmentId));
+
+        assertThat(action.getTeamLeadAssignments()).hasSize(2);
+        assertThat(action.getTeamLeadAssignments().get(1)).satisfies(replacement -> {
+            assertThat(replacement.getTeamLeadId()).isEqualTo(TeamLeadId.of("replacement-team-lead"));
+            assertThat(replacement.getPreviousAssignmentId().value()).isEqualTo(rejectedAssignmentId);
+        });
         verify(changeRepository).save(change);
         verify(eventPublisher).publishAll(anyList());
     }

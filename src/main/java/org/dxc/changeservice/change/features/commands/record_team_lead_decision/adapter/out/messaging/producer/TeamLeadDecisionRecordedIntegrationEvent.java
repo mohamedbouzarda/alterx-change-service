@@ -51,6 +51,8 @@ public record TeamLeadDecisionRecordedIntegrationEvent(
         String changeLeadId,
         UUID actionId,
         String actionTitle,
+        UUID assignmentId,
+        String resultingActionStatus,
         String teamLeadId,
         String decision,
         String justification,
@@ -72,6 +74,8 @@ public record TeamLeadDecisionRecordedIntegrationEvent(
                 .changeLeadId(event.getChangeLeadId().value())
                 .actionId(event.getActionId())
                 .actionTitle(event.getActionTitle().value())
+                .assignmentId(event.getAssignmentId())
+                .resultingActionStatus(event.getResultingActionStatus().name())
                 .teamLeadId(event.getTeamLeadId().value())
                 .decision(event.getDecision().name())
                 .justification(event.getJustification())

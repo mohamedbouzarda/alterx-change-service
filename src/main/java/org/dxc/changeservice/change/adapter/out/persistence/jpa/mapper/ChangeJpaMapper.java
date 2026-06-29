@@ -63,6 +63,7 @@ public final class ChangeJpaMapper {
                 .description(domainAction.getDescription().value().orElse(null))
                 .rollbackPlan(domainAction.getRollbackPlan().value().orElse(null))
                 .status(domainAction.getStatus())
+                .unsubmittedChanges(domainAction.hasUnsubmittedChanges())
                 .createdAt(domainAction.getCreatedAt())
                 .build();
 
@@ -84,6 +85,9 @@ public final class ChangeJpaMapper {
                 .action(parentAction)
                 .teamLeadId(domain.getTeamLeadId().value())
                 .assignedAt(domain.getAssignedAt())
+                .previousAssignmentId(domain.getPreviousAssignmentId() == null
+                        ? null
+                        : domain.getPreviousAssignmentId().value())
                 .reviewDecision(domain.getDecisionStatus())
                 .reviewedAt(domain.getReviewedAt())
                 .justification(domain.getJustification())

@@ -9,6 +9,7 @@ import java.util.UUID;
  * @param changeLeadId Change Lead identifier
  * @param actionId action identifier
  * @param teamLeadId Team Lead identifier
+ * @param previousAssignmentId rejected assignment to replace, or {@code null} for an initial assignment
  * @author SAADEN Yassin
  *
  */
@@ -16,5 +17,14 @@ public record AssignTeamLeadCommand(
         UUID changeId,
         String changeLeadId,
         UUID actionId,
-        String teamLeadId) {
+        String teamLeadId,
+        UUID previousAssignmentId) {
+
+    /** Creates a command for an initial assignment. */
+    public AssignTeamLeadCommand(UUID changeId,
+                                 String changeLeadId,
+                                 UUID actionId,
+                                 String teamLeadId) {
+        this(changeId, changeLeadId, actionId, teamLeadId, null);
+    }
 }

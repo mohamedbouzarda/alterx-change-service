@@ -81,7 +81,8 @@ public class AssignTeamLeadController {
                 changeId,
                 changeLeadId,
                 actionId,
-                request.teamLeadId()));
+                request.teamLeadId(),
+                request.previousAssignmentId()));
         return ResponseEntity.noContent().build();
     }
 }

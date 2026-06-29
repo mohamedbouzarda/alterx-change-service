@@ -34,6 +34,8 @@ class FindExpiredAssignmentsJpaTest extends PostgresJpaAdapterTestSupport {
         UUID decidedActionId = UUID.randomUUID();
         UUID wrongStatusChangeId = UUID.randomUUID();
         UUID wrongStatusActionId = UUID.randomUUID();
+        UUID reworkedChangeId = UUID.randomUUID();
+        UUID reworkedActionId = UUID.randomUUID();
         insertChange(matchingChangeId, "CHG-202605-0001", "Expired change", ChangeStatus.TEAM_REVIEW,
                 "lead-1", Instant.parse("2026-05-24T07:00:00Z"));
         insertChange(freshChangeId, "CHG-202605-0002", "Fresh change", ChangeStatus.TEAM_REVIEW,
@@ -42,6 +44,8 @@ class FindExpiredAssignmentsJpaTest extends PostgresJpaAdapterTestSupport {
                 "lead-1", Instant.parse("2026-05-24T07:00:00Z"));
         insertChange(wrongStatusChangeId, "CHG-202605-0004", "Wrong status change", ChangeStatus.DRAFT,
                 "lead-1", Instant.parse("2026-05-24T07:00:00Z"));
+        insertChange(reworkedChangeId, "CHG-202605-0005", "Reworked change", ChangeStatus.TEAM_REVIEW,
+                "lead-1", Instant.parse("2026-05-24T07:00:00Z"));
         insertAction(matchingActionId, matchingChangeId, "Expired action", ActionStatus.IN_REVIEW,
                 Instant.parse("2026-05-24T07:10:00Z"));
         insertAction(freshActionId, freshChangeId, "Fresh action", ActionStatus.IN_REVIEW,
@@ -49,6 +53,8 @@ class FindExpiredAssignmentsJpaTest extends PostgresJpaAdapterTestSupport {
         insertAction(decidedActionId, decidedChangeId, "Decided action", ActionStatus.IN_REVIEW,
                 Instant.parse("2026-05-24T07:10:00Z"));
         insertAction(wrongStatusActionId, wrongStatusChangeId, "Wrong status action", ActionStatus.IN_REVIEW,
+                Instant.parse("2026-05-24T07:10:00Z"));
+        insertAction(reworkedActionId, reworkedChangeId, "Reworked action", ActionStatus.IN_REVIEW,
                 Instant.parse("2026-05-24T07:10:00Z"));
         insertReviewAssignment(UUID.randomUUID(), matchingActionId, "team-lead-1",
                 Instant.parse("2026-05-23T08:00:00Z"), null, null);
@@ -59,6 +65,11 @@ class FindExpiredAssignmentsJpaTest extends PostgresJpaAdapterTestSupport {
                 Instant.parse("2026-05-23T09:00:00Z"));
         insertReviewAssignment(UUID.randomUUID(), wrongStatusActionId, "team-lead-1",
                 Instant.parse("2026-05-23T08:00:00Z"), null, null);
+        UUID supersededAssignmentId = UUID.randomUUID();
+        insertReviewAssignment(supersededAssignmentId, reworkedActionId, "team-lead-rework",
+                Instant.parse("2026-05-23T08:00:00Z"), null, null);
+        insertReviewAssignment(UUID.randomUUID(), reworkedActionId, "team-lead-rework",
+                Instant.parse("2026-05-25T08:00:00Z"), supersededAssignmentId, null, null);
 
         List<ExpiredAssignment> assignments = adapter.findExpiredAssignments(cutoff);
 

@@ -1,15 +1,20 @@
 package org.dxc.changeservice.change.domain.valueobjects;
 
 import org.dxc.changeservice.change.domain.entities.ReviewAssignment;
+import org.dxc.changeservice.change.domain.enums.ReviewDecision;
+import org.dxc.changeservice.change.domain.exceptions.InvalidAssignmentStateException;
 import org.dxc.changeservice.seedwork.domain.exceptions.DuplicateEntityException;
 import org.dxc.changeservice.seedwork.domain.exceptions.InvalidValueObjectException;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * First-class collection for {@link ReviewAssignment} history.
@@ -22,19 +27,8 @@ import java.util.Optional;
  *       intentional rework cycle.</li>
  * </ul>
  * <p>
- * Optimization: dual-structure approach.
- * <ul>
- *   <li>{@code assignments}: full insertion-ordered assignment history.</li>
- *   <li>{@code pendingIndex}: current pending assignment by Team Lead.</li>
- * </ul>
- * <p>
- * Operation costs:
- * <ul>
- *   <li>{@link #add(ReviewAssignment)}: O(1) pending check.</li>
- *   <li>{@link #findPendingByTeamLeadId(TeamLeadId)}: O(1) map lookup.</li>
- *   <li>{@link #clearPending(TeamLeadId)}: O(1) map removal.</li>
- *   <li>{@link #toUnmodifiableList()}: O(n) defensive read view.</li>
- * </ul>
+ * The collection keeps the complete audit history plus indexes used to locate
+ * pending assignments and replacement links.
  * <p>
  * Index contract: {@code Action} must call {@link #clearPending(TeamLeadId)}
  * immediately after recording a decision on any assignment. This keeps the
@@ -56,10 +50,15 @@ public final class ReviewAssignmentCollection {
      */
     private final Map<TeamLeadId, ReviewAssignment> pendingIndex;
 
+    /** Previous assignment ID to its single replacing assignment. */
+    private final Map<PreviousAssignmentId, ReviewAssignment> replacementIndex;
+
     private ReviewAssignmentCollection(List<ReviewAssignment> assignments,
-                                       Map<TeamLeadId, ReviewAssignment> pendingIndex) {
+                                       Map<TeamLeadId, ReviewAssignment> pendingIndex,
+                                       Map<PreviousAssignmentId, ReviewAssignment> replacementIndex) {
         this.assignments = assignments;
         this.pendingIndex = pendingIndex;
+        this.replacementIndex = replacementIndex;
     }
 
     /**
@@ -68,7 +67,7 @@ public final class ReviewAssignmentCollection {
      * @return empty collection
      */
     public static ReviewAssignmentCollection empty() {
-        return new ReviewAssignmentCollection(new ArrayList<>(), new HashMap<>());
+        return new ReviewAssignmentCollection(new ArrayList<>(), new HashMap<>(), new HashMap<>());
     }
 
     /**
@@ -76,28 +75,14 @@ public final class ReviewAssignmentCollection {
      * Called exclusively by the infrastructure mapper.
      */
     public static ReviewAssignmentCollection of(List<ReviewAssignment> assignments) {
-        if (assignments == null) {
-            throw new InvalidValueObjectException(
-                    "Assignment list must not be null.");
-        }
+        requireAssignmentList(assignments);
         List<ReviewAssignment> copy = new ArrayList<>(assignments);
-        Map<TeamLeadId, ReviewAssignment> index = new HashMap<>();
-
-        for (ReviewAssignment assignment : copy) {
-            if (assignment.isPending()) {
-                TeamLeadId teamLeadId = assignment.getTeamLeadId();
-
-                if (index.containsKey(teamLeadId)) {
-                    throw new DuplicateEntityException(
-                            "Invalid persisted state: team lead [" + teamLeadId +
-                                    "] has more than one pending assignment on the same Action."
-                    );
-                }
-
-                index.put(teamLeadId, assignment);
-            }
-        }
-        return new ReviewAssignmentCollection(copy, index);
+        Set<UUID> assignmentIds = collectUniqueAssignmentIds(copy);
+        Map<PreviousAssignmentId, ReviewAssignment> replacements =
+                buildReplacementIndex(copy, assignmentIds);
+        List<ReviewAssignment> active = activeAssignmentsFrom(copy, replacements);
+        validateUniqueActiveTeamLeads(active);
+        return new ReviewAssignmentCollection(copy, pendingIndexFrom(active), replacements);
     }
 
     // -------------------------------------------------------------------------
@@ -107,21 +92,17 @@ public final class ReviewAssignmentCollection {
     /**
      * Adds a new assignment.
      * <p>
-     * O(1) duplicate guard via pendingIndex.
-     * Throws DuplicateEntityException if the team lead already has a Pending assignment.
+     * All validation completes before the history and indexes are mutated.
      */
     public void add(ReviewAssignment assignment) {
-        if (assignment == null) throw new InvalidValueObjectException(
-                "ReviewAssignment assignment must not be null.");
-        TeamLeadId teamLeadId = assignment.getTeamLeadId();
-        if (pendingIndex.containsKey(teamLeadId)) throw new DuplicateEntityException(
-                "Team lead [" + teamLeadId.value() + "] already has a Pending "
-                        + "assignment on this Action and cannot be assigned again until a "
-                        + "decision is recorded.");
+        requireAssignment(assignment);
+        PreviousAssignmentId previousAssignmentId = assignment.getPreviousAssignmentId();
+        requireTeamLeadAvailable(assignment.getTeamLeadId(), previousAssignmentId);
+        validatePreviousAssignment(previousAssignmentId);
         assignments.add(assignment);
         pendingIndex.put(assignment.getTeamLeadId(), assignment);
+        indexReplacement(previousAssignmentId, assignment);
     }
-
 
     /**
      * Removes the pending index entry for this team lead.
@@ -146,6 +127,77 @@ public final class ReviewAssignmentCollection {
      */
     public Optional<ReviewAssignment> findPendingByTeamLeadId(TeamLeadId teamLeadId) {
         return Optional.ofNullable(pendingIndex.get(teamLeadId));
+    }
+
+    /**
+     * Finds an assignment in this Action's history by its identifier.
+     *
+     * @param assignmentId assignment identifier
+     * @return matching historical assignment, if present
+     */
+    public Optional<ReviewAssignment> findById(PreviousAssignmentId assignmentId) {
+        return assignments.stream()
+                .filter(assignment -> assignment.getId().equals(assignmentId.value()))
+                .findFirst();
+    }
+
+    /** Returns the current leaf assignments, excluding superseded history. */
+    public List<ReviewAssignment> activeAssignments() {
+        return assignments.stream()
+                .filter(assignment -> !replacementIndex.containsKey(
+                        PreviousAssignmentId.of(assignment.getId())))
+                .toList();
+    }
+
+    /** Indicates whether every current assignment approved. */
+    public boolean allActiveAssignmentsApproved() {
+        List<ReviewAssignment> active = activeAssignments();
+        return !active.isEmpty() && active.stream()
+                .allMatch(assignment -> assignment.getDecisionStatus() == ReviewDecision.APPROVED);
+    }
+
+    /** Indicates whether a current assignment requested content rework. */
+    public boolean hasActiveReworkRequest() {
+        return activeAssignments().stream()
+                .anyMatch(assignment -> assignment.getDecisionStatus() == ReviewDecision.REQUEST_REWORK);
+    }
+
+    /** Indicates whether a Team Lead has a current approved assignment. */
+    public boolean hasActiveApprovalFor(TeamLeadId teamLeadId) {
+        return activeAssignments().stream()
+                .anyMatch(assignment -> assignment.getTeamLeadId().equals(teamLeadId)
+                        && assignment.getDecisionStatus() == ReviewDecision.APPROVED);
+    }
+
+    /** Returns whether the supplied historical assignment is a current leaf. */
+    public boolean isActive(UUID assignmentId) {
+        return !replacementIndex.containsKey(PreviousAssignmentId.of(assignmentId));
+    }
+
+    /** Number of current assignments awaiting a decision. */
+    public long pendingActiveCount() {
+        return activeAssignments().stream().filter(ReviewAssignment::isPending).count();
+    }
+
+    /** Number of current assignments approved for the current revision. */
+    public long approvedActiveCount() {
+        return activeAssignments().stream()
+                .filter(assignment -> assignment.getDecisionStatus() == ReviewDecision.APPROVED)
+                .count();
+    }
+
+    /** Number of current assignments requesting content changes. */
+    public long reworkRequestedActiveCount() {
+        return activeAssignments().stream()
+                .filter(assignment -> assignment.getDecisionStatus() == ReviewDecision.REQUEST_REWORK)
+                .count();
+    }
+
+    /** Number of rejected current reviewer slots requiring replacement. */
+    public long replacementRequiredCount() {
+        return activeAssignments().stream()
+                .filter(assignment -> assignment.getDecisionStatus() == ReviewDecision.REJECTED)
+                .count();
     }
 
 
@@ -174,5 +226,114 @@ public final class ReviewAssignmentCollection {
      */
     public boolean isEmpty() {
         return assignments.isEmpty();
+    }
+
+    private static void indexReplacement(ReviewAssignment assignment,
+                                         Set<UUID> assignmentIds,
+                                         Map<PreviousAssignmentId, ReviewAssignment> replacements) {
+        PreviousAssignmentId previousAssignmentId = assignment.getPreviousAssignmentId();
+        if (previousAssignmentId == null) return;
+        if (!assignmentIds.contains(previousAssignmentId.value()))
+            throw new InvalidAssignmentStateException(
+                    "Previous assignment [" + previousAssignmentId + "] does not belong to this Action.");
+        if (replacements.put(previousAssignmentId, assignment) != null)
+            throw new DuplicateEntityException(
+                    "Review assignment [" + previousAssignmentId + "] has more than one replacement.");
+    }
+
+    private static void requireAssignmentList(List<ReviewAssignment> assignments) {
+        if (assignments == null)
+            throw new InvalidValueObjectException("Assignment list must not be null.");
+    }
+
+    private static void requireAssignment(ReviewAssignment assignment) {
+        if (assignment == null)
+            throw new InvalidValueObjectException("ReviewAssignment assignment must not be null.");
+    }
+
+    private static Set<UUID> collectUniqueAssignmentIds(List<ReviewAssignment> assignments) {
+        Set<UUID> assignmentIds = new HashSet<>();
+        assignments.forEach(assignment -> addUniqueAssignmentId(assignment, assignmentIds));
+        return assignmentIds;
+    }
+
+    private static void addUniqueAssignmentId(ReviewAssignment assignment,
+                                              Set<UUID> assignmentIds) {
+        requireAssignment(assignment);
+        if (!assignmentIds.add(assignment.getId()))
+            throw new DuplicateEntityException("ReviewAssignment", assignment.getId());
+    }
+
+    private static Map<PreviousAssignmentId, ReviewAssignment> buildReplacementIndex(
+            List<ReviewAssignment> assignments,
+            Set<UUID> assignmentIds) {
+        Map<PreviousAssignmentId, ReviewAssignment> replacements = new HashMap<>();
+        assignments.forEach(assignment ->
+                indexReplacement(assignment, assignmentIds, replacements));
+        return replacements;
+    }
+
+    private static List<ReviewAssignment> activeAssignmentsFrom(
+            List<ReviewAssignment> assignments,
+            Map<PreviousAssignmentId, ReviewAssignment> replacements) {
+        return assignments.stream()
+                .filter(assignment -> !replacements.containsKey(
+                        PreviousAssignmentId.of(assignment.getId())))
+                .toList();
+    }
+
+    private static void validateUniqueActiveTeamLeads(List<ReviewAssignment> active) {
+        Set<TeamLeadId> teamLeadIds = new HashSet<>();
+        active.forEach(assignment -> addUniqueTeamLeadId(assignment, teamLeadIds));
+    }
+
+    private static void addUniqueTeamLeadId(ReviewAssignment assignment,
+                                            Set<TeamLeadId> teamLeadIds) {
+        if (!teamLeadIds.add(assignment.getTeamLeadId()))
+            throw new DuplicateEntityException(
+                    "Invalid persisted state: team lead [" + assignment.getTeamLeadId()
+                            + "] has more than one active assignment on the same Action.");
+    }
+
+    private static Map<TeamLeadId, ReviewAssignment> pendingIndexFrom(
+            List<ReviewAssignment> active) {
+        Map<TeamLeadId, ReviewAssignment> pending = new HashMap<>();
+        active.stream()
+                .filter(ReviewAssignment::isPending)
+                .forEach(assignment -> pending.put(assignment.getTeamLeadId(), assignment));
+        return pending;
+    }
+
+    private void requireTeamLeadAvailable(TeamLeadId teamLeadId,
+                                          PreviousAssignmentId previousAssignmentId) {
+        boolean alreadyActive = activeAssignments().stream()
+                .filter(active -> !isReplacedAssignment(active, previousAssignmentId))
+                .anyMatch(active -> active.getTeamLeadId().equals(teamLeadId));
+        if (alreadyActive)
+            throw new DuplicateEntityException(
+                    "Team lead [" + teamLeadId.value()
+                            + "] already has an active assignment on this Action.");
+    }
+
+    private boolean isReplacedAssignment(ReviewAssignment active,
+                                         PreviousAssignmentId previousAssignmentId) {
+        return previousAssignmentId != null
+                && active.getId().equals(previousAssignmentId.value());
+    }
+
+    private void validatePreviousAssignment(PreviousAssignmentId previousAssignmentId) {
+        if (previousAssignmentId == null) return;
+        if (findById(previousAssignmentId).isEmpty())
+            throw new InvalidAssignmentStateException(
+                    "Previous assignment [" + previousAssignmentId + "] does not belong to this Action.");
+        if (replacementIndex.containsKey(previousAssignmentId))
+            throw new DuplicateEntityException(
+                    "Review assignment [" + previousAssignmentId + "] has already been replaced.");
+    }
+
+    private void indexReplacement(PreviousAssignmentId previousAssignmentId,
+                                  ReviewAssignment assignment) {
+        if (previousAssignmentId != null)
+            replacementIndex.put(previousAssignmentId, assignment);
     }
 }

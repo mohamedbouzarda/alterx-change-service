@@ -26,6 +26,8 @@ public class ReviewAssignmentProjectionToDto {
             ReviewAssignmentSummaryProjection projection) {
         return new ReviewAssignmentSummaryResponse(
                 projection.getId(),
+                projection.getPreviousAssignmentId(),
+                projection.getActive(),
                 projection.getActionId(),
                 projection.getActionTitle(),
                 projection.getChangeId(),

@@ -27,7 +27,10 @@ public record TeamLeadAssignedToActionIntegrationEvent(
         UUID changeId,
         String changeKey,
         UUID actionId,
+        UUID assignmentId,
+        UUID previousAssignmentId,
         String teamLeadId,
+        String assignmentReason,
         Instant occurredOn
 ) {
     /**
@@ -42,7 +45,10 @@ public record TeamLeadAssignedToActionIntegrationEvent(
                 .changeId(UUID.fromString(teamLeadAssignedToActionEvent.getAggregateRootId().toString()))
                 .changeKey(teamLeadAssignedToActionEvent.getChangeKey().value())
                 .actionId(teamLeadAssignedToActionEvent.getActionId())
+                .assignmentId(teamLeadAssignedToActionEvent.getAssignmentId())
+                .previousAssignmentId(teamLeadAssignedToActionEvent.getPreviousAssignmentId())
                 .teamLeadId(teamLeadAssignedToActionEvent.getTeamLeadId().value())
+                .assignmentReason(teamLeadAssignedToActionEvent.getAssignmentReason().name())
                 .occurredOn(teamLeadAssignedToActionEvent.getOccurredOn())
                 .build();
     }

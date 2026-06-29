@@ -20,6 +20,11 @@ public interface IReviewAssignmentJpaRepository
     @Query("""
             SELECT
                 ra.id                        AS id,
+                ra.previousAssignmentId      AS previousAssignmentId,
+                CASE WHEN EXISTS (
+                    SELECT successor.id FROM ReviewAssignmentJpaEntity successor
+                    WHERE successor.previousAssignmentId = ra.id
+                ) THEN false ELSE true END   AS active,
                 ra.action.id                 AS actionId,
                 ra.action.title              AS actionTitle,
                 ra.action.change.id          AS changeId,

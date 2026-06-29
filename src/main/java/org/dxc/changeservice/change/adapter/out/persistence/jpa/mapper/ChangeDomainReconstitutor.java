@@ -15,6 +15,7 @@ import org.dxc.changeservice.change.domain.valueobjects.AttachmentCollection;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Description;
+import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
 import org.dxc.changeservice.change.domain.valueobjects.ReviewAssignmentCollection;
 import org.dxc.changeservice.change.domain.valueobjects.RollbackPlan;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
@@ -74,6 +75,7 @@ public final class ChangeDomainReconstitutor {
                         ? RollbackPlan.required(jpa.getRollbackPlan())
                         : RollbackPlan.empty(),
                 jpa.getStatus(),
+                jpa.isUnsubmittedChanges(),
                 buildAssignmentCollection(jpa),
                 jpa.getCreatedAt()
         );
@@ -95,6 +97,9 @@ public final class ChangeDomainReconstitutor {
                 jpa.getId(),
                 TeamLeadId.of(jpa.getTeamLeadId()),
                 jpa.getAssignedAt(),
+                jpa.getPreviousAssignmentId() == null
+                        ? null
+                        : PreviousAssignmentId.of(jpa.getPreviousAssignmentId()),
                 jpa.getReviewDecision(),
                 jpa.getReviewedAt(),
                 jpa.getJustification()

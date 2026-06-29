@@ -23,6 +23,8 @@ import java.util.UUID;
  */
 public record ReviewAssignmentSummaryResponse(
         UUID    id,
+        UUID    previousAssignmentId,
+        boolean active,
         UUID    actionId,
         String  actionTitle,
         UUID    changeId,

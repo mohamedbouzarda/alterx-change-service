@@ -1,6 +1,7 @@
 package org.dxc.changeservice.change.domain.entities;
 
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
+import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.seedwork.domain.exceptions.InvalidEntityStateTransitionException;
 
@@ -18,15 +19,18 @@ public final class ReviewAssignment {
     private final UUID id;
     private final TeamLeadId teamLeadId;
     private final Instant assignedAt;
+    private final PreviousAssignmentId previousAssignmentId;
 
     private ReviewDecision reviewDecision;
     private Instant reviewedAt;         // null until decision is recorded
     private String justification;       // null until decision is recorded
 
-    private ReviewAssignment(TeamLeadId teamLeadId) {
+    private ReviewAssignment(TeamLeadId teamLeadId,
+                             PreviousAssignmentId previousAssignmentId) {
         this.id = UUID.randomUUID();
         this.teamLeadId = teamLeadId;
         this.assignedAt = Instant.now();
+        this.previousAssignmentId = previousAssignmentId;
         this.reviewDecision = null;
     }
 
@@ -36,41 +40,35 @@ public final class ReviewAssignment {
     private ReviewAssignment(UUID id,
                              TeamLeadId teamLeadId,
                              Instant assignedAt,
+                             PreviousAssignmentId previousAssignmentId,
                              ReviewDecision reviewDecision,
                              Instant reviewedAt,
                              String justification) {
         this.id = id;
         this.teamLeadId = teamLeadId;
         this.assignedAt = assignedAt;
+        this.previousAssignmentId = previousAssignmentId;
         this.reviewDecision = reviewDecision;
         this.reviewedAt = reviewedAt;
         this.justification = justification;
     }
 
-    /**
-     * Creates a pending review assignment for a Team Lead.
-     *
-     * @param teamLeadId assigned Team Lead identifier
-     * @return pending review assignment
-     */
+    /** Creates a pending assignment. */
     public static ReviewAssignment create(TeamLeadId teamLeadId) {
-        return new ReviewAssignment(teamLeadId);
+        return new ReviewAssignment(teamLeadId, null);
     }
 
-    /**
-     * Reconstitutes a review assignment from persistence without changing state.
-     *
-     * @param id assignment identifier
-     * @param teamLeadId assigned Team Lead identifier
-     * @param assignedAt assignment timestamp
-     * @param reviewDecision recorded decision, or {@code null} if pending
-     * @param reviewedAt review timestamp, or {@code null} if pending
-     * @param justification decision justification, or {@code null} if pending
-     * @return reconstituted assignment
-     */
+    /** Creates a successor assignment. */
+    public static ReviewAssignment createReplacement(TeamLeadId teamLeadId,
+                                                     PreviousAssignmentId previousAssignmentId) {
+        return new ReviewAssignment(teamLeadId, previousAssignmentId);
+    }
+
+    /** Reconstitutes the complete persisted assignment state without changing it. */
     public static ReviewAssignment reconstitute(UUID id,
                                                 TeamLeadId teamLeadId,
                                                 Instant assignedAt,
+                                                PreviousAssignmentId previousAssignmentId,
                                                 ReviewDecision reviewDecision,
                                                 Instant reviewedAt,
                                                 String justification) {
@@ -78,6 +76,7 @@ public final class ReviewAssignment {
                 id,
                 teamLeadId,
                 assignedAt,
+                previousAssignmentId,
                 reviewDecision,
                 reviewedAt,
                 justification);
@@ -85,20 +84,16 @@ public final class ReviewAssignment {
 
     // -------------------------------------------------------------------------
 
-    // -------------------------------------------------------------------------
-
     /**
      * Record the team lead's review decision. Idempotent guard prevents double-recording.
      */
     void recordDecision(ReviewDecision decision, String justification) {
-        if (this.reviewDecision != null) {
+        if (this.reviewDecision != null)
             throw new InvalidEntityStateTransitionException(
                     "Decision already recorded for team lead id =" + teamLeadId
                             + ". Current status: " + this.reviewDecision);
-        }
-        if (decision == null) {
+        if (decision == null)
             throw new InvalidEntityStateTransitionException("Cannot explicitly record a null decision.");
-        }
         this.reviewDecision = decision;
         this.reviewedAt = Instant.now();
         this.justification = justification;
@@ -134,6 +129,15 @@ public final class ReviewAssignment {
      */
     public Instant getAssignedAt() {
         return assignedAt;
+    }
+
+    /**
+     * Returns the assignment superseded by this review attempt.
+     *
+     * @return previous assignment identifier, or {@code null} for an initial assignment
+     */
+    public PreviousAssignmentId getPreviousAssignmentId() {
+        return previousAssignmentId;
     }
 
     /**

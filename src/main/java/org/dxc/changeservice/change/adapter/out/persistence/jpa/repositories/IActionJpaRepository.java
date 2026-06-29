@@ -32,7 +32,24 @@ public interface IActionJpaRepository
                  WHERE ra.action = a)                       AS assignmentCount,
                 (SELECT COUNT(ra) FROM ReviewAssignmentJpaEntity ra
                  WHERE ra.action = a
-                   AND ra.reviewDecision IS NULL)           AS pendingAssignmentCount
+                   AND ra.reviewDecision IS NULL
+                   AND NOT EXISTS (SELECT successor.id FROM ReviewAssignmentJpaEntity successor
+                                   WHERE successor.previousAssignmentId = ra.id)) AS pendingAssignmentCount,
+                (SELECT COUNT(ra) FROM ReviewAssignmentJpaEntity ra
+                 WHERE ra.action = a
+                   AND ra.reviewDecision = org.dxc.changeservice.change.domain.enums.ReviewDecision.APPROVED
+                   AND NOT EXISTS (SELECT successor.id FROM ReviewAssignmentJpaEntity successor
+                                   WHERE successor.previousAssignmentId = ra.id)) AS approvedCount,
+                (SELECT COUNT(ra) FROM ReviewAssignmentJpaEntity ra
+                 WHERE ra.action = a
+                   AND ra.reviewDecision = org.dxc.changeservice.change.domain.enums.ReviewDecision.REQUEST_REWORK
+                   AND NOT EXISTS (SELECT successor.id FROM ReviewAssignmentJpaEntity successor
+                                   WHERE successor.previousAssignmentId = ra.id)) AS reworkRequestedCount,
+                (SELECT COUNT(ra) FROM ReviewAssignmentJpaEntity ra
+                 WHERE ra.action = a
+                   AND ra.reviewDecision = org.dxc.changeservice.change.domain.enums.ReviewDecision.REJECTED
+                   AND NOT EXISTS (SELECT successor.id FROM ReviewAssignmentJpaEntity successor
+                                   WHERE successor.previousAssignmentId = ra.id)) AS replacementRequiredCount
             FROM ActionJpaEntity a
             WHERE a.id IN :ids
             """)

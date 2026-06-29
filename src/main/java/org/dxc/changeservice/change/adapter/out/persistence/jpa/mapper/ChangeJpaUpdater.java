@@ -58,6 +58,7 @@ public final class ChangeJpaUpdater {
         jpaAction.setDescription(domainAction.getDescription().value().orElse(null));
         jpaAction.setRollbackPlan(domainAction.getRollbackPlan().value().orElse(null));
         jpaAction.setStatus(domainAction.getStatus());
+        jpaAction.setUnsubmittedChanges(domainAction.hasUnsubmittedChanges());
 
         CollectionSynchronizer.synchronize(
                 jpaAction.getReviewAssignments(),

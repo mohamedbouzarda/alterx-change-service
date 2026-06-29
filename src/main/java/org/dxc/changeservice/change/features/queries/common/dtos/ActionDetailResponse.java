@@ -23,6 +23,7 @@ public record ActionDetailResponse(
         String description,
         String rollbackPlan,
         String status,
+        boolean unsubmittedChanges,
         Instant createdAt,
         List<ReviewAssignmentResponse> teamLeadAssignments
 ) {}

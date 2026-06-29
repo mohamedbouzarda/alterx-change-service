@@ -1,6 +1,7 @@
 package org.dxc.changeservice.change.features.commands.record_team_lead_decision.adapter.in.web;
 
 import jakarta.annotation.security.RolesAllowed;
+import jakarta.validation.Valid;
 import org.dxc.changeservice.change.features.commands.record_team_lead_decision.application.RecordTeamLeadDecisionCommand;
 import org.dxc.changeservice.change.features.commands.record_team_lead_decision.application.port.in.IRecordTeamLeadDecisionHandler;
 import org.springframework.http.ResponseEntity;
@@ -74,7 +75,7 @@ public class RecordTeamLeadDecisionController {
     @PostMapping("/{changeId}/actions/{actionId}/team-lead-decision")
     public ResponseEntity<Void> recordDecision(@PathVariable UUID changeId,
                                                @PathVariable UUID actionId,
-                                               @RequestBody RecordTeamLeadDecisionRequest request,
+                                               @Valid @RequestBody RecordTeamLeadDecisionRequest request,
                                                @AuthenticationPrincipal Jwt jwt) {
         String teamLeadId = jwt.getSubject();
         recordTeamLeadDecisionHandler.handle(new RecordTeamLeadDecisionCommand(

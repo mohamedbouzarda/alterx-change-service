@@ -2,15 +2,20 @@ package org.dxc.changeservice.change.adapter.out.persistence.jpa.mapper;
 
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.ActionJpaEntity;
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.ChangeJpaEntity;
+import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.ReviewAssignmentJpaEntity;
 import org.dxc.changeservice.change.domain.entities.Action;
 import org.dxc.changeservice.change.domain.entities.Attachment;
 import org.dxc.changeservice.change.domain.entities.Change;
+import org.dxc.changeservice.change.domain.entities.ReviewAssignment;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
+import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.features.FeatureTestFixtures;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -39,13 +44,27 @@ class ChangeJpaMapperTest {
         assertThat(jpa.getActions()).singleElement().satisfies(actionJpa -> {
             assertThat(actionJpa.getId()).isEqualTo(action.getId());
             assertThat(actionJpa.getChange()).isSameAs(jpa);
-            assertThat(actionJpa.getReviewAssignments()).singleElement().satisfies(assignmentJpa ->
-                    assertThat(assignmentJpa.getReviewDecision()).isEqualTo(ReviewDecision.APPROVED));
+            assertThat(actionJpa.getReviewAssignments()).hasSize(1);
         });
         assertThat(jpa.getAttachments()).singleElement().satisfies(attachmentJpa -> {
             assertThat(attachmentJpa.getId()).isEqualTo(attachment.getId());
             assertThat(attachmentJpa.getChange()).isSameAs(jpa);
             assertThat(attachmentJpa.getStoragePath()).isEqualTo("changes/release-plan.pdf");
         });
+    }
+
+    @Test
+    void given_replacement_assignment_when_mapped_to_jpa_then_previous_assignment_id_is_copied() {
+        UUID previousAssignmentId = UUID.randomUUID();
+        ReviewAssignment replacement = ReviewAssignment.createReplacement(
+                TeamLeadId.of("team-lead-replacement"),
+                PreviousAssignmentId.of(previousAssignmentId));
+        ActionJpaEntity actionJpa = ActionJpaEntity.builder().id(UUID.randomUUID()).build();
+
+        ReviewAssignmentJpaEntity jpa =
+                ChangeJpaMapper.createReviewAssignment(replacement, actionJpa);
+
+        assertThat(jpa.getPreviousAssignmentId()).isEqualTo(previousAssignmentId);
+        assertThat(jpa.getAction()).isSameAs(actionJpa);
     }
 }

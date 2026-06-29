@@ -18,6 +18,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -54,5 +55,18 @@ class RecordTeamLeadDecisionControllerTest extends WebAdapterTestSupport {
         assertThat(captor.getValue().teamLeadId()).isEqualTo("team-lead-1");
         assertThat(captor.getValue().decision()).isEqualTo(ReviewDecision.APPROVED);
         assertThat(captor.getValue().justification()).isEqualTo("Ready for execution");
+    }
+
+    @Test
+    void given_blank_justification_when_decision_is_recorded_then_request_is_rejected() throws Exception {
+        mockMvc.perform(post("/api/v1/changes/{changeId}/actions/{actionId}/team-lead-decision",
+                        UUID.randomUUID(), UUID.randomUUID())
+                        .with(jwtWithRole("team-lead-1", "TEAM_LEAD"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsBytes(new RecordTeamLeadDecisionRequest(
+                                ReviewDecision.APPROVED, " "))))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(handler);
     }
 }

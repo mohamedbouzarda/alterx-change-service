@@ -6,15 +6,19 @@ import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
+import org.dxc.changeservice.change.domain.enums.TeamLeadAssignmentReason;
 import org.dxc.changeservice.change.domain.events.*;
 import org.dxc.changeservice.change.domain.exceptions.InvalidAssignmentStateException;
 import org.dxc.changeservice.change.domain.valueobjects.AttachmentExtension;
 import org.dxc.changeservice.change.domain.valueobjects.AttachmentName;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Description;
+import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
 import org.dxc.changeservice.change.domain.valueobjects.RollbackPlan;
+import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.seedwork.domain.events.IDomainEvent;
+import org.dxc.changeservice.seedwork.domain.exceptions.DuplicateEntityException;
 import org.dxc.changeservice.seedwork.domain.exceptions.EntityNotFoundException;
 import org.dxc.changeservice.seedwork.domain.exceptions.InvalidEntityStateTransitionException;
 import org.junit.jupiter.api.DisplayName;
@@ -121,8 +125,8 @@ class ChangeTest {
         change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
 
         assertThatThrownBy(() -> change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID))
-                .isInstanceOf(InvalidEntityStateTransitionException.class)
-                .hasMessageContaining("not permitted when status is [IN_REVIEW]");
+                .isInstanceOf(DuplicateEntityException.class)
+                .hasMessageContaining("already has an active assignment");
     }
 
     @Test
@@ -162,6 +166,8 @@ class ChangeTest {
                     assertThat(event.getChangeLeadId()).isEqualTo(CHANGE_LEAD_ID);
                     assertThat(event.getActionId()).isEqualTo(action.getId());
                     assertThat(event.getActionTitle()).isEqualTo(action.getTitle());
+                    assertThat(event.getAssignmentId()).isEqualTo(action.getTeamLeadAssignments().getFirst().getId());
+                    assertThat(event.getResultingActionStatus()).isEqualTo(ActionStatus.READY_FOR_EXECUTION);
                     assertThat(event.getTeamLeadId()).isEqualTo(TEAM_LEAD_ID);
                     assertThat(event.getDecision()).isEqualTo(ReviewDecision.APPROVED);
                     assertThat(event.getJustification()).isEqualTo("Ready");
@@ -170,28 +176,107 @@ class ChangeTest {
     }
 
     @Test
-    void given_team_review_action_when_team_lead_rejects_then_action_returns_to_pending_assignment_and_can_be_reassigned() {
+    void given_rejected_assignment_when_replaced_then_only_replacement_lead_is_targeted() {
         Action action = action("Update scripts");
         Change change = teamReviewChangeWith(action);
 
         change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
         change.recordTeamLeadDecisionOnAction(action.getId(), TEAM_LEAD_ID, ReviewDecision.REJECTED, "Needs changes");
-        change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
+        UUID rejectedAssignmentId = action.getTeamLeadAssignments().getFirst().getId();
+        change.clearDomainEvents();
+
+        change.replaceRejectedTeamLeadOnAction(
+                action.getId(), PreviousAssignmentId.of(rejectedAssignmentId), OTHER_TEAM_LEAD_ID);
 
         assertThat(action.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
         assertThat(action.getTeamLeadAssignments()).hasSize(2);
-        assertThat(action.getTeamLeadAssignments().get(1).isPending()).isTrue();
+        assertThat(action.getTeamLeadAssignments().get(1)).satisfies(replacement -> {
+            assertThat(replacement.isPending()).isTrue();
+            assertThat(replacement.getTeamLeadId()).isEqualTo(OTHER_TEAM_LEAD_ID);
+            assertThat(replacement.getPreviousAssignmentId()).isNotNull();
+            assertThat(replacement.getPreviousAssignmentId().value()).isEqualTo(rejectedAssignmentId);
+        });
+        assertThat(change.pullDomainEvents())
+                .singleElement()
+                .isInstanceOfSatisfying(TeamLeadAssignedToActionEvent.class, event -> {
+                    assertThat(event.getTeamLeadId()).isEqualTo(OTHER_TEAM_LEAD_ID);
+                    assertThat(event.getPreviousAssignmentId()).isEqualTo(rejectedAssignmentId);
+                    assertThat(event.getAssignmentReason())
+                            .isEqualTo(TeamLeadAssignmentReason.REJECTED_TEAM_LEAD_REPLACEMENT);
+                });
     }
 
     @Test
-    void given_team_review_action_when_assignment_times_out_then_assignment_is_rejected_and_action_returns_to_pending_assignment() {
+    void given_action_with_multiple_team_leads_when_all_approve_then_only_that_action_becomes_ready() {
+        Action reviewedAction = action("Reviewed independently");
+        Action untouchedAction = action("Untouched action");
+        Change change = teamReviewChangeWith(reviewedAction, untouchedAction);
+
+        change.assignTeamLeadToAction(reviewedAction.getId(), TEAM_LEAD_ID);
+        change.assignTeamLeadToAction(reviewedAction.getId(), OTHER_TEAM_LEAD_ID);
+        change.recordTeamLeadDecisionOnAction(
+                reviewedAction.getId(), TEAM_LEAD_ID, ReviewDecision.APPROVED, "Approved by first lead");
+
+        assertThat(reviewedAction.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
+        assertThat(untouchedAction.getStatus()).isEqualTo(ActionStatus.DRAFT);
+        assertThat(untouchedAction.getTeamLeadAssignments()).isEmpty();
+
+        change.recordTeamLeadDecisionOnAction(
+                reviewedAction.getId(), OTHER_TEAM_LEAD_ID, ReviewDecision.APPROVED, "Approved by second lead");
+
+        assertThat(reviewedAction.getStatus()).isEqualTo(ActionStatus.READY_FOR_EXECUTION);
+        assertThat(untouchedAction.getStatus()).isEqualTo(ActionStatus.DRAFT);
+        assertThat(untouchedAction.getTeamLeadAssignments()).isEmpty();
+    }
+
+    @Test
+    void given_multiple_reviewers_when_one_rejects_then_only_rejected_slot_is_replaced() {
+        TeamLeadId pendingLead = TeamLeadId.of("pending-team-lead");
+        TeamLeadId replacementLead = TeamLeadId.of("replacement-team-lead");
+        Action action = action("Multiple reviewer replacement");
+        Change change = teamReviewChangeWith(action);
+        change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
+        change.assignTeamLeadToAction(action.getId(), OTHER_TEAM_LEAD_ID);
+        change.assignTeamLeadToAction(action.getId(), pendingLead);
+        change.recordTeamLeadDecisionOnAction(
+                action.getId(), TEAM_LEAD_ID, ReviewDecision.APPROVED, "Approved");
+        change.recordTeamLeadDecisionOnAction(
+                action.getId(), OTHER_TEAM_LEAD_ID, ReviewDecision.REJECTED, "Replace me");
+        UUID rejectedAssignmentId = action.getTeamLeadAssignments().get(1).getId();
+
+        assertThat(action.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
+        assertThat(action.getApprovedCount()).isEqualTo(1);
+        assertThat(action.getPendingReviewCount()).isEqualTo(1);
+        assertThat(action.getReplacementRequiredCount()).isEqualTo(1);
+        change.replaceRejectedTeamLeadOnAction(
+                action.getId(), PreviousAssignmentId.of(rejectedAssignmentId), replacementLead);
+        change.recordTeamLeadDecisionOnAction(
+                action.getId(), pendingLead, ReviewDecision.APPROVED, "Approved");
+
+        assertThat(action.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
+        assertThat(action.getTeamLeadAssignments().getFirst().getDecisionStatus())
+                .isEqualTo(ReviewDecision.APPROVED);
+
+        change.recordTeamLeadDecisionOnAction(
+                action.getId(), replacementLead, ReviewDecision.APPROVED, "Replacement approved");
+
+        assertThat(action.getStatus()).isEqualTo(ActionStatus.READY_FOR_EXECUTION);
+        assertThat(action.getApprovedCount()).isEqualTo(3);
+        assertThat(action.getPendingReviewCount()).isZero();
+        assertThat(action.getReplacementRequiredCount()).isZero();
+        assertThat(action.getTeamLeadAssignments()).hasSize(4);
+    }
+
+    @Test
+    void given_team_review_action_when_assignment_times_out_then_assignment_requires_replacement_and_action_stays_in_review() {
         Action action = action("Review timeout path");
         Change change = teamReviewChangeWith(action);
 
         change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
         change.autoRejectAssignmentTimeout(action.getId(), TEAM_LEAD_ID);
 
-        assertThat(action.getStatus()).isEqualTo(ActionStatus.PENDING_ASSIGNMENT);
+        assertThat(action.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
+        assertThat(action.getReplacementRequiredCount()).isEqualTo(1);
         assertThat(action.getTeamLeadAssignments())
                 .singleElement()
                 .satisfies(assignment -> {
@@ -222,13 +307,77 @@ class ChangeTest {
 
         assertThatThrownBy(() -> change.updateActionTitle(action.getId(), Title.of("New title")))
                 .isInstanceOf(InvalidEntityStateTransitionException.class)
-                .hasMessageContaining("DRAFT or PENDING_ASSIGNMENT");
+                .hasMessageContaining("active rework request");
         assertThatThrownBy(() -> change.updateActionDescription(action.getId(), Description.required("New description")))
                 .isInstanceOf(InvalidEntityStateTransitionException.class)
-                .hasMessageContaining("DRAFT or PENDING_ASSIGNMENT");
+                .hasMessageContaining("active rework request");
         assertThatThrownBy(() -> change.updateActionRollbackPlan(action.getId(), RollbackPlan.required("New rollback")))
                 .isInstanceOf(InvalidEntityStateTransitionException.class)
-                .hasMessageContaining("DRAFT or PENDING_ASSIGNMENT");
+                .hasMessageContaining("active rework request");
+    }
+
+    @Test
+    void given_rework_request_when_action_is_modified_then_all_non_rejected_reviewers_re_review_only_that_action() {
+        Action reworkedAction = action("Reworked action");
+        Action isolatedAction = action("Isolated action");
+        Change change = teamReviewChangeWith(reworkedAction, isolatedAction);
+        change.assignTeamLeadToAction(reworkedAction.getId(), TEAM_LEAD_ID);
+        change.assignTeamLeadToAction(reworkedAction.getId(), OTHER_TEAM_LEAD_ID);
+        change.recordTeamLeadDecisionOnAction(
+                reworkedAction.getId(), TEAM_LEAD_ID, ReviewDecision.REQUEST_REWORK, "Clarify rollback");
+        change.recordTeamLeadDecisionOnAction(
+                reworkedAction.getId(), OTHER_TEAM_LEAD_ID, ReviewDecision.APPROVED, "Approved original");
+        UUID firstAssignmentId = reworkedAction.getTeamLeadAssignments().getFirst().getId();
+        UUID secondAssignmentId = reworkedAction.getTeamLeadAssignments().get(1).getId();
+        change.clearDomainEvents();
+
+        change.updateActionRollbackPlan(
+                reworkedAction.getId(), RollbackPlan.required("Clarified rollback procedure"));
+        change.submitActionAfterRework(reworkedAction.getId());
+
+        assertThat(reworkedAction.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
+        assertThat(reworkedAction.hasUnsubmittedChanges()).isFalse();
+        assertThat(reworkedAction.getPendingReviewCount()).isEqualTo(2);
+        assertThat(reworkedAction.getApprovedCount()).isZero();
+        assertThat(reworkedAction.getReworkRequestedCount()).isZero();
+        assertThat(reworkedAction.getTeamLeadAssignments()).hasSize(4);
+        assertThat(reworkedAction.getTeamLeadAssignments().subList(2, 4))
+                .allSatisfy(assignment -> {
+                    assertThat(assignment.isPending()).isTrue();
+                })
+                .extracting(assignment -> assignment.getPreviousAssignmentId().value())
+                .containsExactly(firstAssignmentId, secondAssignmentId);
+        assertThat(isolatedAction.getStatus()).isEqualTo(ActionStatus.DRAFT);
+        assertThat(isolatedAction.getTeamLeadAssignments()).isEmpty();
+        assertThat(change.pullDomainEvents())
+                .singleElement()
+                .isInstanceOfSatisfying(ActionSubmittedAfterReworkEvent.class, event -> {
+                    assertThat(event.getActionId()).isEqualTo(reworkedAction.getId());
+                    assertThat(event.getPendingTeamLeadIds())
+                            .containsExactlyInAnyOrder(TEAM_LEAD_ID, OTHER_TEAM_LEAD_ID);
+                });
+
+        change.remindPendingTeamLeads();
+
+        assertThat(change.pullDomainEvents())
+                .singleElement()
+                .isInstanceOfSatisfying(PendingTeamLeadsReminderRequestedEvent.class, event ->
+                        assertThat(event.getPendingAssignments())
+                                .extracting(PendingTeamLeadsReminderRequestedEvent.PendingAssignment::teamLeadId)
+                                .containsExactlyInAnyOrder(TEAM_LEAD_ID, OTHER_TEAM_LEAD_ID));
+    }
+
+    @Test
+    void given_rework_request_without_content_change_when_action_is_submitted_after_rework_then_transition_is_rejected() {
+        Action action = action("Unchanged rework action");
+        Change change = teamReviewChangeWith(action);
+        change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
+        change.recordTeamLeadDecisionOnAction(
+                action.getId(), TEAM_LEAD_ID, ReviewDecision.REQUEST_REWORK, "Clarify rollback");
+
+        assertThatThrownBy(() -> change.submitActionAfterRework(action.getId()))
+                .isInstanceOf(InvalidAssignmentStateException.class)
+                .hasMessageContaining("until its content is modified");
     }
 
     @Test
@@ -405,11 +554,14 @@ class ChangeTest {
     }
 
     @Test
-    void given_non_draft_change_when_cancelled_then_transition_is_rejected() {
-        Change change = teamReviewChangeWith(action("Review action"));
+    void given_team_review_change_when_cancelled_then_change_and_actions_are_cancelled() {
+        Action action = action("Review action");
+        Change change = teamReviewChangeWith(action);
 
-        assertThatThrownBy(() -> change.cancel(CHANGE_LEAD_ID))
-                .isInstanceOf(InvalidEntityStateTransitionException.class);
+        change.cancel(CHANGE_LEAD_ID);
+
+        assertThat(change.getStatus()).isEqualTo(ChangeStatus.CANCELLED);
+        assertThat(action.getStatus()).isEqualTo(ActionStatus.CANCELLED);
     }
 
     @Test
@@ -517,17 +669,17 @@ class ChangeTest {
     }
 
     @Test
-    void given_pending_assignments_when_notifications_are_requested_then_bulk_notification_event_contains_pending_pairs() {
+    void given_pending_assignments_when_reminder_is_requested_then_event_contains_pending_pairs() {
         Action action = action("Notify action");
         Change change = teamReviewChangeWith(action);
         change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
         change.clearDomainEvents();
 
-        change.notifyAssignedTeamLeads();
+        change.remindPendingTeamLeads();
 
         assertThat(change.pullDomainEvents())
                 .singleElement()
-                .isInstanceOfSatisfying(TeamLeadsNotificationRequestedEvent.class, event ->
+                .isInstanceOfSatisfying(PendingTeamLeadsReminderRequestedEvent.class, event ->
                         assertThat(event.getPendingAssignments())
                                 .singleElement()
                                 .satisfies(pending -> {
@@ -537,12 +689,12 @@ class ChangeTest {
     }
 
     @Test
-    void given_no_pending_assignments_when_notifications_are_requested_then_operation_is_rejected() {
+    void given_no_pending_assignments_when_reminder_is_requested_then_operation_is_rejected() {
         Change change = teamReviewChangeWith(action("No pending assignment"));
 
-        assertThatThrownBy(change::notifyAssignedTeamLeads)
+        assertThatThrownBy(change::remindPendingTeamLeads)
                 .isInstanceOf(InvalidEntityStateTransitionException.class)
-                .hasMessageContaining("no Actions are currently IN_REVIEW");
+                .hasMessageContaining("no pending Team Lead assignments");
     }
 
     @Test

@@ -13,13 +13,13 @@ public enum ActionStatus {
     /** The Change Lead is still writing or editing the action. */
     DRAFT,
 
-    /** The action needs a Team Lead assignment after rejection or rework. */
+    /** The action has no active Team Lead assignment and cannot begin review. */
     PENDING_ASSIGNMENT,
 
-    /** A Team Lead has an open review assignment for this action. */
+    /** The current Action revision has not yet been approved by every active Team Lead. */
     IN_REVIEW,
 
-    /** The assigned Team Lead approved the action for execution. */
+    /** The assigned Team Lead(s) approved the action for execution. */
     READY_FOR_EXECUTION,
 
     /** Execution has started and the Team Lead is performing the work. */

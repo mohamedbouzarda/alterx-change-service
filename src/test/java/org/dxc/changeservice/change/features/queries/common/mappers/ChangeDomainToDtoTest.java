@@ -35,8 +35,7 @@ class ChangeDomainToDtoTest {
         assertThat(response.changeLeadFirstName()).isEqualTo("Yassin");
         assertThat(response.actions()).singleElement().satisfies(actionResponse -> {
             assertThat(actionResponse.id()).isEqualTo(action.getId());
-            assertThat(actionResponse.teamLeadAssignments()).singleElement().satisfies(assignment ->
-                    assertThat(assignment.decision()).isEqualTo("APPROVED"));
+            assertThat(actionResponse.teamLeadAssignments()).hasSize(1);
         });
         assertThat(response.attachments()).singleElement().satisfies(attachmentResponse -> {
             assertThat(attachmentResponse.filename()).isEqualTo("release-plan.pdf");

@@ -51,11 +51,6 @@ public final class Change extends AggregateRoot<UUID> {
     private final ActionCollection actions;
     private final AttachmentCollection attachments;
 
-    // -------------------------------------------------------------------------
-    // Domain event accumulator
-    // -------------------------------------------------------------------------
-
-
     // =========================================================================
     // Construction
     // =========================================================================
@@ -175,17 +170,18 @@ public final class Change extends AggregateRoot<UUID> {
     // =========================================================================
 
     /**
-     * Cancels this Change. Only permitted from DRAFT.
+     * Cancels this Change before it is submitted externally. Permitted from
+     * DRAFT and TEAM_REVIEW.
      * <p>
-     * A Change that has been submitted to the Outsourcing Manager cannot be cancelled
-     * by the Change Lead — doing so would destroy the audit trail for an in-flight review.
+     * A Change submitted to the Outsourcing Manager cannot be cancelled by the
+     * Change Lead, preserving the audit trail for an external review.
      * All Actions are cascade-cancelled regardless of their current state.
      *
      * @param cancelledByChangeLeadId the ID of the user performing the cancellation,
      *                                supplied by the application layer.
      */
     public void cancel(ChangeLeadId cancelledByChangeLeadId) {
-        requireOneOf("cancel change", ChangeStatus.DRAFT);
+        requireOneOf("cancel change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
         this.status = ChangeStatus.CANCELLED;
         actions.toUnmodifiableList().forEach(Action::cancel);
         raiseDomainEvents(new ChangeCancelledEvent(id, key, cancelledByChangeLeadId, Instant.now()));
@@ -230,10 +226,9 @@ public final class Change extends AggregateRoot<UUID> {
      */
     public void sendToTeamReview() {
         requireOneOf("send change to team review", ChangeStatus.DRAFT);
-        if (actions.isEmpty()) {
+        if (actions.isEmpty())
             throw new InvalidEntityStateTransitionException(
                     "Cannot send to team review: Change has no Actions. Add at least one Action first.");
-        }
         this.status = ChangeStatus.TEAM_REVIEW;
         raiseDomainEvents(new TeamReviewStartedEvent(id, key, title, changeLeadId, Instant.now()));
     }
@@ -342,11 +337,6 @@ public final class Change extends AggregateRoot<UUID> {
         this.riskAssessment = RiskAssessment.of(newProbability, newImpactLevel);
     }
 
-//    public void reassignChangeLead(ChangeLeadId newChangeLeadId) {
-//        requireEditable();
-//        this.changeLeadId = newChangeLeadId;
-//    }
-
     // =========================================================================
     // Action management — structural (add / remove)
     // =========================================================================
@@ -414,6 +404,19 @@ public final class Change extends AggregateRoot<UUID> {
         findActionOrThrow(actionId).updateRollbackPlan(newRollbackPlan);
     }
 
+    /**
+     * Resubmits one modified Action to all of its non-rejected active reviewers.
+     * Other Actions and their assignments are not mutated.
+     */
+    public void submitActionAfterRework(UUID actionId) {
+        requireOneOf("submit action after rework", ChangeStatus.TEAM_REVIEW);
+        Action action = findActionOrThrow(actionId);
+        action.submitAfterRework();
+        List<TeamLeadId> pendingTeamLeadIds = action.getPendingActiveTeamLeadIds();
+        raiseDomainEvents(new ActionSubmittedAfterReworkEvent(
+                id, key, actionId, pendingTeamLeadIds, Instant.now()));
+    }
+
     // =========================================================================
     // Action management — team lead review cycle
     // =========================================================================
@@ -427,41 +430,53 @@ public final class Change extends AggregateRoot<UUID> {
      */
     public void assignTeamLeadToAction(UUID actionId, TeamLeadId teamLeadId) {
         requireOneOf("assign team lead to action", ChangeStatus.TEAM_REVIEW);
-        findActionOrThrow(actionId).assignTeamLead(teamLeadId);
-        raiseDomainEvents(new TeamLeadAssignedToActionEvent(id, key, actionId, teamLeadId, Instant.now()));
+        ReviewAssignment assignment = findActionOrThrow(actionId).assignTeamLead(teamLeadId);
+        raiseDomainEvents(new TeamLeadAssignedToActionEvent(
+                id, key, actionId, assignment.getId(), null, teamLeadId,
+                TeamLeadAssignmentReason.INITIAL_ASSIGNMENT,
+                Instant.now()));
     }
 
     /**
-     * Explicitly notifies all Team Leads who currently have a pending review assignment.
+     * Replaces a rejected team-lead assignment and preserves its lineage.
+     * The assignment event targets only the replacement Team Lead.
+     *
+     * @param actionId action identifier
+     * @param previousAssignmentId rejected assignment being replaced
+     * @param replacementTeamLeadId Team Lead responsible for the replacement review
+     */
+    public void replaceRejectedTeamLeadOnAction(UUID actionId,
+                                                PreviousAssignmentId previousAssignmentId,
+                                                TeamLeadId replacementTeamLeadId) {
+        requireOneOf("replace rejected team lead on action", ChangeStatus.TEAM_REVIEW);
+        ReviewAssignment replacement = findActionOrThrow(actionId)
+                .replaceRejectedTeamLead(previousAssignmentId, replacementTeamLeadId);
+        raiseDomainEvents(new TeamLeadAssignedToActionEvent(
+                id, key, actionId, replacement.getId(), previousAssignmentId.value(),
+                replacementTeamLeadId,
+                TeamLeadAssignmentReason.REJECTED_TEAM_LEAD_REPLACEMENT, Instant.now()));
+    }
+
+    /**
+     * Requests a reminder for all Team Leads who currently have a pending review assignment.
      * Only permitted while the Change is in TEAM_REVIEW.
      * <p>
-     * The Change Lead calls this when they have finished assigning team leads and want
-     * to notify them all at once — as opposed to the per-assignment auto-notification
-     * that fires automatically from {@link #assignTeamLeadToAction}.
+     * This operation creates no assignments and changes no review state. Initial,
+     * replacement, and reopened assignments are already announced when created;
+     * this method is only an explicit resend/reminder.
      * <p>
-     * Fires one {@link TeamLeadsNotificationRequestedEvent} carrying all pending
+     * Fires one {@link PendingTeamLeadsReminderRequestedEvent} carrying all pending
      * (actionId, teamLeadId) pairs. The Notification Service sends one message per entry.
      *
-     * @throws InvalidEntityStateTransitionException if no Actions are currently IN_REVIEW.
+     * @throws InvalidEntityStateTransitionException if no active assignment is pending
      */
-    public void notifyAssignedTeamLeads() {
-        requireOneOf("notify assigned team leads", ChangeStatus.TEAM_REVIEW);
-        List<TeamLeadsNotificationRequestedEvent.PendingAssignment> pending =
+    public void remindPendingTeamLeads() {
+        requireOneOf("remind pending team leads", ChangeStatus.TEAM_REVIEW);
+        List<PendingTeamLeadsReminderRequestedEvent.PendingAssignment> pending =
                 actions.toUnmodifiableList().stream()
-                        .filter(action -> action.getStatus() == ActionStatus.IN_REVIEW)
-                        .flatMap(action -> action.getTeamLeadAssignments().stream()
-                                .filter(ReviewAssignment::isPending)
-                                .map(reviewAssignment -> new TeamLeadsNotificationRequestedEvent.PendingAssignment(
-                                        action.getId(), reviewAssignment.getTeamLeadId())))
+                        .flatMap(action -> pendingAssignmentsFor(action).stream())
                         .toList();
-
-        if (pending.isEmpty()) {
-            throw new InvalidEntityStateTransitionException(
-                    "Cannot send notifications: no Actions are currently IN_REVIEW. "
-                            + "Assign team leads to Actions first.");
-        }
-
-        raiseDomainEvents(new TeamLeadsNotificationRequestedEvent(id, key, pending, Instant.now()));
+        requestReminders(pending);
     }
 
     /**
@@ -479,7 +494,7 @@ public final class Change extends AggregateRoot<UUID> {
                                                String justification) {
         requireOneOf("record team lead decision on action", ChangeStatus.TEAM_REVIEW);
         Action action = findActionOrThrow(actionId);
-        action.recordTeamLeadDecision(teamLeadId, decision, justification);
+        ReviewAssignment assignment = action.recordTeamLeadDecision(teamLeadId, decision, justification);
         raiseDomainEvents(new TeamLeadDecisionRecordedEvent(
                 id,
                 key,
@@ -487,6 +502,8 @@ public final class Change extends AggregateRoot<UUID> {
                 changeLeadId,
                 action.getId(),
                 action.getTitle(),
+                assignment.getId(),
+                action.getStatus(),
                 teamLeadId,
                 decision,
                 justification,
@@ -693,27 +710,42 @@ public final class Change extends AggregateRoot<UUID> {
     }
 
     private void requireEditable() {
-        if (this.status != ChangeStatus.DRAFT && this.status != ChangeStatus.TEAM_REVIEW) {
+        if (this.status != ChangeStatus.DRAFT && this.status != ChangeStatus.TEAM_REVIEW)
             throw new InvalidEntityStateTransitionException(
-                    "Change fields can only be edited in DRAFT or TEAM_REVIEW status. Current: "
+                    "Change fields can only be edited or cancelled in DRAFT or TEAM_REVIEW status. Current: "
                             + this.status);
-        }
     }
 
     private void requireAllActionsReadyForExecution(String operation) {
-        if (!this.actions.areReadyForExecution()) {
+        if (!this.actions.areReadyForExecution())
             throw new InvalidEntityStateTransitionException(
                     "Operation '" + operation + "' is not permitted, All Actions must be READY_FOR_EXECUTION.");
-        }
     }
 
     private void requireAllActionsDone(String operation) {
-        if (!this.actions.areDone()) {
+        if (!this.actions.areDone())
             throw new InvalidEntityStateTransitionException(
                     "Operation '" + operation + "' is not permitted, All Actions must be DONE.");
-        }
     }
     //endregion
+
+    private List<PendingTeamLeadsReminderRequestedEvent.PendingAssignment> pendingAssignmentsFor(
+            Action action) {
+        if (action.getStatus() != ActionStatus.IN_REVIEW)
+            return List.of();
+        return action.getPendingActiveTeamLeadIds().stream()
+                .map(teamLeadId -> new PendingTeamLeadsReminderRequestedEvent.PendingAssignment(
+                        action.getId(), teamLeadId))
+                .toList();
+    }
+
+    private void requestReminders(
+            List<PendingTeamLeadsReminderRequestedEvent.PendingAssignment> pending) {
+        if (pending.isEmpty())
+            throw new InvalidEntityStateTransitionException(
+                    "Cannot send reminders: no pending Team Lead assignments exist.");
+        raiseDomainEvents(new PendingTeamLeadsReminderRequestedEvent(id, key, pending, Instant.now()));
+    }
 
 
     /**

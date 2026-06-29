@@ -1,9 +1,12 @@
 package org.dxc.changeservice.change.features.commands.assign_team_lead.adapter.out.messaging.producer;
 
 import org.dxc.changeservice.change.domain.events.TeamLeadAssignedToActionEvent;
+import org.dxc.changeservice.change.domain.enums.TeamLeadAssignmentReason;
 import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.ACTION_ID;
@@ -17,8 +20,10 @@ class TeamLeadAssignedToActionIntegrationEventTest {
 
     @Test
     void given_team_lead_assigned_domain_event_when_mapped_then_public_integration_contract_is_preserved() {
-        TeamLeadAssignedToActionEvent domainEvent =
-                new TeamLeadAssignedToActionEvent(CHANGE_ID, CHANGE_KEY, ACTION_ID, TEAM_LEAD_ID, OCCURRED_ON);
+        UUID assignmentId = UUID.randomUUID();
+        TeamLeadAssignedToActionEvent domainEvent = new TeamLeadAssignedToActionEvent(
+                CHANGE_ID, CHANGE_KEY, ACTION_ID, assignmentId, null,
+                TEAM_LEAD_ID, TeamLeadAssignmentReason.INITIAL_ASSIGNMENT, OCCURRED_ON);
 
         TeamLeadAssignedToActionIntegrationEvent event = TeamLeadAssignedToActionIntegrationEvent.fromDomainEvent(domainEvent);
 
@@ -26,7 +31,10 @@ class TeamLeadAssignedToActionIntegrationEventTest {
         assertThat(event.changeId()).isEqualTo(CHANGE_ID);
         assertThat(event.changeKey()).isEqualTo(CHANGE_KEY.value());
         assertThat(event.actionId()).isEqualTo(ACTION_ID);
+        assertThat(event.assignmentId()).isEqualTo(assignmentId);
+        assertThat(event.previousAssignmentId()).isNull();
         assertThat(event.teamLeadId()).isEqualTo(TEAM_LEAD_ID.value());
+        assertThat(event.assignmentReason()).isEqualTo("INITIAL_ASSIGNMENT");
         assertThat(event.occurredOn()).isEqualTo(OCCURRED_ON);
     }
 

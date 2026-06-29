@@ -30,6 +30,7 @@ final class ValueObjectTestFixtures {
                 Description.required("Description"),
                 RollbackPlan.required("Rollback"),
                 status,
+                false,
                 ReviewAssignmentCollection.empty(),
                 Instant.now()
         );

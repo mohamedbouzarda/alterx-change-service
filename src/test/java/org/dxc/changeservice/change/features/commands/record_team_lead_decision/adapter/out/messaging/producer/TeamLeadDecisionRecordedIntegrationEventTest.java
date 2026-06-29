@@ -1,10 +1,13 @@
 package org.dxc.changeservice.change.features.commands.record_team_lead_decision.adapter.out.messaging.producer;
 
+import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.events.TeamLeadDecisionRecordedEvent;
 import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.ACTION_ID;
@@ -20,6 +23,7 @@ class TeamLeadDecisionRecordedIntegrationEventTest {
 
     @Test
     void given_team_lead_decision_domain_event_when_mapped_then_public_integration_contract_is_preserved() {
+        UUID assignmentId = UUID.randomUUID();
         TeamLeadDecisionRecordedEvent domainEvent = new TeamLeadDecisionRecordedEvent(
                 CHANGE_ID,
                 CHANGE_KEY,
@@ -27,6 +31,8 @@ class TeamLeadDecisionRecordedIntegrationEventTest {
                 CHANGE_LEAD_ID,
                 ACTION_ID,
                 TITLE,
+                assignmentId,
+                ActionStatus.IN_REVIEW,
                 TEAM_LEAD_ID,
                 ReviewDecision.APPROVED,
                 "Ready for execution",
@@ -42,6 +48,8 @@ class TeamLeadDecisionRecordedIntegrationEventTest {
         assertThat(event.changeLeadId()).isEqualTo(CHANGE_LEAD_ID.value());
         assertThat(event.actionId()).isEqualTo(ACTION_ID);
         assertThat(event.actionTitle()).isEqualTo(TITLE.value());
+        assertThat(event.assignmentId()).isEqualTo(assignmentId);
+        assertThat(event.resultingActionStatus()).isEqualTo("IN_REVIEW");
         assertThat(event.teamLeadId()).isEqualTo(TEAM_LEAD_ID.value());
         assertThat(event.decision()).isEqualTo(ReviewDecision.APPROVED.name());
         assertThat(event.justification()).isEqualTo("Ready for execution");

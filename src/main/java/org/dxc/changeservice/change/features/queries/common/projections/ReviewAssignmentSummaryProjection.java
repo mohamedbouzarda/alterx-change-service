@@ -15,6 +15,10 @@ import java.util.UUID;
 public interface ReviewAssignmentSummaryProjection {
     UUID getId();
 
+    UUID getPreviousAssignmentId();
+
+    boolean getActive();
+
     UUID getActionId();
 
     String getActionTitle();

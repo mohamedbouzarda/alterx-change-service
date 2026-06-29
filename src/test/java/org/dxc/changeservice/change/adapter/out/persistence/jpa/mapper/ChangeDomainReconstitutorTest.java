@@ -28,6 +28,7 @@ class ChangeDomainReconstitutorTest {
         UUID changeId = UUID.randomUUID();
         UUID actionId = UUID.randomUUID();
         UUID assignmentId = UUID.randomUUID();
+        UUID replacementAssignmentId = UUID.randomUUID();
         UUID attachmentId = UUID.randomUUID();
         Instant createdAt = Instant.parse("2026-05-25T08:00:00Z");
         Instant assignedAt = Instant.parse("2026-05-25T08:30:00Z");
@@ -54,6 +55,7 @@ class ChangeDomainReconstitutorTest {
                 .description("Action description")
                 .rollbackPlan("Rollback")
                 .status(ActionStatus.READY_FOR_EXECUTION)
+                .unsubmittedChanges(false)
                 .createdAt(createdAt)
                 .reviewAssignments(new HashSet<>())
                 .build();
@@ -62,9 +64,19 @@ class ChangeDomainReconstitutorTest {
                 .action(actionJpa)
                 .teamLeadId(FeatureTestFixtures.TEAM_LEAD_ID)
                 .assignedAt(assignedAt)
-                .reviewDecision(ReviewDecision.APPROVED)
+                .reviewDecision(ReviewDecision.REJECTED)
                 .reviewedAt(reviewedAt)
-                .justification("Approved")
+                .justification("Rejected")
+                .build();
+        ReviewAssignmentJpaEntity replacementAssignmentJpa = ReviewAssignmentJpaEntity.builder()
+                .id(replacementAssignmentId)
+                .action(actionJpa)
+                .teamLeadId("team-lead-replacement")
+                .assignedAt(assignedAt.plusSeconds(60))
+                .previousAssignmentId(assignmentId)
+                .reviewDecision(ReviewDecision.APPROVED)
+                .reviewedAt(reviewedAt.plusSeconds(60))
+                .justification("Approved replacement")
                 .build();
         AttachmentJpaEntity attachmentJpa = AttachmentJpaEntity.builder()
                 .id(attachmentId)
@@ -74,6 +86,7 @@ class ChangeDomainReconstitutorTest {
                 .storagePath("changes/release-plan.pdf")
                 .build();
         actionJpa.getReviewAssignments().add(assignmentJpa);
+        actionJpa.getReviewAssignments().add(replacementAssignmentJpa);
         changeJpa.getActions().add(actionJpa);
         changeJpa.getAttachments().add(attachmentJpa);
 
@@ -83,8 +96,18 @@ class ChangeDomainReconstitutorTest {
         assertThat(domain.getStatus()).isEqualTo(ChangeStatus.TEAM_REVIEW);
         assertThat(domain.getActions()).singleElement().satisfies(action -> {
             assertThat(action.getId()).isEqualTo(actionId);
-            assertThat(action.getTeamLeadAssignments()).singleElement().satisfies(assignment ->
-                    assertThat(assignment.getDecisionStatus()).isEqualTo(ReviewDecision.APPROVED));
+            assertThat(action.getTeamLeadAssignments()).hasSize(2);
+            assertThat(action.getTeamLeadAssignments())
+                    .filteredOn(assignment -> assignment.getId().equals(assignmentId))
+                    .singleElement()
+                    .satisfies(assignment -> assertThat(assignment.getPreviousAssignmentId()).isNull());
+            assertThat(action.getTeamLeadAssignments())
+                    .filteredOn(assignment -> assignment.getId().equals(replacementAssignmentId))
+                    .singleElement()
+                    .satisfies(assignment -> {
+                        assertThat(assignment.getPreviousAssignmentId().value()).isEqualTo(assignmentId);
+                        assertThat(assignment.getDecisionStatus()).isEqualTo(ReviewDecision.APPROVED);
+                    });
         });
         assertThat(domain.getAttachments()).singleElement().satisfies(attachment ->
                 assertThat(attachment.getFilename()).isEqualTo("release-plan.pdf"));

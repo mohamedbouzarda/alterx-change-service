@@ -2,6 +2,7 @@ package org.dxc.changeservice.change.adapter.out.persistence.jpa.predicates;
 
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Predicate;
+import com.querydsl.jpa.JPAExpressions;
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.QReviewAssignmentJpaEntity;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.ReviewAssignmentFilter;
 
@@ -24,6 +25,13 @@ public final class ReviewAssignmentPredicateBuilder {
 
         BooleanBuilder booleanBuilder = new BooleanBuilder();
         QReviewAssignmentJpaEntity qReviewAssignmentJpaEntity = QReviewAssignmentJpaEntity.reviewAssignmentJpaEntity;
+        QReviewAssignmentJpaEntity qSuccessor =
+                new QReviewAssignmentJpaEntity("reviewAssignmentSuccessor");
+        var assignmentHasSuccessor = JPAExpressions
+                .selectOne()
+                .from(qSuccessor)
+                .where(qSuccessor.previousAssignmentId.eq(qReviewAssignmentJpaEntity.id))
+                .exists();
 
         if (filter.actionId() != null)
             booleanBuilder.and(qReviewAssignmentJpaEntity.action.id.eq(filter.actionId()));
@@ -38,9 +46,11 @@ public final class ReviewAssignmentPredicateBuilder {
         // isPending takes priority. If true, decision filter is irrelevant.
         if (filter.isPending() != null) {
             if (filter.isPending())
-                booleanBuilder.and(qReviewAssignmentJpaEntity.reviewDecision.isNull());
+                booleanBuilder.and(qReviewAssignmentJpaEntity.reviewDecision.isNull()
+                        .and(assignmentHasSuccessor.not()));
             else
-                booleanBuilder.and(qReviewAssignmentJpaEntity.reviewDecision.isNotNull());
+                booleanBuilder.and(qReviewAssignmentJpaEntity.reviewDecision.isNotNull()
+                        .or(assignmentHasSuccessor));
         } else if (filter.decision() != null) {
             // Only apply decision filter if isPending is not set
             booleanBuilder.and(qReviewAssignmentJpaEntity.reviewDecision.eq(filter.decision()));

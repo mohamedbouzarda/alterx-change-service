@@ -1,5 +1,6 @@
 package org.dxc.changeservice.change.domain.events;
 
+import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
@@ -25,6 +26,8 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
     private final ChangeLeadId changeLeadId;
     private final UUID actionId;
     private final Title actionTitle;
+    private final UUID assignmentId;
+    private final ActionStatus resultingActionStatus;
     private final TeamLeadId teamLeadId;
     private final ReviewDecision decision;
     private final String justification;
@@ -49,6 +52,8 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
                                          ChangeLeadId changeLeadId,
                                          UUID actionId,
                                          Title actionTitle,
+                                         UUID assignmentId,
+                                         ActionStatus resultingActionStatus,
                                          TeamLeadId teamLeadId,
                                          ReviewDecision decision,
                                          String justification,
@@ -59,6 +64,8 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
         this.changeLeadId = changeLeadId;
         this.actionId = actionId;
         this.actionTitle = actionTitle;
+        this.assignmentId = assignmentId;
+        this.resultingActionStatus = resultingActionStatus;
         this.teamLeadId = teamLeadId;
         this.decision = decision;
         this.justification = justification;
@@ -107,6 +114,14 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
      */
     public Title getActionTitle() {
         return actionTitle;
+    }
+
+    public UUID getAssignmentId() {
+        return assignmentId;
+    }
+
+    public ActionStatus getResultingActionStatus() {
+        return resultingActionStatus;
     }
 
     /**

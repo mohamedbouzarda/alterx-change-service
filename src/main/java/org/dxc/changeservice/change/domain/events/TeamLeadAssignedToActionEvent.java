@@ -1,5 +1,6 @@
 package org.dxc.changeservice.change.domain.events;
 
+import org.dxc.changeservice.change.domain.enums.TeamLeadAssignmentReason;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
@@ -15,7 +16,10 @@ import java.util.UUID;
 public class TeamLeadAssignedToActionEvent extends AbstractDomainEvent {
     private final ChangeKey changeKey;
     private final UUID actionId;
+    private final UUID assignmentId;
+    private final UUID previousAssignmentId;
     private final TeamLeadId teamLeadId;
+    private final TeamLeadAssignmentReason assignmentReason;
 
     /**
      * Creates a team-lead-assigned event.
@@ -24,15 +28,21 @@ public class TeamLeadAssignedToActionEvent extends AbstractDomainEvent {
      * @param changeKey change business key
      * @param actionId assigned action identifier
      * @param teamLeadId assigned Team Lead identifier
+     * @param assignmentReason reason the assignment was created
      * @param occurredOn event occurrence timestamp
      */
     public TeamLeadAssignedToActionEvent(UUID changeId, ChangeKey changeKey,
-                                         UUID actionId, TeamLeadId teamLeadId,
+                                         UUID actionId, UUID assignmentId,
+                                         UUID previousAssignmentId, TeamLeadId teamLeadId,
+                                         TeamLeadAssignmentReason assignmentReason,
                                          Instant occurredOn) {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
         this.actionId = actionId;
+        this.assignmentId = assignmentId;
+        this.previousAssignmentId = previousAssignmentId;
         this.teamLeadId = teamLeadId;
+        this.assignmentReason = assignmentReason;
     }
 
     /**
@@ -60,6 +70,18 @@ public class TeamLeadAssignedToActionEvent extends AbstractDomainEvent {
      */
     public TeamLeadId getTeamLeadId() {
         return teamLeadId;
+    }
+
+    public UUID getAssignmentId() {
+        return assignmentId;
+    }
+
+    public UUID getPreviousAssignmentId() {
+        return previousAssignmentId;
+    }
+
+    public TeamLeadAssignmentReason getAssignmentReason() {
+        return assignmentReason;
     }
 
 }

@@ -47,7 +47,7 @@ class ProjectionToDtoMapperTest {
         Instant createdAt = Instant.parse("2026-05-25T08:00:00Z");
         ActionSummaryProjection projection = new TestActionSummaryProjection(
                 actionId, "Action title", ActionStatus.IN_REVIEW, changeId,
-                "CHG-202605-0001", "Change title", createdAt, 3, 1);
+                "CHG-202605-0001", "Change title", createdAt, 3, 1, 1, 1, 0);
 
         ActionSummaryResponse response = ActionProjectionToDto.toSummaryResponse(projection);
 
@@ -64,7 +64,7 @@ class ProjectionToDtoMapperTest {
         Instant assignedAt = Instant.parse("2026-05-25T08:00:00Z");
         Instant reviewedAt = Instant.parse("2026-05-25T09:00:00Z");
         ReviewAssignmentSummaryProjection projection = new TestReviewAssignmentSummaryProjection(
-                assignmentId, UUID.randomUUID(), "Action title", UUID.randomUUID(),
+                assignmentId, null, true, UUID.randomUUID(), "Action title", UUID.randomUUID(),
                 "CHG-202605-0001", "team-lead-1", assignedAt, ReviewDecision.APPROVED,
                 reviewedAt, "Approved");
 
@@ -78,7 +78,7 @@ class ProjectionToDtoMapperTest {
     @Test
     void given_review_assignment_projection_without_decision_when_mapped_then_response_is_pending() {
         ReviewAssignmentSummaryProjection projection = new TestReviewAssignmentSummaryProjection(
-                UUID.randomUUID(), UUID.randomUUID(), "Action title", UUID.randomUUID(),
+                UUID.randomUUID(), null, true, UUID.randomUUID(), "Action title", UUID.randomUUID(),
                 "CHG-202605-0001", "team-lead-1", Instant.parse("2026-05-25T08:00:00Z"),
                 null, null, null);
 
@@ -123,7 +123,10 @@ class ProjectionToDtoMapperTest {
             String changeTitle,
             Instant createdAt,
             long assignmentCount,
-            long pendingAssignmentCount
+            long pendingAssignmentCount,
+            long approvedCount,
+            long reworkRequestedCount,
+            long replacementRequiredCount
     ) implements ActionSummaryProjection {
         @Override public UUID getId() { return id; }
         @Override public String getTitle() { return title; }
@@ -134,10 +137,15 @@ class ProjectionToDtoMapperTest {
         @Override public Instant getCreatedAt() { return createdAt; }
         @Override public long getAssignmentCount() { return assignmentCount; }
         @Override public long getPendingAssignmentCount() { return pendingAssignmentCount; }
+        @Override public long getApprovedCount() { return approvedCount; }
+        @Override public long getReworkRequestedCount() { return reworkRequestedCount; }
+        @Override public long getReplacementRequiredCount() { return replacementRequiredCount; }
     }
 
     private record TestReviewAssignmentSummaryProjection(
             UUID id,
+            UUID previousAssignmentId,
+            boolean active,
             UUID actionId,
             String actionTitle,
             UUID changeId,
@@ -149,6 +157,8 @@ class ProjectionToDtoMapperTest {
             String justification
     ) implements ReviewAssignmentSummaryProjection {
         @Override public UUID getId() { return id; }
+        @Override public UUID getPreviousAssignmentId() { return previousAssignmentId; }
+        @Override public boolean getActive() { return active; }
         @Override public UUID getActionId() { return actionId; }
         @Override public String getActionTitle() { return actionTitle; }
         @Override public UUID getChangeId() { return changeId; }

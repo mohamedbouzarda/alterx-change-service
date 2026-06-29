@@ -2,7 +2,10 @@ package org.dxc.changeservice.change.features.commands.update_action.application
 
 import org.dxc.changeservice.change.domain.entities.Action;
 import org.dxc.changeservice.change.domain.entities.Change;
+import org.dxc.changeservice.change.domain.enums.ActionStatus;
+import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
+import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.seedwork.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
@@ -22,8 +25,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.CHANGE_LEAD_ID;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.OTHER_CHANGE_LEAD_ID;
+import static org.dxc.changeservice.change.features.FeatureTestFixtures.TEAM_LEAD_ID;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.action;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.draftChange;
+import static org.dxc.changeservice.change.features.FeatureTestFixtures.teamReviewChangeWith;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -54,6 +59,31 @@ class UpdateActionHandlerTest {
                 change.getId(), CHANGE_LEAD_ID, action.getId(), "Updated action", "Updated description", "Updated rollback"));
 
         assertThat(action.getTitle()).isEqualTo(Title.of("Updated action"));
+        verify(changeRepository).save(change);
+        verify(eventPublisher).publishAll(anyList());
+    }
+
+    @Test
+    void given_action_with_rework_request_when_updated_then_changes_wait_for_explicit_submission() {
+        Action action = action("Original action");
+        Change change = teamReviewChangeWith(action);
+        TeamLeadId firstLead = TeamLeadId.of(TEAM_LEAD_ID);
+        TeamLeadId secondLead = TeamLeadId.of("second-team-lead");
+        change.assignTeamLeadToAction(action.getId(), firstLead);
+        change.assignTeamLeadToAction(action.getId(), secondLead);
+        change.recordTeamLeadDecisionOnAction(
+                action.getId(), firstLead, ReviewDecision.REQUEST_REWORK, "Clarify description");
+        change.recordTeamLeadDecisionOnAction(
+                action.getId(), secondLead, ReviewDecision.APPROVED, "Approved");
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+
+        handler.handle(new UpdateActionCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), null,
+                "Clarified description", null));
+
+        assertThat(action.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
+        assertThat(action.getTeamLeadAssignments()).hasSize(2);
+        assertThat(action.hasUnsubmittedChanges()).isTrue();
         verify(changeRepository).save(change);
         verify(eventPublisher).publishAll(anyList());
     }

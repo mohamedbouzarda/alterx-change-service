@@ -32,7 +32,10 @@ public class ActionProjectionToDto {
                 projection.getChangeTitle(),
                 projection.getCreatedAt(),
                 projection.getAssignmentCount(),
-                projection.getPendingAssignmentCount()
+                projection.getPendingAssignmentCount(),
+                projection.getApprovedCount(),
+                projection.getReworkRequestedCount(),
+                projection.getReplacementRequiredCount()
         );
     }
 }

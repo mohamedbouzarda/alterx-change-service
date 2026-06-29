@@ -32,6 +32,7 @@ public final class Action {
     private Description description;
     private RollbackPlan rollbackPlan;
     private ActionStatus status;
+    private boolean unsubmittedChanges;
 
     /**
      * Full assignment history — each entry represents one team-lead assignment cycle.
@@ -47,6 +48,7 @@ public final class Action {
         this.description = description;
         this.rollbackPlan = rollbackPlan;
         this.status = ActionStatus.DRAFT;
+        this.unsubmittedChanges = false;
         this.createdAt = Instant.now();
         this.teamLeadAssignments = ReviewAssignmentCollection.empty();
     }
@@ -59,6 +61,7 @@ public final class Action {
                    Description description,
                    RollbackPlan rollbackPlan,
                    ActionStatus status,
+                   boolean unsubmittedChanges,
                    ReviewAssignmentCollection assignments,
                    Instant createdAt) {
         this.id = id;
@@ -66,6 +69,7 @@ public final class Action {
         this.description = description;
         this.rollbackPlan = rollbackPlan;
         this.status = status;
+        this.unsubmittedChanges = unsubmittedChanges;
         this.teamLeadAssignments = assignments;
         this.createdAt = createdAt;
     }
@@ -80,47 +84,74 @@ public final class Action {
     }
 
     /**
-     * Reconstitutes an action from persistence without raising domain events.
-     *
-     * @param id persisted action identifier
-     * @param title action title
-     * @param description action description
-     * @param rollbackPlan rollback instructions
-     * @param status persisted action status
-     * @param assignments assignment history
-     * @param createdAt creation timestamp
-     * @return reconstituted action
+     * Reconstitutes the complete persisted Action state without raising events.
+     * This single factory mirrors every persisted domain field.
      */
     public static Action reconstitute(UUID id,
                                       Title title,
                                       Description description,
                                       RollbackPlan rollbackPlan,
                                       ActionStatus status,
+                                      boolean unsubmittedChanges,
                                       ReviewAssignmentCollection assignments,
                                       Instant createdAt) {
-        return new Action(id, title, description, rollbackPlan, status, assignments, createdAt);
+        return new Action(id, title, description, rollbackPlan, status,
+                unsubmittedChanges, assignments, createdAt);
     }
-
-    // -------------------------------------------------------------------------
 
     // -------------------------------------------------------------------------
 
     /**
      * Assigns a team lead to review and implement this Action.
-     * Only allowed when the Action is in DRAFT or PENDING_ASSIGNMENT status.
+     * Additional reviewers may be assigned throughout team review, including
+     * after earlier approvals, until the Change is submitted.
      */
-    void assignTeamLead(TeamLeadId teamLeadId) {
-        requireOneOf("assign team lead to action", ActionStatus.DRAFT, ActionStatus.PENDING_ASSIGNMENT);
-        teamLeadAssignments.add(ReviewAssignment.create(teamLeadId));
+    ReviewAssignment assignTeamLead(TeamLeadId teamLeadId) {
+        requireOneOf("assign team lead to action",
+                ActionStatus.DRAFT,
+                ActionStatus.PENDING_ASSIGNMENT,
+                ActionStatus.IN_REVIEW,
+                ActionStatus.READY_FOR_EXECUTION);
+        ReviewAssignment assignment = ReviewAssignment.create(teamLeadId);
+        teamLeadAssignments.add(assignment);
         this.status = ActionStatus.IN_REVIEW;
+        return assignment;
+    }
+
+    /**
+     * Replaces a rejected assignment while retaining an explicit audit link to it.
+     */
+    ReviewAssignment replaceRejectedTeamLead(PreviousAssignmentId previousAssignmentId,
+                                             TeamLeadId replacementTeamLeadId) {
+        requireOneOf("replace rejected team lead on action",
+                ActionStatus.PENDING_ASSIGNMENT, ActionStatus.IN_REVIEW);
+        ReviewAssignment rejectedAssignment = teamLeadAssignments.findById(previousAssignmentId)
+                .orElseThrow(() -> new InvalidAssignmentStateException(
+                        "Previous assignment [" + previousAssignmentId
+                                + "] does not belong to this Action."));
+        if (rejectedAssignment.getDecisionStatus() != ReviewDecision.REJECTED)
+            throw new InvalidAssignmentStateException(
+                    "Review assignment [" + previousAssignmentId
+                            + "] cannot be replaced because it was not rejected.");
+        if (rejectedAssignment.getTeamLeadId().equals(replacementTeamLeadId))
+            throw new InvalidAssignmentStateException(
+                    "Rejected assignment [" + previousAssignmentId
+                            + "] must be replaced by a different Team Lead.");
+        ReviewAssignment replacement = ReviewAssignment.createReplacement(
+                replacementTeamLeadId, previousAssignmentId);
+        teamLeadAssignments.add(replacement);
+        recalculateReviewStatus();
+        return replacement;
     }
 
     /**
      * Records the assigned team lead's review decision.
-     * Transitions to READY_FOR_EXECUTION (APPROVED) or back to PENDING_ASSIGNMENT
-     * (REJECTED or REQUEST_REWORK), allowing a new assignment cycle.
+     * Recalculates the Action from all current reviewer slots. The Action becomes
+     * READY_FOR_EXECUTION only when every active reviewer approved.
      */
-    void recordTeamLeadDecision(TeamLeadId teamLeadId, ReviewDecision decision, String justification) {
+    ReviewAssignment recordTeamLeadDecision(TeamLeadId teamLeadId,
+                                            ReviewDecision decision,
+                                            String justification) {
         requireOneOf("record team lead decision on assignment", ActionStatus.IN_REVIEW);
         ReviewAssignment assignment = teamLeadAssignments
                 .findPendingByTeamLeadId(teamLeadId)
@@ -129,12 +160,13 @@ public final class Action {
 
         assignment.recordDecision(decision, justification);
         teamLeadAssignments.clearPending(teamLeadId);
-        applyDecisionToStatus(decision);
+        recalculateReviewStatus();
+        return assignment;
     }
 
     /**
      * Auto-rejects the pending assignment after the 48-hour SLA timeout.
-     * Returns the Action to PENDING_ASSIGNMENT for re-assignment.
+     * Keeps the Action in review while the rejected reviewer slot awaits replacement.
      */
     void autoRejectTimeoutAssignment(TeamLeadId teamLeadId) {
         requireOneOf("auto reject timeout assignment", ActionStatus.IN_REVIEW);
@@ -145,7 +177,7 @@ public final class Action {
 
         assignment.recordDecision(ReviewDecision.REJECTED, AUTO_REJECT_TIMEOUT_REASON);
         teamLeadAssignments.clearPending(teamLeadId);
-        applyDecisionToStatus(ReviewDecision.REJECTED);
+        recalculateReviewStatus();
     }
 
     /**
@@ -165,17 +197,14 @@ public final class Action {
      */
     void markAsDone(TeamLeadId requestingTeamLeadId) {
         requireOneOf("mark action as done", ActionStatus.IN_PROGRESS);
-        boolean isAuthorizedExecutor = teamLeadAssignments.toUnmodifiableList().stream()
-                .anyMatch(assignment ->
-                        assignment.getTeamLeadId().equals(requestingTeamLeadId) &&
-                                assignment.getDecisionStatus() == ReviewDecision.APPROVED);
+        boolean isAuthorizedExecutor = teamLeadAssignments
+                .hasActiveApprovalFor(requestingTeamLeadId);
 
-        if (!isAuthorizedExecutor) {
+        if (!isAuthorizedExecutor)
             throw new InvalidEntityStateTransitionException(
                     "Cannot mark Action as done: Team Lead [" + requestingTeamLeadId.value() +
                             "] is not the authorized executing owner (no APPROVED assignment found)."
             );
-        }
         this.status = ActionStatus.DONE;
     }
 
@@ -191,6 +220,7 @@ public final class Action {
 
     void resetToDraft() {
         this.status = ActionStatus.DRAFT;
+        this.unsubmittedChanges = false;
     }
 
     /**
@@ -206,19 +236,41 @@ public final class Action {
     void updateTitle(Title newTitle) {
         requireEditable();
         this.title = newTitle;
+        markUnsubmittedChanges();
     }
 
     void updateDescription(Description description) {
         requireEditable();
         this.description = description;
+        markUnsubmittedChanges();
     }
 
     void updateRollbackPlan(RollbackPlan rollbackPlan) {
         requireEditable();
         this.rollbackPlan = rollbackPlan;
+        markUnsubmittedChanges();
     }
 
+    /**
+     * Opens a fresh review attempt for every non-rejected active reviewer after
+     * the Change Lead has modified the Action.
+     */
+    void submitAfterRework() {
+        requireOneOf("resubmit action after rework", ActionStatus.IN_REVIEW);
+        if (!teamLeadAssignments.hasActiveReworkRequest())
+            throw new InvalidAssignmentStateException(
+                    "Action cannot be resubmitted because no active assignment requested rework.");
+        if (!unsubmittedChanges)
+            throw new InvalidAssignmentStateException(
+                    "Action cannot be resubmitted until its content is modified.");
 
+        List<ReviewAssignment> assignmentsToReopen = teamLeadAssignments.activeAssignments().stream()
+                .filter(assignment -> assignment.getDecisionStatus() != ReviewDecision.REJECTED)
+                .toList();
+        unsubmittedChanges = false;
+        assignmentsToReopen.forEach(this::reopenAssignment);
+        recalculateReviewStatus();
+    }
 
     // -------------------------------------------------------------------------
     // Getters
@@ -269,6 +321,36 @@ public final class Action {
         return status;
     }
 
+    /** Returns whether requested edits exist but have not been submitted for review. */
+    public boolean hasUnsubmittedChanges() {
+        return unsubmittedChanges;
+    }
+
+    /** Returns the number of current assignments still awaiting a decision. */
+    public long getPendingReviewCount() {
+        return teamLeadAssignments.pendingActiveCount();
+    }
+
+    /** Returns the number of current assignments with an approval. */
+    public long getApprovedCount() {
+        return teamLeadAssignments.approvedActiveCount();
+    }
+
+    /** Returns the number of current assignments requesting content changes. */
+    public long getReworkRequestedCount() {
+        return teamLeadAssignments.reworkRequestedActiveCount();
+    }
+
+    /** Returns the number of rejected reviewer slots that need a replacement. */
+    public long getReplacementRequiredCount() {
+        return teamLeadAssignments.replacementRequiredCount();
+    }
+
+    /** Returns whether the assignment is a current leaf in the replacement history. */
+    public boolean isAssignmentActive(UUID assignmentId) {
+        return teamLeadAssignments.isActive(assignmentId);
+    }
+
     /**
      * Returns when the action was created.
      *
@@ -287,35 +369,53 @@ public final class Action {
         return teamLeadAssignments.toUnmodifiableList();
     }
 
+    /** Returns Team Leads whose current leaf assignment is pending. */
+    List<TeamLeadId> getPendingActiveTeamLeadIds() {
+        return teamLeadAssignments.activeAssignments().stream()
+                .filter(ReviewAssignment::isPending)
+                .map(ReviewAssignment::getTeamLeadId)
+                .toList();
+    }
+
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
 
     /**
      * Applies a team lead's review decision to the Action's lifecycle status.
-     * APPROVED        → READY_FOR_EXECUTION
-     * REJECTED        → PENDING_ASSIGNMENT (needs a new team lead)
-     * REQUEST_REWORK  → PENDING_ASSIGNMENT (needs a new team lead after content edits)
+     * All current approvals → READY_FOR_EXECUTION; every other combination → IN_REVIEW.
      */
-    private void applyDecisionToStatus(ReviewDecision decision) {
-        switch (decision) {
-            case APPROVED -> this.status = ActionStatus.READY_FOR_EXECUTION;
-            case REJECTED,
-                 REQUEST_REWORK -> this.status = ActionStatus.PENDING_ASSIGNMENT;
-        }
+    private void recalculateReviewStatus() {
+        this.status = teamLeadAssignments.allActiveAssignmentsApproved()
+                ? ActionStatus.READY_FOR_EXECUTION
+                : ActionStatus.IN_REVIEW;
     }
 
     /**
-     * Guards that Action content (title, description, rollback plan) may only be
-     * edited while the Action has not yet entered the review pipeline or is
-     * awaiting a new assignment after rework/rejection.
+     * Guards that Action content may only be edited before review or while a
+     * current reviewer explicitly requests rework.
      */
     private void requireEditable() {
-        if (this.status != ActionStatus.DRAFT && this.status != ActionStatus.PENDING_ASSIGNMENT) {
+        boolean editableForRework = this.status == ActionStatus.IN_REVIEW
+                && teamLeadAssignments.hasActiveReworkRequest();
+        if (this.status != ActionStatus.DRAFT
+                && this.status != ActionStatus.PENDING_ASSIGNMENT
+                && !editableForRework)
             throw new InvalidEntityStateTransitionException(
-                    "Action content can only be edited in DRAFT or PENDING_ASSIGNMENT status. Current: "
+                    "Action content can only be edited in DRAFT, PENDING_ASSIGNMENT, "
+                            + "or IN_REVIEW with an active rework request. Current: "
                             + this.status);
-        }
+    }
+
+    private void markUnsubmittedChanges() {
+        if (teamLeadAssignments.hasActiveReworkRequest())
+            unsubmittedChanges = true;
+    }
+
+    private void reopenAssignment(ReviewAssignment assignment) {
+        teamLeadAssignments.add(ReviewAssignment.createReplacement(
+                assignment.getTeamLeadId(),
+                PreviousAssignmentId.of(assignment.getId())));
     }
 
     private void requireOneOf(String operation, ActionStatus... allowed) {

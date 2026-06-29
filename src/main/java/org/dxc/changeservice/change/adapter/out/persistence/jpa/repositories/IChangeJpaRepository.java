@@ -57,7 +57,11 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
             JOIN c.actions a
             JOIN a.reviewAssignments ra
             WHERE ra.teamLeadId = :teamLeadId
-              AND ra.reviewDecision IS NULL
+              AND NOT EXISTS (
+                  SELECT successor.id
+                  FROM ReviewAssignmentJpaEntity successor
+                  WHERE successor.previousAssignmentId = ra.id
+              )
             """)
     Page<ChangeJpaEntity> findByAssignedTeamLeadId(
             @Param("teamLeadId") String teamLeadId, Pageable pageable);
@@ -105,6 +109,11 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
               AND ra.assignedAt < :cutoff
               AND a.status = 'IN_REVIEW'
               AND c.status = 'TEAM_REVIEW'
+              AND NOT EXISTS (
+                  SELECT successor.id
+                  FROM ReviewAssignmentJpaEntity successor
+                  WHERE successor.previousAssignmentId = ra.id
+              )
             """)
     List<Object[]> findExpiredAssignmentRows(@Param("cutoff") Instant cutoff);
 }

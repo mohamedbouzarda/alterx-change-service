@@ -44,13 +44,22 @@ public final class ActionPredicateBuilder {
         if (filter.hasPendingAssignment() != null) {
             QReviewAssignmentJpaEntity qReviewAssignment =
                     QReviewAssignmentJpaEntity.reviewAssignmentJpaEntity;
+            QReviewAssignmentJpaEntity qSuccessor =
+                    new QReviewAssignmentJpaEntity("actionAssignmentSuccessor");
+
+            var assignmentHasSuccessor = JPAExpressions
+                    .selectOne()
+                    .from(qSuccessor)
+                    .where(qSuccessor.previousAssignmentId.eq(qReviewAssignment.id))
+                    .exists();
 
             var pendingAssignmentExists = JPAExpressions
                     .selectOne()
                     .from(qReviewAssignment)
                     .where(
                             qReviewAssignment.action.eq(qActionJpaEntity),
-                            qReviewAssignment.reviewDecision.isNull()
+                            qReviewAssignment.reviewDecision.isNull(),
+                            assignmentHasSuccessor.not()
                     )
                     .exists();
 

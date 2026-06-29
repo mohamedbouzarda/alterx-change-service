@@ -168,18 +168,30 @@ public abstract class PostgresJpaAdapterTestSupport {
                                           Instant assignedAt,
                                           ReviewDecision reviewDecision,
                                           Instant reviewedAt) {
+        insertReviewAssignment(id, actionId, teamLeadId, assignedAt, null,
+                reviewDecision, reviewedAt);
+    }
+
+    protected void insertReviewAssignment(UUID id,
+                                          UUID actionId,
+                                          String teamLeadId,
+                                          Instant assignedAt,
+                                          UUID previousAssignmentId,
+                                          ReviewDecision reviewDecision,
+                                          Instant reviewedAt) {
         jdbcTemplate.update("""
                         INSERT INTO review_assignments (
                             id, version, created_at, is_deleted, action_id, team_lead_id,
-                            assigned_at, review_decision, reviewed_at, justification
+                            assigned_at, previous_assignment_id, review_decision, reviewed_at, justification
                         )
-                        VALUES (?, 0, ?, false, ?, ?, ?, ?, ?, ?)
+                        VALUES (?, 0, ?, false, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 id,
                 timestamp(assignedAt),
                 actionId,
                 teamLeadId,
                 timestamp(assignedAt),
+                previousAssignmentId,
                 reviewDecision == null ? null : reviewDecision.name(),
                 timestamp(reviewedAt),
                 reviewDecision == null ? null : "Decision justification");

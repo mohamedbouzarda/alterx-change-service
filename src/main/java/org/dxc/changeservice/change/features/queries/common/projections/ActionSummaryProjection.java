@@ -73,4 +73,11 @@ public interface ActionSummaryProjection {
      * @return pending assignment count
      */
     long getPendingAssignmentCount();
+
+    long getApprovedCount();
+
+    long getReworkRequestedCount();
+
+    long getReplacementRequiredCount();
+
 }
