@@ -99,7 +99,6 @@ public final class RollbackPlan {
     public static RollbackPlan required(String value) {
         if (value == null) throw new InvalidValueObjectException(DomainConstraints.ROLLBACK_PLAN_NOT_NULL_MESSAGE);
         if (value.isBlank()) throw new InvalidValueObjectException(DomainConstraints.ROLLBACK_PLAN_NOT_BLANK_MESSAGE);
-        if (value.length() > MAX_LENGTH) throw new InvalidValueObjectException(DomainConstraints.ROLLBACK_PLAN_MAX_LENGTH_EXCEEDED_MESSAGE);
         return of(value);
     }
 

@@ -9,151 +9,89 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Value object representing a description of a change.
- * This class ensures that the description adheres to certain
- * constraints such as being within a maximum length of 4000 characters.
- * The description is nullable and can be empty.
+ * Immutable normalized description used by both a Change and an Action.
+ *
+ * <p>The type deliberately supports two domain contexts: {@link #required(String)}
+ * rejects missing text, while {@link #of(String)} maps null or blank input to
+ * {@link #empty()}. Present text cannot exceed
+ * {@value DomainConstraints#DESCRIPTION_MAX_LENGTH} normalized characters.</p>
  *
  * @author SAADEN Yassin
  */
 public final class Description {
 
-    private static final int MAX_LENGTH = DomainConstraints.DESCRIPTION_MAX_LENGTH;
-
-    // The value of the description, can be null
     private final String value;
 
-    /**
-     * Creates a new instance of an empty description.
-     */
     private Description(String value) {
         this.value = value;
     }
 
-    /**
-     * Factory method to create a new empty description.
-     *
-     * @return A new empty description.
-     */
+    /** Returns the explicit absent value; callers should use this instead of null. */
     public static Description empty() {
         return new Description(null);
     }
 
     /**
-     * Factory method to create a new description with a required value.
-     * Throws an exception if the value is null or blank or exceeds the maximum length.
+     * Creates a present description.
      *
-     * @param value The value of the description.
-     * @return A new description with the given value.
-     * @throws InvalidValueObjectException If the description cannot be created.
+     * @throws InvalidValueObjectException when input is null, blank, or too long
      */
     public static Description required(String value) {
-        if (value == null) throw new InvalidValueObjectException(DomainConstraints.DESCRIPTION_NOT_NULL_MESSAGE);
-        if (value.isBlank()) throw new InvalidValueObjectException(DomainConstraints.DESCRIPTION_NOT_BLANK_MESSAGE);
-        if (value.length() > MAX_LENGTH)
-            throw new InvalidValueObjectException(DomainConstraints.DESCRIPTION_MAX_LENGTH_EXCEEDED_MESSAGE);
-        return new Description(StringUtils.normalize(value));
+        if (value == null)
+            throw new InvalidValueObjectException(DomainConstraints.DESCRIPTION_NOT_NULL_MESSAGE);
+        if (value.isBlank())
+            throw new InvalidValueObjectException(DomainConstraints.DESCRIPTION_NOT_BLANK_MESSAGE);
+        return createPresent(value);
     }
 
     /**
-     * Factory method to create a new description with an optional value.
-     * If the value exceeds the maximum length, it is truncated.
+     * Creates an optional description; null and blank input become {@link #empty()}.
      *
-     * @param value The value of the description.
-     * @return A new description with the given value.
+     * @throws InvalidValueObjectException when present normalized text is too long
      */
     public static Description of(String value) {
         if (value == null || value.isBlank()) return empty();
-        String normalized = StringUtils.normalize(value);
-        if (normalized == null) return empty();
-        if (normalized.length() > MAX_LENGTH)
-            throw new InvalidValueObjectException(DomainConstraints.DESCRIPTION_MAX_LENGTH_EXCEEDED_MESSAGE);
-        return new Description(normalized);
+        return createPresent(value);
     }
 
-    /**
-     * Returns the value of the description as an Optional.
-     *
-     * @return The value of the description wrapped in an Optional.
-     */
+    /** Returns present normalized text, or an empty Optional for the absent value. */
     public Optional<String> value() {
         return Optional.ofNullable(value);
     }
 
-    /**
-     * Checks if the description is empty.
-     *
-     * @return True if the description is empty, false otherwise.
-     */
+    /** Returns whether no description was supplied. */
     public boolean isEmpty() {
-        return value == null || value.isBlank();
+        return value == null;
     }
 
     /**
-     * Returns the value of the description as a string.
-     * Throws an exception if the description is empty.
+     * Returns present text for persistence contexts that require it.
      *
-     * @return The value of the description as a string.
-     * @throws IllegalValueObjectStateException If the description is empty.
+     * @throws IllegalValueObjectStateException when this is the absent value
      */
     public String asString() {
         if (value == null) throw new IllegalValueObjectStateException("Description is empty");
         return value;
     }
 
-    /**
-     * Determines if this description is equal to another object.
-     *
-     * @param o The object to compare to.
-     * @return True if the objects are equal, false otherwise.
-     */
-    /**
-     * Compares this object with another value for equality.
-     *
-     * @param o o
-     * @return result
-     */
-    /**
-     * Returns the hash code of this description.
-     *
-     * @return The hash code of this description.
-     */
-    /**
-     * Returns a hash code consistent with equality.
-     *
-     * @return result
-     */
-    /**
-     * Returns a string representation of the description.
-     *
-     * @return A string representation of the description.
-     */
-    /**
-     * Returns a diagnostic string representation.
-     *
-     * @return the converted
-     */
+    private static Description createPresent(String value) {
+        String normalized = Objects.requireNonNull(StringUtils.normalize(value));
+        if (normalized.length() > DomainConstraints.DESCRIPTION_MAX_LENGTH)
+            throw new InvalidValueObjectException(DomainConstraints.DESCRIPTION_MAX_LENGTH_EXCEEDED_MESSAGE);
+        return new Description(normalized);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Description description)) return false;
-        return Objects.equals(value, description.value);
+        if (!(o instanceof Description that)) return false;
+        return Objects.equals(value, that.value);
     }
-    /**
-     * Performs the hash code operation.
-     *
-     * @return the operation result
-     */
 
     @Override
     public int hashCode() {
         return Objects.hash(value);
     }
-    /**
-     * Performs the to string operation.
-     *
-     * @return the operation result
-     */
 
     @Override
     public String toString() {

@@ -63,6 +63,17 @@ class AttachmentCollectionTest {
     }
 
     @Test
+    void given_bulk_add_contains_duplicate_when_added_then_collection_is_not_partially_modified() {
+        Attachment existing = attachment("existing");
+        Attachment valid = attachment("valid");
+        AttachmentCollection collection = AttachmentCollection.of(existing);
+
+        assertThatThrownBy(() -> collection.add(valid, existing))
+                .isInstanceOf(DuplicateEntityException.class);
+        assertThat(collection.toUnmodifiableList()).containsExactly(existing);
+    }
+
+    @Test
     void given_null_attachment_input_when_collection_is_created_or_changed_then_invalid_value_object_exception_is_thrown() {
         AttachmentCollection collectionForAdd = AttachmentCollection.empty();
         AttachmentCollection collectionForRemove = AttachmentCollection.empty();
@@ -70,6 +81,10 @@ class AttachmentCollectionTest {
         assertThatThrownBy(() -> AttachmentCollection.of((Attachment[]) null))
                 .isInstanceOf(InvalidValueObjectException.class)
                 .hasMessage("Attachment list must not be null.");
+
+        assertThatThrownBy(() -> AttachmentCollection.of((Attachment) null))
+                .isInstanceOf(InvalidValueObjectException.class)
+                .hasMessage("Attachment must not be null.");
 
         assertThatThrownBy(() -> collectionForAdd.add((Attachment) null))
                 .isInstanceOf(InvalidValueObjectException.class)

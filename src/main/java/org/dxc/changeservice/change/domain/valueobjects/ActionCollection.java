@@ -56,36 +56,16 @@ public final class ActionCollection {
      * @return collection containing the actions in insertion order
      */
     public static ActionCollection of(Action... actions) {
-        if (actions == null) {
-            throw new InvalidValueObjectException("Action list must not be null.");
-        }
-        Map<UUID, Action> store = new LinkedHashMap<>(Math.max(16, actions.length * 2));
-        for (Action action : actions) {
-            if (store.put(action.getId(), action) != null) {
-                throw new DuplicateEntityException("Action", action.getId());
-            }
-        }
-        return new ActionCollection(store);
+        return new ActionCollection(validatedActions(actions, Set.of()));
     }
 
     /**
-     * Adds an Action.
-     * O(1) duplicate check via map key lookup.
+     * Adds Actions atomically after validating the full batch.
      *
      * @param actions actions to add
      */
     public void add(Action... actions) {
-        Arrays.stream(actions).forEach(
-                action -> {
-                    if (action == null) {
-                        throw new InvalidValueObjectException("Action must not be null.");
-                    }
-                    if (store.containsKey(action.getId())) {
-                        throw new DuplicateEntityException("Action", action.getId());
-                    }
-                    store.put(action.getId(), action);
-                }
-        );
+        store.putAll(validatedActions(actions, store.keySet()));
     }
 
     /**
@@ -94,28 +74,9 @@ public final class ActionCollection {
      * @param action action to remove
      */
     public void remove(Action action) {
-        if (action == null) {
+        if (action == null)
             throw new InvalidValueObjectException("Action must not be null.");
-        }
         store.remove(action.getId());
-    }
-
-    /**
-     * Returns true only when the collection is non-empty and every Action is DRAFT.
-     *
-     * @return {@code true} when all actions are in draft
-     */
-    public boolean areDraft() {
-        return checkAllMatchStatus(ActionStatus.DRAFT);
-    }
-
-    /**
-     * Returns true only when the collection is non-empty and every Action is PENDING_ASSIGNMENT.
-     *
-     * @return {@code true} when all actions are pending assignment
-     */
-    public boolean arePendingAssignment() {
-        return checkAllMatchStatus(ActionStatus.PENDING_ASSIGNMENT);
     }
 
     /**
@@ -125,24 +86,6 @@ public final class ActionCollection {
      */
     public boolean areReadyForExecution() {
         return checkAllMatchStatus(ActionStatus.READY_FOR_EXECUTION);
-    }
-
-    /**
-     * Returns true only when the collection is non-empty and every Action is IN_REVIEW.
-     *
-     * @return {@code true} when all actions are in review
-     */
-    public boolean areInReview() {
-        return checkAllMatchStatus(ActionStatus.IN_REVIEW);
-    }
-
-    /**
-     * Returns true only when the collection is non-empty and every Action is IN_PROGRESS.
-     *
-     * @return {@code true} when all actions are in progress
-     */
-    public boolean areInProgress() {
-        return checkAllMatchStatus(ActionStatus.IN_PROGRESS);
     }
 
     /**
@@ -199,5 +142,25 @@ public final class ActionCollection {
     private boolean checkAllMatchStatus(ActionStatus expected) {
         return !store.isEmpty() && store.values().stream()
                 .allMatch(action -> action.getStatus() == expected);
+    }
+
+    private static Map<UUID, Action> validatedActions(Action[] actions,
+                                                       Set<UUID> unavailableIds) {
+        if (actions == null)
+            throw new InvalidValueObjectException("Action list must not be null.");
+        Map<UUID, Action> validated = new LinkedHashMap<>(Math.max(16, actions.length * 2));
+        Arrays.stream(actions).forEach(action ->
+                addValidatedAction(action, unavailableIds, validated));
+        return validated;
+    }
+
+    private static void addValidatedAction(Action action,
+                                           Set<UUID> unavailableIds,
+                                           Map<UUID, Action> validated) {
+        if (action == null)
+            throw new InvalidValueObjectException("Action must not be null.");
+        if (unavailableIds.contains(action.getId())
+                || validated.put(action.getId(), action) != null)
+            throw new DuplicateEntityException("Action", action.getId());
     }
 }

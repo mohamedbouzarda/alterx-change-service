@@ -18,14 +18,13 @@ import static org.dxc.changeservice.change.domain.valueobjects.ValueObjectTestFi
 class ActionCollectionTest {
 
     @Test
-    void given_actions_when_collection_is_created_then_order_and_status_queries_are_available() {
+    void given_actions_when_collection_is_created_then_order_and_lookup_are_available() {
         Action first = action("First");
         Action second = action("Second");
 
         ActionCollection collection = ActionCollection.of(first, second);
 
         assertThat(collection.size()).isEqualTo(2);
-        assertThat(collection.areDraft()).isTrue();
         assertThat(collection.areDone()).isFalse();
         assertThat(collection.findById(first.getId())).contains(first);
         assertThat(collection.toUnmodifiableList()).containsExactly(first, second);
@@ -62,10 +61,25 @@ class ActionCollectionTest {
     }
 
     @Test
+    void given_bulk_add_contains_duplicate_when_added_then_collection_is_not_partially_modified() {
+        Action existing = action("Existing");
+        Action valid = action("Valid");
+        ActionCollection collection = ActionCollection.of(existing);
+
+        assertThatThrownBy(() -> collection.add(valid, existing))
+                .isInstanceOf(DuplicateEntityException.class);
+        assertThat(collection.toUnmodifiableList()).containsExactly(existing);
+    }
+
+    @Test
     void given_null_action_array_when_collection_is_created_then_invalid_value_object_exception_is_thrown() {
         assertThatThrownBy(() -> ActionCollection.of((Action[]) null))
                 .isInstanceOf(InvalidValueObjectException.class)
                 .hasMessage("Action list must not be null.");
+
+        assertThatThrownBy(() -> ActionCollection.of((Action) null))
+                .isInstanceOf(InvalidValueObjectException.class)
+                .hasMessage("Action must not be null.");
     }
 
     @Test
@@ -98,11 +112,8 @@ class ActionCollectionTest {
     }
 
     @Test
-    void given_actions_with_same_status_when_status_query_is_called_then_matching_status_returns_true() {
-        assertThat(collectionWith(ActionStatus.PENDING_ASSIGNMENT).arePendingAssignment()).isTrue();
+    void given_actions_with_same_status_when_business_gate_is_checked_then_matching_status_returns_true() {
         assertThat(collectionWith(ActionStatus.READY_FOR_EXECUTION).areReadyForExecution()).isTrue();
-        assertThat(collectionWith(ActionStatus.IN_REVIEW).areInReview()).isTrue();
-        assertThat(collectionWith(ActionStatus.IN_PROGRESS).areInProgress()).isTrue();
         assertThat(collectionWith(ActionStatus.DONE).areDone()).isTrue();
     }
 
@@ -110,11 +121,7 @@ class ActionCollectionTest {
     void given_empty_action_collection_when_status_query_is_called_then_false_is_returned() {
         ActionCollection collection = ActionCollection.empty();
 
-        assertThat(collection.areDraft()).isFalse();
-        assertThat(collection.arePendingAssignment()).isFalse();
         assertThat(collection.areReadyForExecution()).isFalse();
-        assertThat(collection.areInReview()).isFalse();
-        assertThat(collection.areInProgress()).isFalse();
         assertThat(collection.areDone()).isFalse();
     }
 
@@ -125,7 +132,7 @@ class ActionCollectionTest {
                 reconstitutedAction(UUID.randomUUID(), ActionStatus.DONE)
         );
 
-        assertThat(collection.areDraft()).isFalse();
+        assertThat(collection.areReadyForExecution()).isFalse();
         assertThat(collection.areDone()).isFalse();
     }
 

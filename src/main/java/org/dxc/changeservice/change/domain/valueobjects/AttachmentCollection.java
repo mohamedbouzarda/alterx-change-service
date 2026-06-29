@@ -45,19 +45,7 @@ public final class AttachmentCollection {
      * @return collection containing the attachments in insertion order
      */
     public static AttachmentCollection of(Attachment... attachments) {
-        if (attachments == null) {
-            throw new InvalidValueObjectException("Attachment list must not be null.");
-        }
-        if (attachments.length > MAX_ATTACHMENTS) {
-            throw new MaxAttachmentsExceededException(attachments.length, MAX_ATTACHMENTS);
-        }
-        Map<UUID, Attachment> store = new LinkedHashMap<>(Math.max(16, attachments.length * 2));
-        for (Attachment attachment : attachments) {
-            if (store.put(attachment.getId(), attachment) != null) {
-                throw new DuplicateEntityException("Attachment", attachment.getId());
-            }
-        }
-        return new AttachmentCollection(store);
+        return new AttachmentCollection(validatedAttachments(attachments, Set.of(), 0));
     }
 
     /**
@@ -67,20 +55,7 @@ public final class AttachmentCollection {
      * @param attachments attachments to add
      */
     public void add(Attachment... attachments) {
-        Arrays.stream(attachments).forEach(
-                attachment -> {
-                    if (attachment == null) {
-                        throw new InvalidValueObjectException("Attachment must not be null.");
-                    }
-                    if (store.size() >= MAX_ATTACHMENTS) {
-                        throw new MaxAttachmentsExceededException(store.size() + 1, MAX_ATTACHMENTS);
-                    }
-                    if (store.containsKey(attachment.getId())) {
-                        throw new DuplicateEntityException("Attachment", attachment.getId());
-                    }
-                    store.put(attachment.getId(), attachment);
-                }
-        );
+        store.putAll(validatedAttachments(attachments, store.keySet(), store.size()));
     }
 
     /**
@@ -89,9 +64,8 @@ public final class AttachmentCollection {
      * @param attachment attachment to remove
      */
     public void remove(Attachment attachment) {
-        if (attachment == null) {
+        if (attachment == null)
             throw new InvalidValueObjectException("Attachment must not be null.");
-        }
         store.remove(attachment.getId());
     }
 
@@ -130,5 +104,30 @@ public final class AttachmentCollection {
      */
     public boolean isEmpty() {
         return store.isEmpty();
+    }
+
+    private static Map<UUID, Attachment> validatedAttachments(
+            Attachment[] attachments,
+            Set<UUID> unavailableIds,
+            int existingCount) {
+        if (attachments == null)
+            throw new InvalidValueObjectException("Attachment list must not be null.");
+        int attemptedSize = existingCount + attachments.length;
+        if (attemptedSize > MAX_ATTACHMENTS)
+            throw new MaxAttachmentsExceededException(attemptedSize, MAX_ATTACHMENTS);
+        Map<UUID, Attachment> validated = new LinkedHashMap<>(Math.max(16, attachments.length * 2));
+        Arrays.stream(attachments).forEach(attachment ->
+                addValidatedAttachment(attachment, unavailableIds, validated));
+        return validated;
+    }
+
+    private static void addValidatedAttachment(Attachment attachment,
+                                               Set<UUID> unavailableIds,
+                                               Map<UUID, Attachment> validated) {
+        if (attachment == null)
+            throw new InvalidValueObjectException("Attachment must not be null.");
+        if (unavailableIds.contains(attachment.getId())
+                || validated.put(attachment.getId(), attachment) != null)
+            throw new DuplicateEntityException("Attachment", attachment.getId());
     }
 }

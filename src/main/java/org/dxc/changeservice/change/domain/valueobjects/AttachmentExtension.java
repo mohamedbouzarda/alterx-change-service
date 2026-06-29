@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  *
  * @author SAADEN Yassin
  */
-public class AttachmentExtension {
+public final class AttachmentExtension {
 
     private static final Pattern VALID = Pattern.compile(DomainConstraints.ATTACHMENT_EXTENSION_PATTERN);
     private static final int MAX_LENGTH = DomainConstraints.ATTACHMENT_EXTENSION_MAX_LENGTH;
