@@ -33,6 +33,7 @@ public class ChangeDomainToDto {
                 change.getKey().value(),
                 change.getTitle().value(),
                 change.getDescription().value().orElse(null),
+                change.getChangeClientCampusId().value(),
                 change.getStatus().name(),
                 change.getProbability().name(),
                 change.getImpactLevel().name(),
@@ -42,7 +43,6 @@ public class ChangeDomainToDto {
                 user != null ? user.firstName() : null,
                 user != null ? user.lastName() : null,
                 change.getCreatedAt(),
-                change.getSubmittedAt(),
                 toActionDetailResponses(change.getActions()),
                 toAttachmentResponses(change.getAttachments())
         );
@@ -63,7 +63,6 @@ public class ChangeDomainToDto {
                 action.getDescription().value().orElse(null),
                 action.getRollbackPlan().value().orElse(null),
                 action.getStatus().name(),
-                action.hasUnsubmittedChanges(),
                 action.getCreatedAt(),
                 action.getTeamLeadAssignments().stream()
                         .map(assignment -> toReviewAssignmentResponse(action, assignment))

@@ -50,7 +50,8 @@ class CreateChangeHandlerTest {
         when(changeRepository.existsByKey(key)).thenReturn(false);
 
         UUID changeId = handler.handle(new CreateChangeCommand(
-                CHANGE_LEAD_ID, "New change", "New description", Probability.POSSIBLE, ImpactLevel.MAJOR));
+                CHANGE_LEAD_ID, "New change", "New description", "campus-1",
+                Probability.POSSIBLE, ImpactLevel.MAJOR));
 
         ArgumentCaptor<Change> changeCaptor = ArgumentCaptor.forClass(Change.class);
         verify(changeRepository).save(changeCaptor.capture());
@@ -66,7 +67,8 @@ class CreateChangeHandlerTest {
         when(changeRepository.existsByKey(key)).thenReturn(true);
 
         assertThatThrownBy(() -> handler.handle(new CreateChangeCommand(
-                CHANGE_LEAD_ID, "New change", "New description", Probability.POSSIBLE, ImpactLevel.MAJOR)))
+                CHANGE_LEAD_ID, "New change", "New description", "campus-1",
+                Probability.POSSIBLE, ImpactLevel.MAJOR)))
                 .isInstanceOf(DuplicateResourceException.class);
         verifyNoInteractions(eventPublisher);
     }

@@ -10,11 +10,13 @@ import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.change.features.FeatureTestFixtures;
+import org.dxc.changeservice.config.AuditingConfig;
 import org.dxc.changeservice.testsupport.PostgresJpaAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -24,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("ChangeRepositoryJpa persistence adapter")
-@Import(ChangeRepositoryJpa.class)
+@Import({ChangeRepositoryJpa.class, AuditingConfig.class})
 class ChangeRepositoryJpaTest extends PostgresJpaAdapterTestSupport {
 
     @Autowired
@@ -59,17 +61,19 @@ class ChangeRepositoryJpaTest extends PostgresJpaAdapterTestSupport {
     }
 
     @Test
+    @WithMockUser(username = "lead-1")
     void given_existing_change_when_deleted_then_soft_delete_flag_is_persisted_and_repository_lookup_excludes_it() {
         Change change = FeatureTestFixtures.draftChange();
         repository.save(change);
 
         repository.delete(change.getId());
 
-        Boolean deleted = jdbcTemplate.queryForObject(
-                "SELECT is_deleted FROM changes WHERE id = ?",
-                Boolean.class,
+        var deletion = jdbcTemplate.queryForMap(
+                "SELECT is_deleted, deleted_at, deleted_by FROM changes WHERE id = ?",
                 change.getId());
-        assertThat(deleted).isTrue();
+        assertThat(deletion.get("is_deleted")).isEqualTo(true);
+        assertThat(deletion.get("deleted_at")).isNotNull();
+        assertThat(deletion.get("deleted_by")).isEqualTo("lead-1");
         assertThat(repository.findById(change.getId())).isEmpty();
     }
 
@@ -111,7 +115,7 @@ class ChangeRepositoryJpaTest extends PostgresJpaAdapterTestSupport {
         UUID actionId = UUID.randomUUID();
         UUID attachmentId = UUID.randomUUID();
         insertChange(changeId, "CHG-202605-9999", "Deleted change", ChangeStatus.DRAFT,
-                "lead-1", Instant.parse("2026-05-25T08:00:00Z"), null,
+                "lead-1", Instant.parse("2026-05-25T08:00:00Z"),
                 Probability.POSSIBLE,
                 ImpactLevel.MAJOR,
                 12,
@@ -139,7 +143,7 @@ class ChangeRepositoryJpaTest extends PostgresJpaAdapterTestSupport {
     void given_restored_change_when_save_restored_then_soft_delete_flag_is_cleared() {
         UUID changeId = UUID.randomUUID();
         insertChange(changeId, "CHG-202605-9998", "Deleted change", ChangeStatus.CANCELLED,
-                "lead-1", Instant.parse("2026-05-25T08:00:00Z"), null,
+                "lead-1", Instant.parse("2026-05-25T08:00:00Z"),
                 Probability.POSSIBLE,
                 ImpactLevel.MAJOR,
                 12,
@@ -150,7 +154,7 @@ class ChangeRepositoryJpaTest extends PostgresJpaAdapterTestSupport {
 
         Change restored = repository.saveRestored(change);
 
-        assertThat(restored.getStatus()).isEqualTo(ChangeStatus.DRAFT);
+        assertThat(restored.getStatus()).isEqualTo(ChangeStatus.CANCELLED);
         Boolean deleted = jdbcTemplate.queryForObject(
                 "SELECT is_deleted FROM changes WHERE id = ?",
                 Boolean.class,

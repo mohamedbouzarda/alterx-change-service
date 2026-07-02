@@ -38,9 +38,6 @@ public class ActionJpaEntity extends BaseJpaEntity<UUID> {
     @Column(name = "status", nullable = false, length = 50)
     private ActionStatus status;
 
-    @Column(name = "unsubmitted_changes", nullable = false)
-    private boolean unsubmittedChanges;
-
     @Builder.Default
     @OneToMany(
             mappedBy = "action",

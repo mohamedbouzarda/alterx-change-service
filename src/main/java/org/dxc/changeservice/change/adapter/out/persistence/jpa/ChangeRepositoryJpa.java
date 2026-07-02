@@ -8,10 +8,12 @@ import org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories.ICh
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
+import org.springframework.data.domain.AuditorAware;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 /**
@@ -23,13 +25,17 @@ import java.util.UUID;
 public class ChangeRepositoryJpa implements IChangeRepository {
     private final IChangeJpaRepository jpaRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final AuditorAware<String> auditorAware;
 /**
  * JPA adapter for the change repository operation.
  */
 
-    public ChangeRepositoryJpa(IChangeJpaRepository jpaRepository, JdbcTemplate jdbcTemplate) {
+    public ChangeRepositoryJpa(IChangeJpaRepository jpaRepository,
+                               JdbcTemplate jdbcTemplate,
+                               AuditorAware<String> auditorAware) {
         this.jpaRepository = jpaRepository;
         this.jdbcTemplate = jdbcTemplate;
+        this.auditorAware = auditorAware;
     }
     /**
      * Persists the aggregate state.
@@ -70,6 +76,8 @@ public class ChangeRepositoryJpa implements IChangeRepository {
     public void delete(UUID changeId) {
         ChangeJpaEntity changeJpaEntity = jpaRepository.findById(changeId).orElseThrow(() -> new RuntimeException("Change not found"));
         changeJpaEntity.setDeleted(true);
+        changeJpaEntity.setDeletedAt(Instant.now());
+        auditorAware.getCurrentAuditor().ifPresent(changeJpaEntity::setDeletedBy);
         jpaRepository.save(changeJpaEntity);
     }
     /**

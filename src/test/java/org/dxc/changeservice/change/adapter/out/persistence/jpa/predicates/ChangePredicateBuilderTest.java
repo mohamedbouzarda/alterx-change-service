@@ -37,8 +37,6 @@ class ChangePredicateBuilderTest {
                 .changeLeadId("lead-1")
                 .titleContains(" database ")
                 .descriptionContains(" migration ")
-                .submittedAfter(START)
-                .submittedBefore(END)
                 .createdAfter(START)
                 .createdBefore(END)
                 .build();

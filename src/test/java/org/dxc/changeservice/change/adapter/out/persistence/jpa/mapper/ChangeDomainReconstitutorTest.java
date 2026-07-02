@@ -39,6 +39,7 @@ class ChangeDomainReconstitutorTest {
                 .changeKey("CHG-202605-0001")
                 .title("Persisted change")
                 .description("Persisted description")
+                .changeClientCampusId("campus-1")
                 .status(ChangeStatus.TEAM_REVIEW)
                 .probability(Probability.POSSIBLE)
                 .impactLevel(ImpactLevel.MAJOR)
@@ -55,7 +56,6 @@ class ChangeDomainReconstitutorTest {
                 .description("Action description")
                 .rollbackPlan("Rollback")
                 .status(ActionStatus.READY_FOR_EXECUTION)
-                .unsubmittedChanges(false)
                 .createdAt(createdAt)
                 .reviewAssignments(new HashSet<>())
                 .build();

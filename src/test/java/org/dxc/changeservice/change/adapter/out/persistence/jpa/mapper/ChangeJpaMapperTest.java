@@ -8,7 +8,6 @@ import org.dxc.changeservice.change.domain.entities.Attachment;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.entities.ReviewAssignment;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.features.FeatureTestFixtures;
@@ -26,16 +25,16 @@ class ChangeJpaMapperTest {
     void given_change_domain_graph_when_mapped_to_jpa_then_scalar_fields_and_children_are_copied() {
         Action action = FeatureTestFixtures.action("Persist action");
         Attachment attachment = FeatureTestFixtures.attachment("release-plan", "changes/release-plan.pdf");
-        Change change = FeatureTestFixtures.teamReviewChangeWith(action);
+        Change change = FeatureTestFixtures.draftChange();
+        change.addActions(action);
+        change.addAttachments(attachment);
+        change.startTeamReview();
         change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(FeatureTestFixtures.TEAM_LEAD_ID));
         change.recordTeamLeadDecisionOnAction(
                 action.getId(),
                 TeamLeadId.of(FeatureTestFixtures.TEAM_LEAD_ID),
                 ReviewDecision.APPROVED,
                 "Approved");
-        change.restore(ChangeLeadId.of(FeatureTestFixtures.CHANGE_LEAD_ID));
-        change.addAttachments(attachment);
-
         ChangeJpaEntity jpa = ChangeJpaMapper.toJpa(change);
 
         assertThat(jpa.getId()).isEqualTo(change.getId());

@@ -31,7 +31,6 @@ public final class ChangePredicateBuilder {
         BooleanBuilder booleanBuilder = new BooleanBuilder();
         addStatusAndRiskPredicates(booleanBuilder, filter);
         addOwnershipAndTextPredicates(booleanBuilder, filter);
-        addSubmittedAtPredicates(booleanBuilder, filter);
         addCreatedAtPredicates(booleanBuilder, filter);
 
         return booleanBuilder.getValue();
@@ -62,20 +61,14 @@ public final class ChangePredicateBuilder {
         if (filter.changeLeadId() != null && !filter.changeLeadId().isBlank()) {
             builder.and(CHANGE.changeLeadId.eq(filter.changeLeadId()));
         }
+        if (filter.changeClientCampusId() != null && !filter.changeClientCampusId().isBlank()) {
+            builder.and(CHANGE.changeClientCampusId.eq(filter.changeClientCampusId().strip()));
+        }
         if (filter.titleContains() != null && !filter.titleContains().isBlank()) {
             builder.and(CHANGE.title.containsIgnoreCase(filter.titleContains().strip()));
         }
         if (filter.descriptionContains() != null && !filter.descriptionContains().isBlank()) {
             builder.and(CHANGE.description.containsIgnoreCase(filter.descriptionContains().strip()));
-        }
-    }
-
-    private static void addSubmittedAtPredicates(BooleanBuilder builder, ChangeFilter filter) {
-        if (filter.submittedAfter() != null) {
-            builder.and(CHANGE.submittedAt.goe(filter.submittedAfter()));
-        }
-        if (filter.submittedBefore() != null) {
-            builder.and(CHANGE.submittedAt.loe(filter.submittedBefore()));
         }
     }
 

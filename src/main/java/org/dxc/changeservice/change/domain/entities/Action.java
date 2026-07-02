@@ -32,8 +32,6 @@ public final class Action {
     private Description description;
     private RollbackPlan rollbackPlan;
     private ActionStatus status;
-    private boolean unsubmittedChanges;
-
     /**
      * Full assignment history — each entry represents one team-lead assignment cycle.
      * History is never truncated; all past decisions are preserved for audit.
@@ -48,7 +46,6 @@ public final class Action {
         this.description = description;
         this.rollbackPlan = rollbackPlan;
         this.status = ActionStatus.DRAFT;
-        this.unsubmittedChanges = false;
         this.createdAt = Instant.now();
         this.teamLeadAssignments = ReviewAssignmentCollection.empty();
     }
@@ -61,7 +58,6 @@ public final class Action {
                    Description description,
                    RollbackPlan rollbackPlan,
                    ActionStatus status,
-                   boolean unsubmittedChanges,
                    ReviewAssignmentCollection assignments,
                    Instant createdAt) {
         this.id = id;
@@ -69,7 +65,6 @@ public final class Action {
         this.description = description;
         this.rollbackPlan = rollbackPlan;
         this.status = status;
-        this.unsubmittedChanges = unsubmittedChanges;
         this.teamLeadAssignments = assignments;
         this.createdAt = createdAt;
     }
@@ -92,11 +87,10 @@ public final class Action {
                                       Description description,
                                       RollbackPlan rollbackPlan,
                                       ActionStatus status,
-                                      boolean unsubmittedChanges,
                                       ReviewAssignmentCollection assignments,
                                       Instant createdAt) {
         return new Action(id, title, description, rollbackPlan, status,
-                unsubmittedChanges, assignments, createdAt);
+                assignments, createdAt);
     }
 
     // -------------------------------------------------------------------------
@@ -218,58 +212,25 @@ public final class Action {
         this.status = ActionStatus.CANCELLED;
     }
 
-    void resetToDraft() {
-        this.status = ActionStatus.DRAFT;
-        this.unsubmittedChanges = false;
-    }
-
-    /**
-     * Resets this Action to PENDING_ASSIGNMENT after an Outsourcing Manager rework request.
-     * Only valid from READY_FOR_EXECUTION — the only possible state when the
-     * Change is in OUTSOURCING_REVIEW, which is the only state where a rework signal can arrive.
-     */
-    void resetForRework() {
-        requireOneOf("reset action for rework", ActionStatus.READY_FOR_EXECUTION);
-        this.status = ActionStatus.PENDING_ASSIGNMENT;
-    }
-
-    void updateTitle(Title newTitle) {
-        requireEditable();
-        this.title = newTitle;
-        markUnsubmittedChanges();
-    }
-
-    void updateDescription(Description description) {
-        requireEditable();
-        this.description = description;
-        markUnsubmittedChanges();
-    }
-
-    void updateRollbackPlan(RollbackPlan rollbackPlan) {
-        requireEditable();
-        this.rollbackPlan = rollbackPlan;
-        markUnsubmittedChanges();
-    }
-
-    /**
-     * Opens a fresh review attempt for every non-rejected active reviewer after
-     * the Change Lead has modified the Action.
-     */
-    void submitAfterRework() {
-        requireOneOf("resubmit action after rework", ActionStatus.IN_REVIEW);
-        if (!teamLeadAssignments.hasActiveReworkRequest())
-            throw new InvalidAssignmentStateException(
-                    "Action cannot be resubmitted because no active assignment requested rework.");
-        if (!unsubmittedChanges)
-            throw new InvalidAssignmentStateException(
-                    "Action cannot be resubmitted until its content is modified.");
+    List<TeamLeadId> updateContent(Title newTitle,
+                                   Description newDescription,
+                                   RollbackPlan newRollbackPlan,
+                                   boolean approvedActionEditAllowed) {
+        if (newTitle == null && newDescription == null && newRollbackPlan == null) {
+            return List.of();
+        }
+        requireEditable(approvedActionEditAllowed);
+        boolean reopenReview = this.status == ActionStatus.READY_FOR_EXECUTION
+                || teamLeadAssignments.hasActiveReworkRequest();
+        if (newTitle != null) this.title = newTitle;
+        if (newDescription != null) this.description = newDescription;
+        if (newRollbackPlan != null) this.rollbackPlan = newRollbackPlan;
+        if (!reopenReview) return List.of();
 
         List<ReviewAssignment> assignmentsToReopen = teamLeadAssignments.activeAssignments().stream()
                 .filter(assignment -> assignment.getDecisionStatus() != ReviewDecision.REJECTED)
                 .toList();
-        unsubmittedChanges = false;
-        assignmentsToReopen.forEach(this::reopenAssignment);
-        recalculateReviewStatus();
+        return reopenAssignments(assignmentsToReopen);
     }
 
     // -------------------------------------------------------------------------
@@ -319,11 +280,6 @@ public final class Action {
      */
     public ActionStatus getStatus() {
         return status;
-    }
-
-    /** Returns whether requested edits exist but have not been submitted for review. */
-    public boolean hasUnsubmittedChanges() {
-        return unsubmittedChanges;
     }
 
     /** Returns the number of current assignments still awaiting a decision. */
@@ -395,27 +351,34 @@ public final class Action {
      * Guards that Action content may only be edited before review or while a
      * current reviewer explicitly requests rework.
      */
-    private void requireEditable() {
+    private void requireEditable(boolean approvedActionEditAllowed) {
         boolean editableForRework = this.status == ActionStatus.IN_REVIEW
                 && teamLeadAssignments.hasActiveReworkRequest();
+        boolean editableAfterApproval = approvedActionEditAllowed
+                && this.status == ActionStatus.READY_FOR_EXECUTION;
         if (this.status != ActionStatus.DRAFT
                 && this.status != ActionStatus.PENDING_ASSIGNMENT
-                && !editableForRework)
+                && !editableForRework
+                && !editableAfterApproval)
             throw new InvalidEntityStateTransitionException(
                     "Action content can only be edited in DRAFT, PENDING_ASSIGNMENT, "
-                            + "or IN_REVIEW with an active rework request. Current: "
+                            + "IN_REVIEW with an active rework request, or during an "
+                            + "TEAM_REVIEW after approval. Current: "
                             + this.status);
-    }
-
-    private void markUnsubmittedChanges() {
-        if (teamLeadAssignments.hasActiveReworkRequest())
-            unsubmittedChanges = true;
     }
 
     private void reopenAssignment(ReviewAssignment assignment) {
         teamLeadAssignments.add(ReviewAssignment.createReplacement(
                 assignment.getTeamLeadId(),
                 PreviousAssignmentId.of(assignment.getId())));
+    }
+
+    private List<TeamLeadId> reopenAssignments(List<ReviewAssignment> assignmentsToReopen) {
+        assignmentsToReopen.forEach(this::reopenAssignment);
+        recalculateReviewStatus();
+        return assignmentsToReopen.stream()
+                .map(ReviewAssignment::getTeamLeadId)
+                .toList();
     }
 
     private void requireOneOf(String operation, ActionStatus... allowed) {

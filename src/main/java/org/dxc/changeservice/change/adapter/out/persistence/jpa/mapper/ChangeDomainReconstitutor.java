@@ -13,6 +13,7 @@ import org.dxc.changeservice.change.domain.valueobjects.AttachmentExtension;
 import org.dxc.changeservice.change.domain.valueobjects.AttachmentName;
 import org.dxc.changeservice.change.domain.valueobjects.AttachmentCollection;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Description;
 import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
@@ -42,12 +43,12 @@ public final class ChangeDomainReconstitutor {
                 jpa.getDescription() != null
                         ? Description.required(jpa.getDescription())
                         : Description.empty(),
+                ChangeClientCampusId.of(jpa.getChangeClientCampusId()),
                 jpa.getStatus(),
                 jpa.getProbability(),
                 jpa.getImpactLevel(),
                 ChangeLeadId.of(jpa.getChangeLeadId()),
                 jpa.getCreatedAt(),
-                jpa.getSubmittedAt(),
                 buildActionCollection(jpa),
                 buildAttachmentCollection(jpa)
         );
@@ -75,7 +76,6 @@ public final class ChangeDomainReconstitutor {
                         ? RollbackPlan.required(jpa.getRollbackPlan())
                         : RollbackPlan.empty(),
                 jpa.getStatus(),
-                jpa.isUnsubmittedChanges(),
                 buildAssignmentCollection(jpa),
                 jpa.getCreatedAt()
         );

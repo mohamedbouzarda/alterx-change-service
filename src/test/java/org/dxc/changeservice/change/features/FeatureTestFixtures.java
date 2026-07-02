@@ -9,6 +9,7 @@ import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.valueobjects.AttachmentExtension;
 import org.dxc.changeservice.change.domain.valueobjects.AttachmentName;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Description;
 import org.dxc.changeservice.change.domain.valueobjects.RollbackPlan;
@@ -32,6 +33,7 @@ public final class FeatureTestFixtures {
                 .description(Description.required("Switch payment gateway with controlled rollout."))
                 .probability(Probability.POSSIBLE)
                 .impactLevel(ImpactLevel.MAJOR)
+                .changeClientCampusId(ChangeClientCampusId.of("campus-1"))
                 .changeLeadId(ChangeLeadId.of(CHANGE_LEAD_ID))
                 .build();
         change.clearDomainEvents();
@@ -53,7 +55,7 @@ public final class FeatureTestFixtures {
     public static Change teamReviewChangeWith(Action... actions) {
         Change change = draftChange();
         change.addActions(actions);
-        change.sendToTeamReview();
+        change.startTeamReview();
         change.clearDomainEvents();
         return change;
     }

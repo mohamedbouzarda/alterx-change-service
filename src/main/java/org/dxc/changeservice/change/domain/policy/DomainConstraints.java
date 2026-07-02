@@ -17,6 +17,14 @@ public final class DomainConstraints {
     // Change identity
     public static final String CHANGE_ID_NOT_BLANK_MESSAGE = "Change ID must not be blank.";
     public static final String CHANGE_ID_NOT_NULL_MESSAGE = "Change ID must not be null.";
+    public static final int CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH = 255;
+    public static final String CHANGE_CLIENT_CAMPUS_ID_NOT_BLANK_MESSAGE =
+            "Change client campus ID must not be blank.";
+    public static final String CHANGE_CLIENT_CAMPUS_ID_NOT_NULL_MESSAGE =
+            "Change client campus ID must not be null.";
+    public static final String CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH_EXCEEDED_MESSAGE =
+            "Change client campus ID exceeds maximum length of "
+                    + CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH + " characters.";
 
     /** Format: {@code CHG-YYYYMM-NNNN}. */
     public static final String CHANGE_KEY_PATTERN = "^CHG-\\d{6}-\\d{4}$";

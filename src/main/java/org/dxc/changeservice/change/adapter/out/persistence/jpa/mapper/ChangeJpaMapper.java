@@ -32,6 +32,7 @@ public final class ChangeJpaMapper {
                 .changeKey(domain.getKey().value())
                 .title(domain.getTitle().value())
                 .description(domain.getDescription().asString())
+                .changeClientCampusId(domain.getChangeClientCampusId().value())
                 .status(domain.getStatus())
                 .probability(domain.getProbability())
                 .impactLevel(domain.getImpactLevel())
@@ -39,7 +40,6 @@ public final class ChangeJpaMapper {
                 .riskLevel(domain.getRiskAssessment().level())
                 .changeLeadId(domain.getChangeLeadId().value())
                 .createdAt(domain.getCreatedAt())
-                .submittedAt(domain.getSubmittedAt())
                 .build();
 
         Set<ActionJpaEntity> actionJpas = domain.getActions().stream()
@@ -63,7 +63,6 @@ public final class ChangeJpaMapper {
                 .description(domainAction.getDescription().value().orElse(null))
                 .rollbackPlan(domainAction.getRollbackPlan().value().orElse(null))
                 .status(domainAction.getStatus())
-                .unsubmittedChanges(domainAction.hasUnsubmittedChanges())
                 .createdAt(domainAction.getCreatedAt())
                 .build();
 

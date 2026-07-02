@@ -78,6 +78,7 @@ public class UpdateChangeController {
                 changeLeadId,
                 request.title(),
                 request.description(),
+                request.changeClientCampusId(),
                 request.probability(),
                 request.impactLevel()
         ));
@@ -122,6 +123,7 @@ public class UpdateChangeController {
                 changeLeadId,
                 request.title(),
                 request.description(),
+                request.changeClientCampusId(),
                 request.probability(),
                 request.impactLevel()
         ));

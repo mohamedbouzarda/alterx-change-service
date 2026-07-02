@@ -19,10 +19,9 @@ import java.time.Instant;
  * @param probability risk probability input
  * @param impactLevel risk impact input
  * @param changeLeadId Change Lead identifier
+ * @param changeClientCampusId client campus identifier
  * @param titleContains case-insensitive title search term
  * @param descriptionContains case-insensitive description search term
- * @param submittedAfter inclusive lower outsourcing submission timestamp filter
- * @param submittedBefore inclusive upper outsourcing submission timestamp filter
  * @param createdAfter inclusive lower creation timestamp filter
  * @param createdBefore inclusive upper creation timestamp filter
  * @author SAADEN Yassin
@@ -36,10 +35,9 @@ public record ChangeFilter(
         Probability probability,
         ImpactLevel impactLevel,
         String changeLeadId,
+        String changeClientCampusId,
         String titleContains,
         String descriptionContains,
-        Instant submittedAfter,
-        Instant submittedBefore,
         Instant createdAfter,
         Instant createdBefore
 ) {
@@ -50,7 +48,6 @@ public record ChangeFilter(
      */
     public static ChangeFilter empty() {
         return new ChangeFilter(
-                null,
                 null,
                 null,
                 null,
@@ -85,10 +82,9 @@ public record ChangeFilter(
         private Probability probability;
         private ImpactLevel impactLevel;
         private String changeLeadId;
+        private String changeClientCampusId;
         private String titleContains;
         private String descriptionContains;
-        private Instant submittedAfter;
-        private Instant submittedBefore;
         private Instant createdAfter;
         private Instant createdBefore;
 
@@ -169,6 +165,11 @@ public record ChangeFilter(
             return this;
         }
 
+        public Builder changeClientCampusId(String value) {
+            this.changeClientCampusId = value;
+            return this;
+        }
+
         /**
          * Filters changes whose title contains the provided text.
          *
@@ -188,28 +189,6 @@ public record ChangeFilter(
          */
         public Builder descriptionContains(String value) {
             this.descriptionContains = value;
-            return this;
-        }
-
-        /**
-         * Filters changes submitted on or after the given timestamp.
-         *
-         * @param value lower submitted timestamp
-         * @return this builder
-         */
-        public Builder submittedAfter(Instant value) {
-            this.submittedAfter = value;
-            return this;
-        }
-
-        /**
-         * Filters changes submitted on or before the given timestamp.
-         *
-         * @param value upper submitted timestamp
-         * @return this builder
-         */
-        public Builder submittedBefore(Instant value) {
-            this.submittedBefore = value;
             return this;
         }
 
@@ -249,10 +228,9 @@ public record ChangeFilter(
                     probability,
                     impactLevel,
                     changeLeadId,
+                    changeClientCampusId,
                     titleContains,
                     descriptionContains,
-                    submittedAfter,
-                    submittedBefore,
                     createdAfter,
                     createdBefore
             );

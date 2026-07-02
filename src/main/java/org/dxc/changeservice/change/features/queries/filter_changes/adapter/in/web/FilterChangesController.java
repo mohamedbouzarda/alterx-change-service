@@ -75,10 +75,9 @@ public class FilterChangesController {
                 .probability(request.probability() != null ? Probability.valueOf(request.probability().toUpperCase()) : null)
                 .impactLevel(request.impactLevel() != null ? ImpactLevel.valueOf(request.impactLevel().toUpperCase()) : null)
                 .changeLeadId(request.changeLeadId())
+                .changeClientCampusId(request.changeClientCampusId())
                 .titleContains(request.titleContains())
                 .descriptionContains(request.descriptionContains())
-                .submittedAfter(request.submittedAfter())
-                .submittedBefore(request.submittedBefore())
                 .createdAfter(request.createdAfter())
                 .createdBefore(request.createdBefore())
                 .build();

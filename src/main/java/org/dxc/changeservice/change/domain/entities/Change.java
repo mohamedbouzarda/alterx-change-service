@@ -39,11 +39,11 @@ public final class Change extends AggregateRoot<UUID> {
     // -------------------------------------------------------------------------
     private Title title;
     private Description description;
+    private ChangeClientCampusId changeClientCampusId;
     private ChangeStatus status;
     private Probability probability;
     private ImpactLevel impactLevel;
     private RiskAssessment riskAssessment;
-    private Instant submittedAt;
 
     // -------------------------------------------------------------------------
     // First-class collections
@@ -58,6 +58,7 @@ public final class Change extends AggregateRoot<UUID> {
     private Change(ChangeKey key,
                    Title title,
                    Description description,
+                   ChangeClientCampusId changeClientCampusId,
                    Probability probability,
                    ImpactLevel impactLevel,
                    ChangeLeadId changeLeadId) {
@@ -65,6 +66,7 @@ public final class Change extends AggregateRoot<UUID> {
         this.key = key;
         this.title = title;
         this.description = description;
+        this.changeClientCampusId = changeClientCampusId;
         this.probability = probability;
         this.impactLevel = impactLevel;
         this.riskAssessment = RiskAssessment.of(probability, impactLevel);
@@ -96,26 +98,26 @@ public final class Change extends AggregateRoot<UUID> {
                    ChangeKey key,
                    Title title,
                    Description description,
+                   ChangeClientCampusId changeClientCampusId,
                    ChangeStatus status,
                    Probability probability,
                    ImpactLevel impactLevel,
                    RiskAssessment riskAssessment,
                    ChangeLeadId changeLeadId,
                    Instant createdAt,
-                   Instant submittedAt,
                    ActionCollection actions,
                    AttachmentCollection attachments) {
         super(id);
         this.key = key;
         this.title = title;
         this.description = description;
+        this.changeClientCampusId = changeClientCampusId;
         this.status = status;
         this.probability = probability;
         this.impactLevel = impactLevel;
         this.riskAssessment = riskAssessment;
         this.changeLeadId = changeLeadId;
         this.createdAt = createdAt;
-        this.submittedAt = submittedAt;
         this.actions = actions;
         this.attachments = attachments;
     }
@@ -143,7 +145,6 @@ public final class Change extends AggregateRoot<UUID> {
      * @param impactLevel persisted impact input
      * @param changeLeadId owning Change Lead identifier
      * @param createdAt creation timestamp
-     * @param submittedAt outsourcing submission timestamp, or {@code null}
      * @param actions persisted action collection
      * @param attachments persisted attachment collection
      * @return reconstituted change aggregate
@@ -152,17 +153,18 @@ public final class Change extends AggregateRoot<UUID> {
                                       ChangeKey key,
                                       Title title,
                                       Description description,
+                                      ChangeClientCampusId changeClientCampusId,
                                       ChangeStatus status,
                                       Probability probability,
                                       ImpactLevel impactLevel,
                                       ChangeLeadId changeLeadId,
                                       Instant createdAt,
-                                      Instant submittedAt,
                                       ActionCollection actions,
                                       AttachmentCollection attachments) {
-        return new Change(id, key, title, description, status, probability, impactLevel,
+        return new Change(id, key, title, description, changeClientCampusId,
+                status, probability, impactLevel,
                 RiskAssessment.of(probability, impactLevel), changeLeadId,
-                createdAt, submittedAt, actions, attachments);
+                createdAt, actions, attachments);
     }
 
     // =========================================================================
@@ -201,21 +203,13 @@ public final class Change extends AggregateRoot<UUID> {
     }
 
     /**
-     * Restores this Change to Draft and resets all actions to Draft.
-     *
-     * <p>Soft deletion is handled outside the aggregate. This method only
-     * restores the business state after the use case has selected a restorable
-     * Change.</p>
-     *
-     * <p>Restoration is forbidden while execution is in progress.</p>
+     * Records restoration of this soft-deleted Change without altering its
+     * business lifecycle. Soft deletion is a visibility concern, not a state
+     * transition; a cancelled Change therefore remains cancelled when restored.
      *
      * @param restoredByUserId Change Lead requesting restoration
      */
     public void restore(ChangeLeadId restoredByUserId) {
-        if (this.status == ChangeStatus.IN_PROGRESS)
-            throw new InvalidEntityStateTransitionException("Cannot restore a Change that is currently executing.");
-        if (this.status != ChangeStatus.DRAFT) this.status = ChangeStatus.DRAFT;
-        this.actions.toUnmodifiableList().forEach(Action::resetToDraft);
         raiseDomainEvents(new ChangeRestoredEvent(this.id, key, restoredByUserId, Instant.now()));
     }
 
@@ -223,12 +217,13 @@ public final class Change extends AggregateRoot<UUID> {
      * Moves the Change into the TEAM_REVIEW phase.
      * Requires at least one Action — a Change with no Actions can never progress
      * past TEAM_REVIEW and would create a permanently blocked state.
+     * This transition does not create assignments or notify Team Leads.
      */
-    public void sendToTeamReview() {
-        requireOneOf("send change to team review", ChangeStatus.DRAFT);
+    public void startTeamReview() {
+        requireOneOf("start team review", ChangeStatus.DRAFT);
         if (actions.isEmpty())
             throw new InvalidEntityStateTransitionException(
-                    "Cannot send to team review: Change has no Actions. Add at least one Action first.");
+                    "Cannot start team review: Change has no Actions. Add at least one Action first.");
         this.status = ChangeStatus.TEAM_REVIEW;
         raiseDomainEvents(new TeamReviewStartedEvent(id, key, title, changeLeadId, Instant.now()));
     }
@@ -242,8 +237,9 @@ public final class Change extends AggregateRoot<UUID> {
         requireOneOf(operation, ChangeStatus.TEAM_REVIEW);
         requireAllActionsReadyForExecution(operation);
         this.status = ChangeStatus.OUTSOURCING_REVIEW;
-        this.submittedAt = Instant.now();
-        raiseDomainEvents(new ChangeSubmittedToReviewEvent(id, key, title, changeLeadId, riskAssessment.level(), riskAssessment.score(), this.submittedAt));
+        Instant occurredOn = Instant.now();
+        raiseDomainEvents(new ChangeSubmittedToReviewEvent(id, key, title, changeLeadId,
+                riskAssessment.level(), riskAssessment.score(), occurredOn));
 
     }
 
@@ -252,7 +248,8 @@ public final class Change extends AggregateRoot<UUID> {
      * <ul>
      *   <li>APPROVED       → AWAITING_SCHEDULING; fires {@link OutsourcingManagerDecisionRecordedEvent}</li>
      *   <li>REJECTED       → CANCELLED; all Actions cascade-cancelled; fires {@link OutsourcingManagerDecisionRecordedEvent}</li>
-     *   <li>REQUEST_REWORK → DRAFT; all Actions reset to PENDING_ASSIGNMENT; fires {@link OutsourcingManagerDecisionRecordedEvent}</li>
+     *   <li>REQUEST_REWORK → TEAM_REVIEW; approved Actions remain ready until edited;
+     *       fires {@link OutsourcingManagerDecisionRecordedEvent}</li>
      * </ul>
      *
      * @param decision      the Outsourcing Manager's decision
@@ -323,6 +320,12 @@ public final class Change extends AggregateRoot<UUID> {
         this.description = newDescription;
     }
 
+    /** Updates the client campus association while the Change is editable. */
+    public void updateChangeClientCampusId(ChangeClientCampusId newChangeClientCampusId) {
+        requireEditable();
+        this.changeClientCampusId = newChangeClientCampusId;
+    }
+
     /**
      * Updates risk inputs and automatically recalculates the RiskAssessment.
      * RiskAssessment can never be set independently.
@@ -371,50 +374,26 @@ public final class Change extends AggregateRoot<UUID> {
     // =========================================================================
 
     /**
-     * Updates an Action's title. Permitted in DRAFT and TEAM_REVIEW.
-     * The Action's own guard enforces it must be in DRAFT or PENDING_ASSIGNMENT.
+     * Atomically updates supplied Action fields. Editing reviewed content opens
+     * a new review attempt for every non-rejected active reviewer.
      *
      * @param actionId action identifier
-     * @param newTitle replacement action title
+     * @param newTitle replacement title, or {@code null}
+     * @param newDescription replacement description, or {@code null}
+     * @param newRollbackPlan replacement rollback plan, or {@code null}
      */
-    public void updateActionTitle(UUID actionId, Title newTitle) {
-        requireOneOf("update action title", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
-        findActionOrThrow(actionId).updateTitle(newTitle);
-    }
-
-    /**
-     * Updates an Action's description. Permitted in DRAFT and TEAM_REVIEW.
-     *
-     * @param actionId action identifier
-     * @param newDescription replacement action description
-     */
-    public void updateActionDescription(UUID actionId, Description newDescription) {
-        requireOneOf("update action description", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
-        findActionOrThrow(actionId).updateDescription(newDescription);
-    }
-
-    /**
-     * Updates an Action's rollback plan. Permitted in DRAFT and TEAM_REVIEW.
-     *
-     * @param actionId action identifier
-     * @param newRollbackPlan replacement rollback plan
-     */
-    public void updateActionRollbackPlan(UUID actionId, RollbackPlan newRollbackPlan) {
-        requireOneOf("update action rollback plan", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
-        findActionOrThrow(actionId).updateRollbackPlan(newRollbackPlan);
-    }
-
-    /**
-     * Resubmits one modified Action to all of its non-rejected active reviewers.
-     * Other Actions and their assignments are not mutated.
-     */
-    public void submitActionAfterRework(UUID actionId) {
-        requireOneOf("submit action after rework", ChangeStatus.TEAM_REVIEW);
+    public void updateAction(UUID actionId,
+                             Title newTitle,
+                             Description newDescription,
+                             RollbackPlan newRollbackPlan) {
+        requireOneOf("update action", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
         Action action = findActionOrThrow(actionId);
-        action.submitAfterRework();
-        List<TeamLeadId> pendingTeamLeadIds = action.getPendingActiveTeamLeadIds();
-        raiseDomainEvents(new ActionSubmittedAfterReworkEvent(
-                id, key, actionId, pendingTeamLeadIds, Instant.now()));
+        List<TeamLeadId> reopenedReviewers = action.updateContent(
+                newTitle, newDescription, newRollbackPlan, canEditApprovedAction());
+        if (!reopenedReviewers.isEmpty()) {
+            raiseDomainEvents(new ActionReviewReopenedEvent(
+                    id, key, actionId, reopenedReviewers, Instant.now()));
+        }
     }
 
     // =========================================================================
@@ -555,12 +534,12 @@ public final class Change extends AggregateRoot<UUID> {
     // =========================================================================
 
     /**
-     * Adds attachments to this Change while it is still in Draft.
+     * Adds attachments while the Change is being prepared or reviewed.
      *
      * @param attachments attachments to add
      */
     public void addAttachments(Attachment... attachments) {
-        requireOneOf("add attachment to change", ChangeStatus.DRAFT);
+        requireOneOf("add attachment to change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
         this.attachments.add(attachments);
         Arrays.stream(attachments).forEach(attachment ->
                 raiseDomainEvents(new AttachmentAddedEvent(id, attachment.getId(), Instant.now()))
@@ -570,12 +549,12 @@ public final class Change extends AggregateRoot<UUID> {
 
 
     /**
-     * Removes an attachment from this Change while it is still in Draft.
+     * Removes an attachment while the Change is being prepared or reviewed.
      *
      * @param attachmentId attachment identifier
      */
     public void removeAttachment(UUID attachmentId) {
-        requireOneOf("remove attachment from change", ChangeStatus.DRAFT);
+        requireOneOf("remove attachment from change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
         Attachment found = findAttachmentOrThrow(attachmentId);
         attachments.remove(found);
         raiseDomainEvents(new AttachmentRemovedEvent(id, attachmentId, Instant.now()));
@@ -611,6 +590,10 @@ public final class Change extends AggregateRoot<UUID> {
      */
     public Description getDescription() {
         return description;
+    }
+
+    public ChangeClientCampusId getChangeClientCampusId() {
+        return changeClientCampusId;
     }
 
     /**
@@ -668,15 +651,6 @@ public final class Change extends AggregateRoot<UUID> {
     }
 
     /**
-     * Returns when the change was submitted to outsourcing review.
-     *
-     * @return submission timestamp, or {@code null} before submission
-     */
-    public Instant getSubmittedAt() {
-        return submittedAt;
-    }
-
-    /**
      * Returns an immutable view of actions in this aggregate.
      *
      * @return action list
@@ -719,7 +693,8 @@ public final class Change extends AggregateRoot<UUID> {
     private void requireAllActionsReadyForExecution(String operation) {
         if (!this.actions.areReadyForExecution())
             throw new InvalidEntityStateTransitionException(
-                    "Operation '" + operation + "' is not permitted, All Actions must be READY_FOR_EXECUTION.");
+                    "Operation '" + operation + "' is not permitted. All Actions must be "
+                            + "READY_FOR_EXECUTION.");
     }
 
     private void requireAllActionsDone(String operation) {
@@ -754,8 +729,8 @@ public final class Change extends AggregateRoot<UUID> {
      * <ul>
      *   <li>APPROVED       — Change awaits scheduling; Actions stay READY_FOR_EXECUTION</li>
      *   <li>REJECTED       — Change is permanently canceled; all Actions cascade-cancelled</li>
-     *   <li>REQUEST_REWORK — Change returns to DRAFT; all Actions reset to PENDING_ASSIGNMENT
-     *                        so the full team-review cycle runs again</li>
+     *   <li>REQUEST_REWORK — Change returns directly to TEAM_REVIEW; approved Actions
+     *       stay ready. Only an edited Action is reopened for review.</li>
      * </ul>
      */
     private void applyOutsourcingDecision(ReviewDecision decision) {
@@ -765,15 +740,15 @@ public final class Change extends AggregateRoot<UUID> {
                 this.status = ChangeStatus.CANCELLED;
                 this.actions.toUnmodifiableList().forEach(Action::cancel);
             }
-            case REQUEST_REWORK -> {
-                this.status = ChangeStatus.DRAFT;
-                this.actions.toUnmodifiableList().forEach(Action::resetForRework);
-            }
+            case REQUEST_REWORK -> this.status = ChangeStatus.TEAM_REVIEW;
             default -> throw new InvalidEntityStateTransitionException(
                     "Unsupported ReviewDecision encountered: " + decision);
         }
     }
 
+    private boolean canEditApprovedAction() {
+        return this.status == ChangeStatus.TEAM_REVIEW;
+    }
 
     /**
      * Finds an action by ID.
@@ -866,7 +841,12 @@ public final class Change extends AggregateRoot<UUID> {
          * @param impactLevel impact input
          * @return next builder step
          */
-        ChangeLeadIdStep impactLevel(ImpactLevel impactLevel);
+        ChangeClientCampusIdStep impactLevel(ImpactLevel impactLevel);
+    }
+
+    /** Builder step that captures the client campus identifier. */
+    public interface ChangeClientCampusIdStep {
+        ChangeLeadIdStep changeClientCampusId(ChangeClientCampusId changeClientCampusId);
     }
 
     /**
@@ -896,13 +876,14 @@ public final class Change extends AggregateRoot<UUID> {
 
     private static final class CreateChangeSteps
             implements KeyStep, TitleStep, DescriptionStep, ProbabilityStep,
-            ImpactLevelStep, ChangeLeadIdStep, TerminalStep {
+            ImpactLevelStep, ChangeClientCampusIdStep, ChangeLeadIdStep, TerminalStep {
 
         private ChangeKey key;
         private Title title;
         private Description description;
         private Probability probability;
         private ImpactLevel impactLevel;
+        private ChangeClientCampusId changeClientCampusId;
         private ChangeLeadId changeLeadId;
         /**
          * Sets the business key.
@@ -959,8 +940,14 @@ public final class Change extends AggregateRoot<UUID> {
          */
 
         @Override
-        public ChangeLeadIdStep impactLevel(ImpactLevel il) {
+        public ChangeClientCampusIdStep impactLevel(ImpactLevel il) {
             this.impactLevel = il;
+            return this;
+        }
+
+        @Override
+        public ChangeLeadIdStep changeClientCampusId(ChangeClientCampusId changeClientCampusId) {
+            this.changeClientCampusId = changeClientCampusId;
             return this;
         }
         /**
@@ -983,7 +970,8 @@ public final class Change extends AggregateRoot<UUID> {
 
         @Override
         public Change build() {
-            return new Change(key, title, description, probability, impactLevel, changeLeadId);
+            return new Change(key, title, description, changeClientCampusId,
+                    probability, impactLevel, changeLeadId);
         }
     }
 }

@@ -83,12 +83,12 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
                 c.id                AS id,
                 c.changeKey         AS changeKey,
                 c.title             AS title,
+                c.changeClientCampusId AS changeClientCampusId,
                 c.status            AS status,
                 c.riskLevel         AS riskLevel,
                 c.riskScore         AS riskScore,
                 c.changeLeadId      AS changeLeadId,
                 c.createdAt         AS createdAt,
-                c.submittedAt       AS submittedAt,
                 (SELECT COUNT(a) FROM ActionJpaEntity a WHERE a.change = c)           AS actionCount,
                 (SELECT COUNT(att) FROM AttachmentJpaEntity att WHERE att.change = c) AS attachmentCount
             FROM ChangeJpaEntity c

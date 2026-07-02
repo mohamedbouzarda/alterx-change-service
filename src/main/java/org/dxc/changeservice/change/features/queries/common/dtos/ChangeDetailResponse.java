@@ -16,6 +16,7 @@ import java.util.UUID;
  * @param key change business key
  * @param title title text
  * @param description description text
+ * @param changeClientCampusId client campus identifier
  * @param status lifecycle status
  * @param probability risk probability input
  * @param impactLevel risk impact input
@@ -25,7 +26,6 @@ import java.util.UUID;
  * @param changeLeadFirstName Change Lead first name
  * @param changeLeadLastName Change Lead last name
  * @param createdAt creation timestamp
- * @param submittedAt outsourcing submission timestamp
  * @param actions action items
  * @param attachments attachment items
  * @author SAADEN Yassin
@@ -36,6 +36,7 @@ public record ChangeDetailResponse(
         String key,
         String title,
         String description,
+        String changeClientCampusId,
         String status,
         String probability,
         String impactLevel,
@@ -45,7 +46,6 @@ public record ChangeDetailResponse(
         String changeLeadFirstName,   // enriched via User Service — nullable
         String changeLeadLastName,    // enriched via User Service — nullable
         Instant createdAt,
-        Instant submittedAt,
         List<ActionDetailResponse> actions,
         List<AttachmentResponse> attachments
 ) {}

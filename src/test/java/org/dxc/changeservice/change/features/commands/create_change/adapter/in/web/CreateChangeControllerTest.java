@@ -50,6 +50,7 @@ class CreateChangeControllerTest extends WebAdapterTestSupport {
                         .content(objectMapper.writeValueAsString(new CreateChangeRequest(
                                 "Replace payment gateway",
                                 "Switch payment gateway with controlled rollout.",
+                                "campus-1",
                                 Probability.POSSIBLE,
                                 ImpactLevel.MAJOR
                         ))))
@@ -72,6 +73,7 @@ class CreateChangeControllerTest extends WebAdapterTestSupport {
                         .content(objectMapper.writeValueAsString(new CreateChangeRequest(
                                 "",
                                 "Switch payment gateway with controlled rollout.",
+                                "campus-1",
                                 Probability.POSSIBLE,
                                 ImpactLevel.MAJOR
                         ))))
@@ -89,6 +91,7 @@ class CreateChangeControllerTest extends WebAdapterTestSupport {
                         .content(objectMapper.writeValueAsString(new CreateChangeRequest(
                                 "Replace payment gateway",
                                 "Switch payment gateway with controlled rollout.",
+                                "campus-1",
                                 Probability.POSSIBLE,
                                 ImpactLevel.MAJOR
                         ))))
@@ -106,6 +109,7 @@ class CreateChangeControllerTest extends WebAdapterTestSupport {
                         .content(objectMapper.writeValueAsString(new CreateChangeRequest(
                                 "Replace payment gateway",
                                 "Switch payment gateway with controlled rollout.",
+                                "campus-1",
                                 Probability.POSSIBLE,
                                 ImpactLevel.MAJOR
                         ))))

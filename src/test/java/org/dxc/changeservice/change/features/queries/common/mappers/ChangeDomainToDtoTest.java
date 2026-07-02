@@ -4,7 +4,6 @@ import org.dxc.changeservice.change.domain.entities.Action;
 import org.dxc.changeservice.change.domain.entities.Attachment;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.features.FeatureTestFixtures;
 import org.dxc.changeservice.change.features.queries.common.dtos.ChangeDetailResponse;
@@ -21,11 +20,12 @@ class ChangeDomainToDtoTest {
     void given_change_with_nested_actions_assignments_and_attachments_when_mapped_then_detail_response_contains_nested_dtos() {
         Action action = FeatureTestFixtures.action("Review action");
         Attachment attachment = FeatureTestFixtures.attachment("release-plan", "changes/release-plan.pdf");
-        Change change = FeatureTestFixtures.teamReviewChangeWith(action);
+        Change change = FeatureTestFixtures.draftChange();
+        change.addActions(action);
+        change.addAttachments(attachment);
+        change.startTeamReview();
         change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(FeatureTestFixtures.TEAM_LEAD_ID));
         change.recordTeamLeadDecisionOnAction(action.getId(), TeamLeadId.of(FeatureTestFixtures.TEAM_LEAD_ID), ReviewDecision.APPROVED, "Approved");
-        change.restore(ChangeLeadId.of(FeatureTestFixtures.CHANGE_LEAD_ID));
-        change.addAttachments(attachment);
 
         ChangeDetailResponse response = ChangeDomainToDto.toDetailResponse(
                 change,

@@ -23,8 +23,8 @@ import java.util.*;
  * LinkedHashMap preserves insertion order, giving {@code toUnmodifiableList()}
  * the same deterministic ordering as a plain ArrayList.
  * <p>
- * Design note: bulk state-mutation operations (cancel, resetForRework,
- * releaseForExecution) are intentionally NOT on this collection. Those methods
+ * Design note: bulk state-mutation operations (cancel and releaseForExecution)
+ * are intentionally NOT on this collection. Those methods
  * are package-private on {@link Action}, and only {@link Change}
  * — which shares the {@code entities} package — may call them directly via iteration.
  * This keeps the package boundary clean and prevents accidental mutation from
@@ -85,7 +85,8 @@ public final class ActionCollection {
      * @return {@code true} when all actions are ready for execution
      */
     public boolean areReadyForExecution() {
-        return checkAllMatchStatus(ActionStatus.READY_FOR_EXECUTION);
+        return !store.isEmpty() && store.values().stream()
+                .allMatch(action -> action.getStatus() == ActionStatus.READY_FOR_EXECUTION);
     }
 
     /**

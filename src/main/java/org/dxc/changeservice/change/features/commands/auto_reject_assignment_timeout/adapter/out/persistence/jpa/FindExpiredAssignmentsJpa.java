@@ -22,8 +22,8 @@ public class FindExpiredAssignmentsJpa implements IFindExpiredAssignments {
 
     private static final Map<String, String> CHANGE_SORT_FIELDS = Map.of(
             "createdAt", "createdAt",
-            "submittedAt", "submittedAt",
             "title", "title",
+            "changeClientCampusId", "changeClientCampusId",
             "status", "status",
             "riskLevel", "riskLevel",
             "riskScore", "riskScore"

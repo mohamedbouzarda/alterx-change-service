@@ -27,12 +27,12 @@ public final class ChangeProjectionToDto {
                 projection.getId(),
                 projection.getChangeKey(),
                 projection.getTitle(),
+                projection.getChangeClientCampusId(),
                 projection.getStatus().name(),
                 projection.getRiskLevel().name(),
                 projection.getRiskScore(),
                 projection.getChangeLeadId(),
                 projection.getCreatedAt(),
-                projection.getSubmittedAt(),
                 projection.getActionCount(),
                 projection.getAttachmentCount()
         );

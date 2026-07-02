@@ -5,6 +5,7 @@ import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.seedwork.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
@@ -49,9 +50,11 @@ class UpdateChangeHandlerTest {
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
 
         handler.handle(new UpdateChangeCommand(
-                change.getId(), CHANGE_LEAD_ID, "Updated title", "Updated description", Probability.VERY_LIKELY, ImpactLevel.CATASTROPHIC));
+                change.getId(), CHANGE_LEAD_ID, "Updated title", "Updated description", "campus-2",
+                Probability.VERY_LIKELY, ImpactLevel.CATASTROPHIC));
 
         assertThat(change.getTitle()).isEqualTo(Title.of("Updated title"));
+        assertThat(change.getChangeClientCampusId()).isEqualTo(ChangeClientCampusId.of("campus-2"));
         assertThat(change.getRiskAssessment().level()).isEqualTo(RiskLevel.CRITICAL);
         verify(changeRepository).save(change);
         verify(eventPublisher).publishAll(anyList());
@@ -63,7 +66,7 @@ class UpdateChangeHandlerTest {
         when(changeRepository.findById(changeId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> handler.handle(new UpdateChangeCommand(
-                changeId, CHANGE_LEAD_ID, "Updated title", null, null, null)))
+                changeId, CHANGE_LEAD_ID, "Updated title", null, null, null, null)))
                 .isInstanceOf(ResourceNotFoundException.class);
         verifyNoInteractions(eventPublisher);
     }
@@ -74,7 +77,7 @@ class UpdateChangeHandlerTest {
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
 
         assertThatThrownBy(() -> handler.handle(new UpdateChangeCommand(
-                change.getId(), OTHER_CHANGE_LEAD_ID, "Updated title", null, null, null)))
+                change.getId(), OTHER_CHANGE_LEAD_ID, "Updated title", null, null, null, null)))
                 .isInstanceOf(ForbiddenResourceAccessException.class);
         verifyNoInteractions(eventPublisher);
     }

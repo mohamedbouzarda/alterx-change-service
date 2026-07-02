@@ -22,7 +22,7 @@ public interface IChangeRepository {
     Change save(Change change);
 
     /**
-     * Permanently removes a change by identifier.
+     * Soft-deletes a change by identifier.
      *
      * @param changeId change identifier
      */

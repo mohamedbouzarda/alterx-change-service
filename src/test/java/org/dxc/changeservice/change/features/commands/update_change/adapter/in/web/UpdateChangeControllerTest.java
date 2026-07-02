@@ -46,6 +46,7 @@ class UpdateChangeControllerTest extends WebAdapterTestSupport {
                         .content(objectMapper.writeValueAsBytes(new UpdateChangeRequest(
                                 "ERP rollout",
                                 "Replace billing module",
+                                "campus-2",
                                 Probability.POSSIBLE,
                                 ImpactLevel.MAJOR))))
                 .andExpect(status().isNoContent());

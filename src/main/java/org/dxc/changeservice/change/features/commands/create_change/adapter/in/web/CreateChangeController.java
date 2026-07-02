@@ -77,6 +77,7 @@ public class CreateChangeController {
                 changeLeadId,
                 request.title(),
                 request.description(),
+                request.changeClientCampusId(),
                 request.probability(),
                 request.impactLevel()
         ));

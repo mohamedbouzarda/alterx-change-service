@@ -33,13 +33,13 @@ class FilterChangesJpaTest extends PostgresJpaAdapterTestSupport {
         UUID matchingHighId = UUID.randomUUID();
         UUID wrongStatusId = UUID.randomUUID();
         insertChange(matchingCriticalId, "CHG-202605-0001", "Gateway critical rollout", ChangeStatus.TEAM_REVIEW,
-                "lead-1", Instant.parse("2026-05-25T08:00:00Z"), null,
+                "lead-1", Instant.parse("2026-05-25T08:00:00Z"),
                 Probability.VERY_LIKELY, ImpactLevel.CATASTROPHIC, 25, RiskLevel.CRITICAL, false);
         insertChange(matchingHighId, "CHG-202605-0002", "Gateway high rollout", ChangeStatus.TEAM_REVIEW,
-                "lead-1", Instant.parse("2026-05-25T09:00:00Z"), null,
+                "lead-1", Instant.parse("2026-05-25T09:00:00Z"),
                 Probability.LIKELY, ImpactLevel.MAJOR, 16, RiskLevel.CRITICAL, false);
         insertChange(wrongStatusId, "CHG-202605-0003", "Gateway draft", ChangeStatus.DRAFT,
-                "lead-1", Instant.parse("2026-05-25T10:00:00Z"), null,
+                "lead-1", Instant.parse("2026-05-25T10:00:00Z"),
                 Probability.VERY_LIKELY, ImpactLevel.CATASTROPHIC, 25, RiskLevel.CRITICAL, false);
         insertAction(UUID.randomUUID(), matchingCriticalId, "Counted action", org.dxc.changeservice.change.domain.enums.ActionStatus.DRAFT,
                 Instant.parse("2026-05-25T08:10:00Z"));

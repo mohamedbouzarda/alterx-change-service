@@ -82,7 +82,7 @@ class ChangeTest {
     void given_draft_change_without_actions_when_sent_to_team_review_then_transition_is_rejected() {
         Change change = draftChange();
 
-        assertThatThrownBy(change::sendToTeamReview)
+        assertThatThrownBy(change::startTeamReview)
                 .isInstanceOf(InvalidEntityStateTransitionException.class)
                 .hasMessageContaining("Change has no Actions");
     }
@@ -94,7 +94,7 @@ class ChangeTest {
         change.clearDomainEvents();
 
         change.addActions(action);
-        change.sendToTeamReview();
+        change.startTeamReview();
 
         assertThat(change.getStatus()).isEqualTo(ChangeStatus.TEAM_REVIEW);
         assertThat(action.getStatus()).isEqualTo(ActionStatus.DRAFT);
@@ -305,13 +305,13 @@ class ChangeTest {
         Change change = teamReviewChangeWith(action);
         change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
 
-        assertThatThrownBy(() -> change.updateActionTitle(action.getId(), Title.of("New title")))
+        assertThatThrownBy(() -> change.updateAction(action.getId(), Title.of("New title"), null, null))
                 .isInstanceOf(InvalidEntityStateTransitionException.class)
                 .hasMessageContaining("active rework request");
-        assertThatThrownBy(() -> change.updateActionDescription(action.getId(), Description.required("New description")))
+        assertThatThrownBy(() -> change.updateAction(action.getId(), null, Description.required("New description"), null))
                 .isInstanceOf(InvalidEntityStateTransitionException.class)
                 .hasMessageContaining("active rework request");
-        assertThatThrownBy(() -> change.updateActionRollbackPlan(action.getId(), RollbackPlan.required("New rollback")))
+        assertThatThrownBy(() -> change.updateAction(action.getId(), null, null, RollbackPlan.required("New rollback")))
                 .isInstanceOf(InvalidEntityStateTransitionException.class)
                 .hasMessageContaining("active rework request");
     }
@@ -331,12 +331,11 @@ class ChangeTest {
         UUID secondAssignmentId = reworkedAction.getTeamLeadAssignments().get(1).getId();
         change.clearDomainEvents();
 
-        change.updateActionRollbackPlan(
-                reworkedAction.getId(), RollbackPlan.required("Clarified rollback procedure"));
-        change.submitActionAfterRework(reworkedAction.getId());
+        change.updateAction(
+                reworkedAction.getId(), null, null,
+                RollbackPlan.required("Clarified rollback procedure"));
 
         assertThat(reworkedAction.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
-        assertThat(reworkedAction.hasUnsubmittedChanges()).isFalse();
         assertThat(reworkedAction.getPendingReviewCount()).isEqualTo(2);
         assertThat(reworkedAction.getApprovedCount()).isZero();
         assertThat(reworkedAction.getReworkRequestedCount()).isZero();
@@ -351,7 +350,7 @@ class ChangeTest {
         assertThat(isolatedAction.getTeamLeadAssignments()).isEmpty();
         assertThat(change.pullDomainEvents())
                 .singleElement()
-                .isInstanceOfSatisfying(ActionSubmittedAfterReworkEvent.class, event -> {
+                .isInstanceOfSatisfying(ActionReviewReopenedEvent.class, event -> {
                     assertThat(event.getActionId()).isEqualTo(reworkedAction.getId());
                     assertThat(event.getPendingTeamLeadIds())
                             .containsExactlyInAnyOrder(TEAM_LEAD_ID, OTHER_TEAM_LEAD_ID);
@@ -365,19 +364,6 @@ class ChangeTest {
                         assertThat(event.getPendingAssignments())
                                 .extracting(PendingTeamLeadsReminderRequestedEvent.PendingAssignment::teamLeadId)
                                 .containsExactlyInAnyOrder(TEAM_LEAD_ID, OTHER_TEAM_LEAD_ID));
-    }
-
-    @Test
-    void given_rework_request_without_content_change_when_action_is_submitted_after_rework_then_transition_is_rejected() {
-        Action action = action("Unchanged rework action");
-        Change change = teamReviewChangeWith(action);
-        change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
-        change.recordTeamLeadDecisionOnAction(
-                action.getId(), TEAM_LEAD_ID, ReviewDecision.REQUEST_REWORK, "Clarify rollback");
-
-        assertThatThrownBy(() -> change.submitActionAfterRework(action.getId()))
-                .isInstanceOf(InvalidAssignmentStateException.class)
-                .hasMessageContaining("until its content is modified");
     }
 
     @Test
@@ -448,7 +434,6 @@ class ChangeTest {
         change.submitToOutsourcingManager();
 
         assertThat(change.getStatus()).isEqualTo(ChangeStatus.OUTSOURCING_REVIEW);
-        assertThat(change.getSubmittedAt()).isNotNull();
         assertThat(change.pullDomainEvents()).singleElement().isInstanceOf(ChangeSubmittedToReviewEvent.class);
     }
 
@@ -475,14 +460,61 @@ class ChangeTest {
     }
 
     @Test
-    void given_outsourcing_review_change_when_outsourcing_requests_rework_then_change_returns_to_draft_and_actions_need_assignment() {
+    void given_outsourcing_review_change_when_outsourcing_requests_rework_then_change_returns_to_team_review_and_approvals_are_preserved() {
         Change change = outsourcingReviewChangeWithApprovedAction();
 
         change.recordOutsourcingManagerDecision(ReviewDecision.REQUEST_REWORK, "Rework");
 
-        assertThat(change.getStatus()).isEqualTo(ChangeStatus.DRAFT);
+        assertThat(change.getStatus()).isEqualTo(ChangeStatus.TEAM_REVIEW);
         assertThat(change.getActions()).allSatisfy(action ->
-                assertThat(action.getStatus()).isEqualTo(ActionStatus.PENDING_ASSIGNMENT));
+                assertThat(action.getStatus()).isEqualTo(ActionStatus.READY_FOR_EXECUTION));
+        assertThat(change.getActions().getFirst().getApprovedCount()).isEqualTo(1);
+    }
+
+    @Test
+    void given_outsourcing_rework_when_one_action_is_edited_then_only_its_reviewers_review_again() {
+        Action editedAction = action("Edit this action");
+        Action unchangedAction = action("Keep this action");
+        Change change = teamReviewChangeWith(editedAction, unchangedAction);
+        change.assignTeamLeadToAction(editedAction.getId(), TEAM_LEAD_ID);
+        change.assignTeamLeadToAction(unchangedAction.getId(), OTHER_TEAM_LEAD_ID);
+        change.recordTeamLeadDecisionOnAction(
+                editedAction.getId(), TEAM_LEAD_ID, ReviewDecision.APPROVED, "Ready");
+        change.recordTeamLeadDecisionOnAction(
+                unchangedAction.getId(), OTHER_TEAM_LEAD_ID, ReviewDecision.APPROVED, "Ready");
+        change.submitToOutsourcingManager();
+        change.recordOutsourcingManagerDecision(ReviewDecision.REQUEST_REWORK, "Update one action");
+        UUID originalAssignmentId = editedAction.getTeamLeadAssignments().getFirst().getId();
+        change.clearDomainEvents();
+
+        change.updateAction(
+                editedAction.getId(), null,
+                Description.required("Description requested by outsourcing"), null);
+        assertThat(change.getStatus()).isEqualTo(ChangeStatus.TEAM_REVIEW);
+        assertThat(editedAction.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
+        assertThat(editedAction.getTeamLeadAssignments()).hasSize(2);
+        assertThatThrownBy(change::submitToOutsourcingManager)
+                .isInstanceOf(InvalidEntityStateTransitionException.class)
+                .hasMessageContaining("READY_FOR_EXECUTION");
+        assertThat(editedAction.getTeamLeadAssignments().getLast()).satisfies(assignment -> {
+            assertThat(assignment.isPending()).isTrue();
+            assertThat(assignment.getTeamLeadId()).isEqualTo(TEAM_LEAD_ID);
+            assertThat(assignment.getPreviousAssignmentId().value()).isEqualTo(originalAssignmentId);
+        });
+        assertThat(unchangedAction.getStatus()).isEqualTo(ActionStatus.READY_FOR_EXECUTION);
+        assertThat(unchangedAction.getTeamLeadAssignments()).hasSize(1);
+        assertThat(change.pullDomainEvents())
+                .singleElement()
+                .isInstanceOfSatisfying(ActionReviewReopenedEvent.class, event -> {
+                    assertThat(event.getActionId()).isEqualTo(editedAction.getId());
+                    assertThat(event.getPendingTeamLeadIds()).containsExactly(TEAM_LEAD_ID);
+                });
+
+        change.recordTeamLeadDecisionOnAction(
+                editedAction.getId(), TEAM_LEAD_ID, ReviewDecision.APPROVED, "Rework approved");
+        change.submitToOutsourcingManager();
+
+        assertThat(change.getStatus()).isEqualTo(ChangeStatus.OUTSOURCING_REVIEW);
     }
 
     @Test
@@ -588,16 +620,18 @@ class ChangeTest {
     }
 
     @Test
-    void given_cancelled_change_when_restored_then_status_returns_to_draft_and_actions_return_to_draft() {
+    void given_cancelled_change_when_restored_then_business_lifecycle_is_preserved() {
         Action action = action("Restore action");
         Change change = draftChange();
         change.addActions(action);
         change.cancel(CHANGE_LEAD_ID);
+        change.clearDomainEvents();
 
         change.restore(CHANGE_LEAD_ID);
 
-        assertThat(change.getStatus()).isEqualTo(ChangeStatus.DRAFT);
-        assertThat(action.getStatus()).isEqualTo(ActionStatus.DRAFT);
+        assertThat(change.getStatus()).isEqualTo(ChangeStatus.CANCELLED);
+        assertThat(action.getStatus()).isEqualTo(ActionStatus.CANCELLED);
+        assertThat(change.pullDomainEvents()).singleElement().isInstanceOf(ChangeRestoredEvent.class);
     }
 
     @Test
@@ -637,7 +671,7 @@ class ChangeTest {
     }
 
     @Test
-    void given_team_review_change_when_attachment_is_added_then_transition_is_rejected() {
+    void given_team_review_change_when_attachment_is_added_then_attachment_is_part_of_aggregate() {
         Change change = teamReviewChangeWith(action("Reviewed action"));
         Attachment attachment = Attachment.create(
                 AttachmentName.of("late-file"),
@@ -645,9 +679,12 @@ class ChangeTest {
                 "changes/late-file.pdf"
         );
 
-        assertThatThrownBy(() -> change.addAttachments(attachment))
-                .isInstanceOf(InvalidEntityStateTransitionException.class)
-                .hasMessageContaining("add attachment to change");
+        change.clearDomainEvents();
+
+        change.addAttachments(attachment);
+
+        assertThat(change.getAttachments()).containsExactly(attachment);
+        assertThat(change.pullDomainEvents()).singleElement().isInstanceOf(AttachmentAddedEvent.class);
     }
 
     @Test
@@ -702,9 +739,11 @@ class ChangeTest {
         Action action = action("Original action");
         Change change = teamReviewChangeWith(action);
 
-        change.updateActionTitle(action.getId(), Title.of("Updated action"));
-        change.updateActionDescription(action.getId(), Description.required("Updated description"));
-        change.updateActionRollbackPlan(action.getId(), RollbackPlan.required("Updated rollback"));
+        change.updateAction(
+                action.getId(),
+                Title.of("Updated action"),
+                Description.required("Updated description"),
+                RollbackPlan.required("Updated rollback"));
 
         assertThat(action.getTitle()).isEqualTo(Title.of("Updated action"));
         assertThat(action.getDescription()).isEqualTo(Description.required("Updated description"));

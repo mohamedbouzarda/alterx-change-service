@@ -8,7 +8,6 @@ import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
 import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.entities.BaseJpaEntity;
-import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
 import java.time.Instant;
@@ -19,7 +18,6 @@ import java.util.*;
 
 @Entity
 @Table(name = "changes")
-@SQLDelete(sql = "UPDATE changes SET is_deleted = true, deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND version = ?")
 @SQLRestriction("is_deleted = false")
 @Getter
 @Setter
@@ -59,8 +57,8 @@ public class ChangeJpaEntity extends BaseJpaEntity<UUID> {
     @Column(name = "change_lead_id", nullable = false, length = 255)
     private String changeLeadId;
 
-    @Column(name = "submitted_at")
-    private Instant submittedAt;
+    @Column(name = "change_client_campus_id", nullable = false, length = 255)
+    private String changeClientCampusId;
 
     @Builder.Default
     @OneToMany(

@@ -13,6 +13,7 @@ import org.dxc.changeservice.change.domain.enums.Probability;
  *
  * @param title title text
  * @param description description text
+ * @param changeClientCampusId client campus identifier
  * @param probability risk probability input
  * @param impactLevel risk impact input
  * @author SAADEN Yassin
@@ -29,6 +30,12 @@ public record CreateChangeRequest(
         @NotNull(message = DomainConstraints.DESCRIPTION_NOT_NULL_MESSAGE)
         @Size(max = DomainConstraints.DESCRIPTION_MAX_LENGTH, message = DomainConstraints.DESCRIPTION_MAX_LENGTH_EXCEEDED_MESSAGE)
         String description,
+
+        @NotNull(message = DomainConstraints.CHANGE_CLIENT_CAMPUS_ID_NOT_NULL_MESSAGE)
+        @NotBlank(message = DomainConstraints.CHANGE_CLIENT_CAMPUS_ID_NOT_BLANK_MESSAGE)
+        @Size(max = DomainConstraints.CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH,
+                message = DomainConstraints.CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH_EXCEEDED_MESSAGE)
+        String changeClientCampusId,
 
         @NotNull(message = DomainConstraints.PROBABILITY_NOT_NULL_MESSAGE)
         Probability probability,

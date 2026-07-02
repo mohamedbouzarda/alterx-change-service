@@ -1,6 +1,7 @@
 package org.dxc.changeservice.change.adapter.out.persistence.jpa;
 
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories.IChangeJpaRepository;
+import org.dxc.changeservice.config.AuditingConfig;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
 import org.dxc.changeservice.change.features.FeatureTestFixtures;
@@ -18,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 @DisplayName("ChangeRepositoryJpa transaction behavior")
-@Import(ChangeRepositoryJpa.class)
+@Import({ChangeRepositoryJpa.class, AuditingConfig.class})
 class ChangeRepositoryJpaTransactionTest extends PostgresJpaAdapterTestSupport {
 
     @Autowired
@@ -31,7 +32,7 @@ class ChangeRepositoryJpaTransactionTest extends PostgresJpaAdapterTestSupport {
     void given_save_restored_jpa_save_fails_when_transaction_rolls_back_then_soft_delete_flag_remains_true() {
         Change change = FeatureTestFixtures.draftChange();
         insertChange(change.getId(), change.getKey().value(), change.getTitle().value(), ChangeStatus.CANCELLED,
-                change.getChangeLeadId().value(), Instant.parse("2026-05-25T08:00:00Z"), null,
+                change.getChangeLeadId().value(), Instant.parse("2026-05-25T08:00:00Z"),
                 change.getProbability(), change.getImpactLevel(),
                 change.getRiskAssessment().score(), change.getRiskAssessment().level(), true);
         when(jpaRepository.findById(change.getId()))

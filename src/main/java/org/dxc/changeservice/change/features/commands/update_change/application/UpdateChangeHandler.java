@@ -2,6 +2,7 @@ package org.dxc.changeservice.change.features.commands.update_change.application
 
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Description;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
@@ -48,6 +49,10 @@ public class UpdateChangeHandler implements IUpdateChangeHandler {
 
         if (command.description() != null)
             change.updateDescription(Description.required(command.description()));
+
+        if (command.changeClientCampusId() != null)
+            change.updateChangeClientCampusId(
+                    ChangeClientCampusId.of(command.changeClientCampusId()));
 
         if (command.probability() != null || command.impactLevel() != null)
             change.updateRisk(

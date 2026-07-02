@@ -25,10 +25,10 @@ class ProjectionToDtoMapperTest {
     void given_change_summary_projection_when_mapped_then_all_fields_are_copied_to_response() {
         UUID id = UUID.randomUUID();
         Instant createdAt = Instant.parse("2026-05-25T08:00:00Z");
-        Instant submittedAt = Instant.parse("2026-05-25T09:00:00Z");
         ChangeSummaryProjection projection = new TestChangeSummaryProjection(
-                id, "CHG-202605-0001", "Change title", ChangeStatus.OUTSOURCING_REVIEW,
-                RiskLevel.HIGH, 12, "change-lead-1", createdAt, submittedAt, 2, 1);
+                id, "CHG-202605-0001", "Change title", "campus-1",
+                ChangeStatus.OUTSOURCING_REVIEW, RiskLevel.HIGH, 12,
+                "change-lead-1", createdAt, 2, 1);
 
         ChangeSummaryResponse response = ChangeProjectionToDto.toSummaryResponse(projection);
 
@@ -92,24 +92,24 @@ class ProjectionToDtoMapperTest {
             UUID id,
             String changeKey,
             String title,
+            String changeClientCampusId,
             ChangeStatus status,
             RiskLevel riskLevel,
             int riskScore,
             String changeLeadId,
             Instant createdAt,
-            Instant submittedAt,
             long actionCount,
             long attachmentCount
     ) implements ChangeSummaryProjection {
         @Override public UUID getId() { return id; }
         @Override public String getChangeKey() { return changeKey; }
         @Override public String getTitle() { return title; }
+        @Override public String getChangeClientCampusId() { return changeClientCampusId; }
         @Override public ChangeStatus getStatus() { return status; }
         @Override public RiskLevel getRiskLevel() { return riskLevel; }
         @Override public int getRiskScore() { return riskScore; }
         @Override public String getChangeLeadId() { return changeLeadId; }
         @Override public Instant getCreatedAt() { return createdAt; }
-        @Override public Instant getSubmittedAt() { return submittedAt; }
         @Override public long getActionCount() { return actionCount; }
         @Override public long getAttachmentCount() { return attachmentCount; }
     }

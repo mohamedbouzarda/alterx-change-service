@@ -51,7 +51,7 @@ class RestoreChangeHandlerTest {
         UUID restoredId = handler.handle(new RestoreChangeCommand(change.getId(), CHANGE_LEAD_ID));
 
         assertThat(restoredId).isEqualTo(change.getId());
-        assertThat(change.getStatus()).isEqualTo(ChangeStatus.DRAFT);
+        assertThat(change.getStatus()).isEqualTo(ChangeStatus.CANCELLED);
         verify(changeRepository).saveRestored(change);
         verify(eventPublisher).publishAll(anyList());
     }

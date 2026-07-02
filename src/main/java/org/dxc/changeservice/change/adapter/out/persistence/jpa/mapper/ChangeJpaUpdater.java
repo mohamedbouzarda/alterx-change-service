@@ -26,13 +26,13 @@ public final class ChangeJpaUpdater {
     public static void updateJpaEntity(Change domain, ChangeJpaEntity existingJpa) {
         existingJpa.setTitle(domain.getTitle().value());
         existingJpa.setDescription(domain.getDescription().asString());
+        existingJpa.setChangeClientCampusId(domain.getChangeClientCampusId().value());
         existingJpa.setStatus(domain.getStatus());
         existingJpa.setProbability(domain.getProbability());
         existingJpa.setImpactLevel(domain.getImpactLevel());
         existingJpa.setRiskScore(domain.getRiskAssessment().score());
         existingJpa.setRiskLevel(domain.getRiskAssessment().level());
         existingJpa.setChangeLeadId(domain.getChangeLeadId().value());
-        existingJpa.setSubmittedAt(domain.getSubmittedAt());
 
         CollectionSynchronizer.synchronize(
                 existingJpa.getActions(),
@@ -58,7 +58,6 @@ public final class ChangeJpaUpdater {
         jpaAction.setDescription(domainAction.getDescription().value().orElse(null));
         jpaAction.setRollbackPlan(domainAction.getRollbackPlan().value().orElse(null));
         jpaAction.setStatus(domainAction.getStatus());
-        jpaAction.setUnsubmittedChanges(domainAction.hasUnsubmittedChanges());
 
         CollectionSynchronizer.synchronize(
                 jpaAction.getReviewAssignments(),

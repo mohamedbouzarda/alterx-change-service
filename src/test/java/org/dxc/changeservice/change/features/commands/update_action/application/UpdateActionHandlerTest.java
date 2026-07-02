@@ -64,7 +64,7 @@ class UpdateActionHandlerTest {
     }
 
     @Test
-    void given_action_with_rework_request_when_updated_then_changes_wait_for_explicit_submission() {
+    void given_action_with_rework_request_when_updated_then_review_is_reopened_automatically() {
         Action action = action("Original action");
         Change change = teamReviewChangeWith(action);
         TeamLeadId firstLead = TeamLeadId.of(TEAM_LEAD_ID);
@@ -82,8 +82,8 @@ class UpdateActionHandlerTest {
                 "Clarified description", null));
 
         assertThat(action.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
-        assertThat(action.getTeamLeadAssignments()).hasSize(2);
-        assertThat(action.hasUnsubmittedChanges()).isTrue();
+        assertThat(action.getTeamLeadAssignments()).hasSize(4);
+        assertThat(action.getPendingReviewCount()).isEqualTo(2);
         verify(changeRepository).save(change);
         verify(eventPublisher).publishAll(anyList());
     }

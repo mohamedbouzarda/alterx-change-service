@@ -2,6 +2,7 @@ package org.dxc.changeservice.change.features.commands.create_change.application
 
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Description;
@@ -60,6 +61,7 @@ public class CreateChangeHandler implements ICreateChangeHandler {
                 .description(Description.required(command.description()))
                 .probability(command.probability())
                 .impactLevel(command.impactLevel())
+                .changeClientCampusId(ChangeClientCampusId.of(command.changeClientCampusId()))
                 .changeLeadId(ChangeLeadId.of(command.changeLeadId()))
                 .build();
 

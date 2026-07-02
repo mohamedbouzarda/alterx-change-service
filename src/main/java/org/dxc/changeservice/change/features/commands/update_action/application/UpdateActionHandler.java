@@ -44,16 +44,11 @@ public class UpdateActionHandler implements IUpdateActionHandler {
         if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId())))
             throw new ForbiddenResourceAccessException("update action", "change");
 
-        if (command.title() != null)
-            change.updateActionTitle(command.actionId(), Title.of(command.title()));
-
-        if (command.description() != null)
-            change.updateActionDescription(command.actionId(),
-                    Description.required(command.description()));
-
-        if (command.rollbackPlan() != null)
-            change.updateActionRollbackPlan(command.actionId(),
-                    RollbackPlan.required(command.rollbackPlan()));
+        change.updateAction(
+                command.actionId(),
+                command.title() == null ? null : Title.of(command.title()),
+                command.description() == null ? null : Description.required(command.description()),
+                command.rollbackPlan() == null ? null : RollbackPlan.required(command.rollbackPlan()));
 
         changeRepository.save(change);
         eventPublisher.publishAll(change.pullDomainEvents());

@@ -23,6 +23,9 @@ public interface ChangeSummaryProjection {
     /** @return change title */
     String getTitle();
 
+    /** @return client campus identifier */
+    String getChangeClientCampusId();
+
     /** @return lifecycle status */
     ChangeStatus getStatus();
 
@@ -37,9 +40,6 @@ public interface ChangeSummaryProjection {
 
     /** @return creation timestamp */
     Instant getCreatedAt();
-
-    /** @return outsourcing-submission timestamp, or {@code null} */
-    Instant getSubmittedAt();
 
     /** @return number of actions computed by the query */
     long getActionCount();

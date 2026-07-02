@@ -16,9 +16,8 @@ import org.dxc.changeservice.change.features.commands.record_team_lead_decision.
 import org.dxc.changeservice.change.features.commands.remove_action.adapter.in.web.RemoveActionController;
 import org.dxc.changeservice.change.features.commands.remove_attachment.adapter.in.web.RemoveAttachmentController;
 import org.dxc.changeservice.change.features.commands.restore_change.adapter.in.web.RestoreChangeController;
-import org.dxc.changeservice.change.features.commands.send_to_team_review.adapter.in.web.SendToTeamReviewController;
+import org.dxc.changeservice.change.features.commands.start_team_review.adapter.in.web.StartTeamReviewController;
 import org.dxc.changeservice.change.features.commands.submit_to_outsourcing_manager.adapter.in.web.SubmitToOutsourcingManagerController;
-import org.dxc.changeservice.change.features.commands.submit_action_after_rework.adapter.in.web.SubmitActionAfterReworkController;
 import org.dxc.changeservice.change.features.commands.update_action.adapter.in.web.UpdateActionController;
 import org.dxc.changeservice.change.features.commands.update_change.adapter.in.web.UpdateChangeController;
 import org.dxc.changeservice.change.features.queries.filter_actions.adapter.in.web.FilterActionsController;
@@ -65,8 +64,7 @@ class ChangeControllerSecurityContractTest {
             Map.entry(RemoveActionController.class, Set.of("CHANGE_LEAD")),
             Map.entry(RemoveAttachmentController.class, Set.of("CHANGE_LEAD")),
             Map.entry(RestoreChangeController.class, Set.of("CHANGE_LEAD")),
-            Map.entry(SendToTeamReviewController.class, Set.of("CHANGE_LEAD")),
-            Map.entry(SubmitActionAfterReworkController.class, Set.of("CHANGE_LEAD")),
+            Map.entry(StartTeamReviewController.class, Set.of("CHANGE_LEAD")),
             Map.entry(SubmitToOutsourcingManagerController.class, Set.of("CHANGE_LEAD")),
             Map.entry(UpdateActionController.class, Set.of("CHANGE_LEAD")),
             Map.entry(UpdateChangeController.class, Set.of("CHANGE_LEAD")),
@@ -81,7 +79,7 @@ class ChangeControllerSecurityContractTest {
 
     @Test
     void given_change_rest_controllers_when_security_contract_is_checked_then_each_controller_has_expected_roles() {
-        assertThat(EXPECTED_ROLES_BY_CONTROLLER).hasSize(27);
+        assertThat(EXPECTED_ROLES_BY_CONTROLLER).hasSize(26);
 
         EXPECTED_ROLES_BY_CONTROLLER.forEach((controller, expectedRoles) -> {
             assertThat(controller.getAnnotation(RestController.class))
