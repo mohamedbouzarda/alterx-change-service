@@ -29,6 +29,7 @@ public record TeamLeadAssignmentAutoRejectedIntegrationEvent(
         UUID changeId,
         String changeKey,
         String changeTitle,
+        String changeClientCampusId,
         String changeLeadId,
         UUID actionId,
         String actionTitle,
@@ -48,6 +49,7 @@ public record TeamLeadAssignmentAutoRejectedIntegrationEvent(
                 .changeId(UUID.fromString(event.getAggregateRootId().toString()))
                 .changeKey(event.getChangeKey().value())
                 .changeTitle(event.getChangeTitle().value())
+                .changeClientCampusId(event.getChangeClientCampusId().value())
                 .changeLeadId(event.getChangeLeadId().value())
                 .actionId(event.getActionId())
                 .actionTitle(event.getActionTitle().value())

@@ -12,10 +12,12 @@ import org.dxc.changeservice.outbox.features.queries.get_unpublished_events.appl
 import org.dxc.changeservice.outbox.features.queries.get_unpublished_events.application.port.in.IGetUnpublishedEventsHandler;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.apache.kafka.clients.producer.ProducerRecord;
 import org.mockito.ArgumentCaptor;
 import org.springframework.kafka.core.KafkaTemplate;
 
 import java.time.Instant;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -42,21 +44,22 @@ class KafkaOutboxPublisherJobTest {
         UUID aggregateId = UUID.randomUUID();
         OutboxEvent event = outboxEvent("CHANGE_CREATED", aggregateId);
         when(getHandler.handle(any(GetUnpublishedEventsQuery.class))).thenReturn(List.of(event));
-        when(kafkaTemplate.send(
-                "change.created.v1",
-                aggregateId.toString(),
-                "{\"event\":\"created\"}"
-        )).thenReturn(CompletableFuture.completedFuture(null));
+        when(kafkaTemplate.send(any(ProducerRecord.class)))
+                .thenReturn(CompletableFuture.completedFuture(null));
 
         job.relay();
 
         ArgumentCaptor<MarkOutboxEventPublishedCommand> captor =
                 ArgumentCaptor.forClass(MarkOutboxEventPublishedCommand.class);
-        verify(kafkaTemplate).send(
-                "change.created.v1",
-                aggregateId.toString(),
-                "{\"event\":\"created\"}"
-        );
+        ArgumentCaptor<ProducerRecord<String, String>> recordCaptor =
+                ArgumentCaptor.forClass(ProducerRecord.class);
+        verify(kafkaTemplate).send(recordCaptor.capture());
+        ProducerRecord<String, String> record = recordCaptor.getValue();
+        assertThat(record.topic()).isEqualTo("change.created.v1");
+        assertThat(record.key()).isEqualTo(aggregateId.toString());
+        assertThat(record.value()).isEqualTo("{\"event\":\"created\"}");
+        assertThat(new String(record.headers().lastHeader("eventType").value(), StandardCharsets.UTF_8))
+                .isEqualTo("CHANGE_CREATED");
         verify(markHandler).handle(captor.capture());
         assertThat(captor.getValue().outboxEventId()).isEqualTo(event.getId());
     }
@@ -71,7 +74,7 @@ class KafkaOutboxPublisherJobTest {
 
         job.relay();
 
-        verify(kafkaTemplate, never()).send(any(), any(), any());
+        verify(kafkaTemplate, never()).send(any(ProducerRecord.class));
         verify(markHandler, never()).handle(any());
     }
 
@@ -86,7 +89,7 @@ class KafkaOutboxPublisherJobTest {
         CompletableFuture future = new CompletableFuture();
         future.completeExceptionally(new RuntimeException("kafka down"));
         when(getHandler.handle(any(GetUnpublishedEventsQuery.class))).thenReturn(List.of(event));
-        when(kafkaTemplate.send(any(), any(), any())).thenReturn(future);
+        when(kafkaTemplate.send(any(ProducerRecord.class))).thenReturn(future);
 
         job.relay();
 
@@ -101,7 +104,7 @@ class KafkaOutboxPublisherJobTest {
         KafkaOutboxPublisherJob job = new KafkaOutboxPublisherJob(markHandler, getHandler, kafkaTemplate, topicProperties());
         OutboxEvent event = outboxEvent("CHANGE_CREATED", UUID.randomUUID());
         when(getHandler.handle(any(GetUnpublishedEventsQuery.class))).thenReturn(List.of(event));
-        when(kafkaTemplate.send(any(), any(), any())).thenReturn(new InterruptedCompletableFuture<>());
+        when(kafkaTemplate.send(any(ProducerRecord.class))).thenReturn(new InterruptedCompletableFuture<>());
 
         try {
             job.relay();

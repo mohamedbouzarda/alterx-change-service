@@ -1,6 +1,10 @@
 package org.dxc.changeservice.change.features.commands.cancel_change.adapter.out.messaging.producer;
 
 import org.dxc.changeservice.change.domain.events.ChangeCancelledEvent;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
+import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
+import org.dxc.changeservice.change.domain.valueobjects.Title;
+import java.util.List;
 import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,14 +20,20 @@ class ChangeCancelledIntegrationEventTest {
 
     @Test
     void given_change_cancelled_domain_event_when_mapped_then_public_integration_contract_is_preserved() {
-        ChangeCancelledEvent domainEvent = new ChangeCancelledEvent(CHANGE_ID, CHANGE_KEY, CHANGE_LEAD_ID, OCCURRED_ON);
+        ChangeCancelledEvent domainEvent = new ChangeCancelledEvent(
+                CHANGE_ID, CHANGE_KEY, ChangeClientCampusId.of("campus-1"),
+                Title.of("Cancelled change"), CHANGE_LEAD_ID,
+                List.of(TeamLeadId.of("team-lead-1")), OCCURRED_ON);
 
         ChangeCancelledIntegrationEvent event = ChangeCancelledIntegrationEvent.fromDomainEvent(domainEvent);
 
         assertThat(event.eventId()).isEqualTo(domainEvent.getEventId());
         assertThat(event.changeId()).isEqualTo(CHANGE_ID);
         assertThat(event.changeKey()).isEqualTo(CHANGE_KEY.value());
+        assertThat(event.changeClientCampusId()).isEqualTo("campus-1");
+        assertThat(event.changeTitle()).isEqualTo("Cancelled change");
         assertThat(event.cancelledByChangeLeadId()).isEqualTo(CHANGE_LEAD_ID.value());
+        assertThat(event.teamLeadIds()).containsExactly("team-lead-1");
         assertThat(event.occurredOn()).isEqualTo(OCCURRED_ON);
     }
 

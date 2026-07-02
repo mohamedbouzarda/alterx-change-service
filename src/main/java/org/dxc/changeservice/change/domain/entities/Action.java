@@ -333,6 +333,14 @@ public final class Action {
                 .toList();
     }
 
+    /** Returns the Team Leads on the current assignment leaves. */
+    List<TeamLeadId> getActiveTeamLeadIds() {
+        return teamLeadAssignments.activeAssignments().stream()
+                .map(ReviewAssignment::getTeamLeadId)
+                .distinct()
+                .toList();
+    }
+
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------

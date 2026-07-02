@@ -6,6 +6,7 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 
 import java.time.Instant;
 import java.util.UUID;
+import java.util.List;
 /**
  * Integration event payload for change started.
  *
@@ -25,7 +26,9 @@ public record ChangeStartedIntegrationEvent(
         UUID changeId,
         String changeKey,
         String title,
+        String changeClientCampusId,
         String changeLeadId,
+        List<String> teamLeadIds,
         Instant occurredOn
 ) {
     /**
@@ -40,7 +43,10 @@ public record ChangeStartedIntegrationEvent(
                 .changeId(UUID.fromString(changeStartedEvent.getAggregateRootId().toString()))
                 .changeKey(changeStartedEvent.getChangeKey().value())
                 .title(changeStartedEvent.getTitle().value())
+                .changeClientCampusId(changeStartedEvent.getChangeClientCampusId().value())
                 .changeLeadId(changeStartedEvent.getChangeLeadId().value())
+                .teamLeadIds(changeStartedEvent.getTeamLeadIds().stream()
+                        .map(teamLeadId -> teamLeadId.value()).toList())
                 .occurredOn(changeStartedEvent.getOccurredOn())
                 .build();
     }

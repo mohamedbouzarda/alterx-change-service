@@ -131,41 +131,25 @@ app:
   kafka:
     topics:
       produced:
-        change-created: change.created.v1
-        team-review-started: change.team-review-started.v1
-        team-lead-assigned-to-action: change.action.team-lead-assigned.v1
-        team-lead-decision-recorded: change.action.team-lead-decision-recorded.v1
-        team-lead-assignment-auto-rejected: change.action.team-lead-assignment-auto-rejected.v1
-        pending-team-leads-reminder-requested: change.pending-team-leads-reminder-requested.v1
-        action-review-reopened: change.action.review-reopened.v1
-        change-submitted-for-outsourcing-review: change.submitted-for-outsourcing-review.v1
-        outsourcing-manager-decision-recorded: change.outsourcing-manager-decision-recorded.v1
-        change-scheduled: change.scheduled.v1
-        change-execution-started: change.execution-started.v1
-        change-completed: change.completed.v1
-        change-cancelled: change.cancelled.v1
-        change-deleted: change.deleted.v1
-        change-restored: change.restored.v1
+        review-requests: change.review-requests.v1
+        scheduling-requests: change.scheduling-requests.v1
+        notification-events: change.notification-events.v1
       consumed:
         outsourcing-decision-recorded: review.outsourcing-decision-recorded.v1
         schedule-confirmed: scheduler.schedule-confirmed.v1
         execution-started: scheduler.execution-started.v1
       outbox-event-types:
-        CHANGE_CREATED: ${app.kafka.topics.produced.change-created}
-        TEAM_REVIEW_STARTED: ${app.kafka.topics.produced.team-review-started}
-        TEAM_LEAD_ASSIGNED_TO_ACTION: ${app.kafka.topics.produced.team-lead-assigned-to-action}
-        TEAM_LEAD_DECISION_RECORDED: ${app.kafka.topics.produced.team-lead-decision-recorded}
-        TEAM_LEAD_ASSIGNMENT_AUTO_REJECTED: ${app.kafka.topics.produced.team-lead-assignment-auto-rejected}
-        PENDING_TEAM_LEADS_REMINDER_REQUESTED: ${app.kafka.topics.produced.pending-team-leads-reminder-requested}
-        ACTION_REVIEW_REOPENED: ${app.kafka.topics.produced.action-review-reopened}
-        CHANGE_SUBMITTED_FOR_OUTSOURCING_REVIEW: ${app.kafka.topics.produced.change-submitted-for-outsourcing-review}
-        OUTSOURCING_MANAGER_DECISION_RECORDED: ${app.kafka.topics.produced.outsourcing-manager-decision-recorded}
-        CHANGE_SCHEDULED: ${app.kafka.topics.produced.change-scheduled}
-        CHANGE_EXECUTION_STARTED: ${app.kafka.topics.produced.change-execution-started}
-        CHANGE_COMPLETED: ${app.kafka.topics.produced.change-completed}
-        CHANGE_CANCELLED: ${app.kafka.topics.produced.change-cancelled}
-        CHANGE_DELETED: ${app.kafka.topics.produced.change-deleted}
-        CHANGE_RESTORED: ${app.kafka.topics.produced.change-restored}
+        CHANGE_SUBMITTED_FOR_OUTSOURCING_REVIEW: ${app.kafka.topics.produced.review-requests}
+        CHANGE_APPROVED_FOR_SCHEDULING: ${app.kafka.topics.produced.scheduling-requests}
+        TEAM_LEAD_DECISION_RECORDED: ${app.kafka.topics.produced.notification-events}
+        TEAM_LEAD_ASSIGNMENT_AUTO_REJECTED: ${app.kafka.topics.produced.notification-events}
+        PENDING_TEAM_LEADS_REMINDER_REQUESTED: ${app.kafka.topics.produced.notification-events}
+        OUTSOURCING_MANAGER_DECISION_RECORDED: ${app.kafka.topics.produced.notification-events}
+        CHANGE_SCHEDULED: ${app.kafka.topics.produced.notification-events}
+        CHANGE_EXECUTION_STARTED: ${app.kafka.topics.produced.notification-events}
+        ACTION_COMPLETED: ${app.kafka.topics.produced.notification-events}
+        CHANGE_COMPLETED: ${app.kafka.topics.produced.notification-events}
+        CHANGE_CANCELLED: ${app.kafka.topics.produced.notification-events}
 
 # ── Server ─────────────────────────────────────────────────────────────────────
 server:

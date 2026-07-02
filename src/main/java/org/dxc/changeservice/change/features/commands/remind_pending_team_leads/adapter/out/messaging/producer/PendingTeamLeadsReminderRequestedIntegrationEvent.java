@@ -28,6 +28,8 @@ public record PendingTeamLeadsReminderRequestedIntegrationEvent(
         UUID eventId,
         UUID changeId,
         String changeKey,
+        String changeTitle,
+        String changeClientCampusId,
         List<PendingAssignmentItem> pendingAssignments,
         Instant occurredOn
 ) {
@@ -40,6 +42,7 @@ public record PendingTeamLeadsReminderRequestedIntegrationEvent(
 
     public record PendingAssignmentItem(
             UUID actionId,
+            String actionTitle,
             String teamLeadId
     ) {
     }
@@ -54,6 +57,7 @@ public record PendingTeamLeadsReminderRequestedIntegrationEvent(
         List<PendingAssignmentItem> pendingAssignments = event.getPendingAssignments().stream().map(
                 pendingAssignment -> new PendingAssignmentItem(
                         pendingAssignment.actionId(),
+                        pendingAssignment.actionTitle().value(),
                         pendingAssignment.teamLeadId().value()
                 )
         ).toList();
@@ -61,6 +65,8 @@ public record PendingTeamLeadsReminderRequestedIntegrationEvent(
                 .eventId(event.getEventId())
                 .changeId(UUID.fromString(event.getAggregateRootId().toString()))
                 .changeKey(event.getChangeKey().value())
+                .changeTitle(event.getChangeTitle().value())
+                .changeClientCampusId(event.getChangeClientCampusId().value())
                 .pendingAssignments(pendingAssignments)
                 .occurredOn(event.getOccurredOn())
                 .build();

@@ -23,6 +23,9 @@ public record ChangeScheduledIntegrationEvent(
         UUID eventId,
         UUID changeId,
         String changeKey,
+        String changeTitle,
+        String changeClientCampusId,
+        String changeLeadId,
         String externalScheduleId,
         Instant occurredOn
 ) {
@@ -37,6 +40,9 @@ public record ChangeScheduledIntegrationEvent(
                 .eventId(changeScheduledEvent.getEventId())
                 .changeId(UUID.fromString(changeScheduledEvent.getAggregateRootId().toString()))
                 .changeKey(changeScheduledEvent.getChangeKey().value())
+                .changeTitle(changeScheduledEvent.getChangeTitle().value())
+                .changeClientCampusId(changeScheduledEvent.getChangeClientCampusId().value())
+                .changeLeadId(changeScheduledEvent.getChangeLeadId().value())
                 .externalScheduleId(changeScheduledEvent.getScheduleId())
                 .occurredOn(changeScheduledEvent.getOccurredOn())
                 .build();

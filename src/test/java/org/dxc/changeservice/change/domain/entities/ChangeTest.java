@@ -440,12 +440,18 @@ class ChangeTest {
     @Test
     void given_outsourcing_review_change_when_outsourcing_approves_then_change_awaits_scheduling() {
         Change change = outsourcingReviewChangeWithApprovedAction();
+        change.clearDomainEvents();
 
         change.recordOutsourcingManagerDecision(ReviewDecision.APPROVED, "Approved");
 
         assertThat(change.getStatus()).isEqualTo(ChangeStatus.AWAITING_SCHEDULING);
         assertThat(change.getActions()).allSatisfy(action ->
                 assertThat(action.getStatus()).isEqualTo(ActionStatus.READY_FOR_EXECUTION));
+        assertThat(change.pullDomainEvents())
+                .extracting(Object::getClass)
+                .containsExactly(
+                        OutsourcingManagerDecisionRecordedEvent.class,
+                        ChangeApprovedForSchedulingEvent.class);
     }
 
     @Test
@@ -558,6 +564,8 @@ class ChangeTest {
         change.markActionAsDone(action.getId(), TEAM_LEAD_ID);
 
         assertThat(action.getStatus()).isEqualTo(ActionStatus.DONE);
+        assertThat(change.pullDomainEvents())
+                .anyMatch(ActionCompletedEvent.class::isInstance);
     }
 
     @Test

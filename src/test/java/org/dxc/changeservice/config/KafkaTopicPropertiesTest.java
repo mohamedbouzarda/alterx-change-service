@@ -22,24 +22,24 @@ class KafkaTopicPropertiesTest {
     void given_topic_properties_when_context_starts_then_topics_are_bound_from_externalized_configuration() {
         contextRunner
                 .withPropertyValues(
-                        "app.kafka.topics.produced.change-created=change.created.v1",
-                        "app.kafka.topics.produced.team-lead-assignment-auto-rejected=change.action.team-lead-assignment-auto-rejected.v1",
+                        "app.kafka.topics.produced.review-requests=change.review-requests.v1",
+                        "app.kafka.topics.produced.notification-events=change.notification-events.v1",
                         "app.kafka.topics.consumed.schedule-confirmed=scheduler.schedule-confirmed.v1",
-                        "app.kafka.topics.outbox-event-types.CHANGE_CREATED=change.created.v1",
-                        "app.kafka.topics.outbox-event-types.TEAM_LEAD_ASSIGNMENT_AUTO_REJECTED=change.action.team-lead-assignment-auto-rejected.v1"
+                        "app.kafka.topics.outbox-event-types.CHANGE_SUBMITTED_FOR_OUTSOURCING_REVIEW=change.review-requests.v1",
+                        "app.kafka.topics.outbox-event-types.TEAM_LEAD_ASSIGNMENT_AUTO_REJECTED=change.notification-events.v1"
                 )
                 .run(context -> {
                     KafkaTopicProperties properties = context.getBean(KafkaTopicProperties.class);
 
                     assertThat(properties.getProduced())
-                            .containsEntry("change-created", "change.created.v1")
-                            .containsEntry("team-lead-assignment-auto-rejected", "change.action.team-lead-assignment-auto-rejected.v1");
+                            .containsEntry("review-requests", "change.review-requests.v1")
+                            .containsEntry("notification-events", "change.notification-events.v1");
                     assertThat(properties.getConsumed())
                             .containsEntry("schedule-confirmed", "scheduler.schedule-confirmed.v1");
-                    assertThat(properties.topicForOutboxEventType("CHANGE_CREATED"))
-                            .isEqualTo("change.created.v1");
+                    assertThat(properties.topicForOutboxEventType("CHANGE_SUBMITTED_FOR_OUTSOURCING_REVIEW"))
+                            .isEqualTo("change.review-requests.v1");
                     assertThat(properties.topicForOutboxEventType("TEAM_LEAD_ASSIGNMENT_AUTO_REJECTED"))
-                            .isEqualTo("change.action.team-lead-assignment-auto-rejected.v1");
+                            .isEqualTo("change.notification-events.v1");
                 });
     }
 

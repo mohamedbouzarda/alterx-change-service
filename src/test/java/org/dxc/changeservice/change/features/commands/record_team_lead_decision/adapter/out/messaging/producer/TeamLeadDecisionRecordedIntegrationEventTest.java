@@ -3,6 +3,7 @@ package org.dxc.changeservice.change.features.commands.record_team_lead_decision
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.events.TeamLeadDecisionRecordedEvent;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
 import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,7 @@ class TeamLeadDecisionRecordedIntegrationEventTest {
                 CHANGE_ID,
                 CHANGE_KEY,
                 TITLE,
+                ChangeClientCampusId.of("campus-1"),
                 CHANGE_LEAD_ID,
                 ACTION_ID,
                 TITLE,
@@ -45,6 +47,7 @@ class TeamLeadDecisionRecordedIntegrationEventTest {
         assertThat(event.changeId()).isEqualTo(CHANGE_ID);
         assertThat(event.changeKey()).isEqualTo(CHANGE_KEY.value());
         assertThat(event.changeTitle()).isEqualTo(TITLE.value());
+        assertThat(event.changeClientCampusId()).isEqualTo("campus-1");
         assertThat(event.changeLeadId()).isEqualTo(CHANGE_LEAD_ID.value());
         assertThat(event.actionId()).isEqualTo(ACTION_ID);
         assertThat(event.actionTitle()).isEqualTo(TITLE.value());

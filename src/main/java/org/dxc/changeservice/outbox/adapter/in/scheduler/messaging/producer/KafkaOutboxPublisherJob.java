@@ -1,6 +1,7 @@
 package org.dxc.changeservice.outbox.adapter.in.scheduler.messaging.producer;
 
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
+import org.apache.kafka.clients.producer.ProducerRecord;
 
 import org.dxc.changeservice.config.KafkaTopicProperties;
 import org.dxc.changeservice.outbox.domain.entities.OutboxEvent;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.nio.charset.StandardCharsets;
 /**
  * Outbox relay job that reads unpublished rows from {@code outbox_events} and
  * sends them to Kafka.
@@ -96,7 +98,15 @@ public class KafkaOutboxPublisherJob {
             try {
                 String topic = topicProperties.topicForOutboxEventType(event.getEventType().value());
 
-                kafkaTemplate.send(topic, event.getAggregateId().value().toString(), event.getPayload().value())
+                ProducerRecord<String, String> record = new ProducerRecord<>(
+                        topic,
+                        event.getAggregateId().value().toString(),
+                        event.getPayload().value());
+                record.headers().add(
+                        "eventType",
+                        event.getEventType().value().getBytes(StandardCharsets.UTF_8));
+
+                kafkaTemplate.send(record)
                         .get(); // synchronous — confirms delivery before marking published
 
                 markOutboxEventPublishedHandler.handle(

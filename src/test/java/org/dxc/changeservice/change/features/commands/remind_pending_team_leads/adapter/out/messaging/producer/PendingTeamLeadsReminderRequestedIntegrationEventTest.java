@@ -1,6 +1,7 @@
 package org.dxc.changeservice.change.features.commands.remind_pending_team_leads.adapter.out.messaging.producer;
 
 import org.dxc.changeservice.change.domain.events.PendingTeamLeadsReminderRequestedEvent;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
 import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEv
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.CHANGE_KEY;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.OCCURRED_ON;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.TEAM_LEAD_ID;
+import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.TITLE;
 
 @DisplayName("PendingTeamLeadsReminderRequestedIntegrationEvent outbound adapter")
 class PendingTeamLeadsReminderRequestedIntegrationEventTest {
@@ -22,7 +24,10 @@ class PendingTeamLeadsReminderRequestedIntegrationEventTest {
         PendingTeamLeadsReminderRequestedEvent domainEvent = new PendingTeamLeadsReminderRequestedEvent(
                 CHANGE_ID,
                 CHANGE_KEY,
-                List.of(new PendingTeamLeadsReminderRequestedEvent.PendingAssignment(ACTION_ID, TEAM_LEAD_ID)),
+                TITLE,
+                ChangeClientCampusId.of("campus-1"),
+                List.of(new PendingTeamLeadsReminderRequestedEvent.PendingAssignment(
+                        ACTION_ID, TITLE, TEAM_LEAD_ID)),
                 OCCURRED_ON);
 
         PendingTeamLeadsReminderRequestedIntegrationEvent event =
@@ -31,9 +36,12 @@ class PendingTeamLeadsReminderRequestedIntegrationEventTest {
         assertThat(event.eventId()).isEqualTo(domainEvent.getEventId());
         assertThat(event.changeId()).isEqualTo(CHANGE_ID);
         assertThat(event.changeKey()).isEqualTo(CHANGE_KEY.value());
+        assertThat(event.changeTitle()).isEqualTo(TITLE.value());
+        assertThat(event.changeClientCampusId()).isEqualTo("campus-1");
         assertThat(event.pendingAssignments()).singleElement()
                 .satisfies(item -> {
                     assertThat(item.actionId()).isEqualTo(ACTION_ID);
+                    assertThat(item.actionTitle()).isEqualTo(TITLE.value());
                     assertThat(item.teamLeadId()).isEqualTo(TEAM_LEAD_ID.value());
                 });
         assertThat(event.occurredOn()).isEqualTo(OCCURRED_ON);

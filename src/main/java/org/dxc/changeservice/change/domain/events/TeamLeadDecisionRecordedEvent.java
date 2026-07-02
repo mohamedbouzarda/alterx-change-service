@@ -3,6 +3,7 @@ package org.dxc.changeservice.change.domain.events;
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
@@ -23,6 +24,7 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
     private final Title changeTitle;
+    private final ChangeClientCampusId changeClientCampusId;
     private final ChangeLeadId changeLeadId;
     private final UUID actionId;
     private final Title actionTitle;
@@ -49,6 +51,7 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
     public TeamLeadDecisionRecordedEvent(UUID changeId,
                                          ChangeKey changeKey,
                                          Title changeTitle,
+                                         ChangeClientCampusId changeClientCampusId,
                                          ChangeLeadId changeLeadId,
                                          UUID actionId,
                                          Title actionTitle,
@@ -61,6 +64,7 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
         this.changeTitle = changeTitle;
+        this.changeClientCampusId = changeClientCampusId;
         this.changeLeadId = changeLeadId;
         this.actionId = actionId;
         this.actionTitle = actionTitle;
@@ -69,6 +73,10 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
         this.teamLeadId = teamLeadId;
         this.decision = decision;
         this.justification = justification;
+    }
+
+    public ChangeClientCampusId getChangeClientCampusId() {
+        return changeClientCampusId;
     }
 
     /**

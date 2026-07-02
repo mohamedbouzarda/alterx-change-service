@@ -2,11 +2,14 @@ package org.dxc.changeservice.change.domain.events;
 
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
+import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
 import java.util.UUID;
+import java.util.List;
 
 /**
  * Fired when execution begins (clock hits start time).
@@ -18,6 +21,8 @@ public final class ChangeStartedEvent extends AbstractDomainEvent {
     private final ChangeKey changeKey;
     private final Title title;
     private final ChangeLeadId changeLeadId;
+    private final ChangeClientCampusId changeClientCampusId;
+    private final List<TeamLeadId> teamLeadIds;
 
     /**
      * Creates a change-started event.
@@ -29,13 +34,19 @@ public final class ChangeStartedEvent extends AbstractDomainEvent {
      * @param occurredOn event occurrence timestamp
      */
     public ChangeStartedEvent(UUID changeId, ChangeKey changeKey,
-                              Title title, ChangeLeadId changeLeadId,
+                              Title title, ChangeClientCampusId changeClientCampusId,
+                              ChangeLeadId changeLeadId, List<TeamLeadId> teamLeadIds,
                               Instant occurredOn) {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
         this.title = title;
+        this.changeClientCampusId = changeClientCampusId;
         this.changeLeadId = changeLeadId;
+        this.teamLeadIds = List.copyOf(teamLeadIds);
     }
+
+    public ChangeClientCampusId getChangeClientCampusId() { return changeClientCampusId; }
+    public List<TeamLeadId> getTeamLeadIds() { return teamLeadIds; }
 
     /**
      * Returns the change business key.

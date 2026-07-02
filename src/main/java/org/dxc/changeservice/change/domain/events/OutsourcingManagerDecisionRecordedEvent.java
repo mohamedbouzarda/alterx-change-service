@@ -2,6 +2,9 @@ package org.dxc.changeservice.change.domain.events;
 
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
+import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
@@ -15,6 +18,9 @@ import java.util.UUID;
 public class OutsourcingManagerDecisionRecordedEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
+    private final Title changeTitle;
+    private final ChangeClientCampusId changeClientCampusId;
+    private final ChangeLeadId changeLeadId;
     private final ReviewDecision decision;
     private final String justification;
 
@@ -27,12 +33,27 @@ public class OutsourcingManagerDecisionRecordedEvent extends AbstractDomainEvent
      * @param justification decision justification
      * @param occurredOn event occurrence timestamp
      */
-    public OutsourcingManagerDecisionRecordedEvent(UUID changeId, ChangeKey changeKey, ReviewDecision decision, String justification, Instant occurredOn) {
+    public OutsourcingManagerDecisionRecordedEvent(UUID changeId, ChangeKey changeKey,
+                                                   Title changeTitle,
+                                                   ChangeClientCampusId changeClientCampusId,
+                                                   ChangeLeadId changeLeadId,
+                                                   ReviewDecision decision,
+                                                   String justification,
+                                                   Instant occurredOn) {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
+        this.changeTitle = changeTitle;
+        this.changeClientCampusId = changeClientCampusId;
+        this.changeLeadId = changeLeadId;
         this.decision = decision;
         this.justification = justification;
     }
+
+    public Title getChangeTitle() { return changeTitle; }
+
+    public ChangeClientCampusId getChangeClientCampusId() { return changeClientCampusId; }
+
+    public ChangeLeadId getChangeLeadId() { return changeLeadId; }
 
     /**
      * Returns the change business key.

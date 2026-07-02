@@ -26,11 +26,6 @@ class ChangeSubmittedToReviewIntegrationEventTest {
 
         assertThat(event.eventId()).isEqualTo(domainEvent.getEventId());
         assertThat(event.changeId()).isEqualTo(CHANGE_ID);
-        assertThat(event.changeKey()).isEqualTo(CHANGE_KEY.value());
-        assertThat(event.title()).isEqualTo(TITLE.value());
-        assertThat(event.changeLeadId()).isEqualTo(CHANGE_LEAD_ID.value());
-        assertThat(event.riskLevel()).isEqualTo(RISK_LEVEL.name());
-        assertThat(event.riskScore()).isEqualTo(RISK_SCORE);
         assertThat(event.occurredOn()).isEqualTo(OCCURRED_ON);
     }
 

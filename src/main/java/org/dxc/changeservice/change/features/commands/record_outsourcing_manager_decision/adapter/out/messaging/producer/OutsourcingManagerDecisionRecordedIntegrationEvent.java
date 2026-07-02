@@ -26,6 +26,9 @@ public record OutsourcingManagerDecisionRecordedIntegrationEvent(
         UUID eventId,
         UUID changeId,
         String changeKey,
+        String changeTitle,
+        String changeClientCampusId,
+        String changeLeadId,
         String decision,            // "APPROVED" | "REJECTED" | "REQUEST_REWORK"
         String justification,
         Instant occurredOn
@@ -41,6 +44,9 @@ public record OutsourcingManagerDecisionRecordedIntegrationEvent(
                 .eventId(outsourcingManagerDecisionRecordedEvent.getEventId())
                 .changeId(UUID.fromString(outsourcingManagerDecisionRecordedEvent.getAggregateRootId().toString()))
                 .changeKey(outsourcingManagerDecisionRecordedEvent.getChangeKey().value())
+                .changeTitle(outsourcingManagerDecisionRecordedEvent.getChangeTitle().value())
+                .changeClientCampusId(outsourcingManagerDecisionRecordedEvent.getChangeClientCampusId().value())
+                .changeLeadId(outsourcingManagerDecisionRecordedEvent.getChangeLeadId().value())
                 .decision(outsourcingManagerDecisionRecordedEvent.getDecision().name())
                 .justification(outsourcingManagerDecisionRecordedEvent.getJustification())
                 .occurredOn(outsourcingManagerDecisionRecordedEvent.getOccurredOn())

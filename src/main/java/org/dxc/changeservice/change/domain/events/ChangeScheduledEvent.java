@@ -1,6 +1,9 @@
 package org.dxc.changeservice.change.domain.events;
 
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
+import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
@@ -14,6 +17,9 @@ import java.util.UUID;
 public final class ChangeScheduledEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
+    private final Title changeTitle;
+    private final ChangeClientCampusId changeClientCampusId;
+    private final ChangeLeadId changeLeadId;
     private final String scheduleId;
 
     /**
@@ -24,11 +30,20 @@ public final class ChangeScheduledEvent extends AbstractDomainEvent {
      * @param scheduleId external schedule identifier
      * @param occurredOn event occurrence timestamp
      */
-    public ChangeScheduledEvent(UUID changeId, ChangeKey changeKey, String scheduleId, Instant occurredOn) {
+    public ChangeScheduledEvent(UUID changeId, ChangeKey changeKey, Title changeTitle,
+                                ChangeClientCampusId changeClientCampusId,
+                                ChangeLeadId changeLeadId, String scheduleId, Instant occurredOn) {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
+        this.changeTitle = changeTitle;
+        this.changeClientCampusId = changeClientCampusId;
+        this.changeLeadId = changeLeadId;
         this.scheduleId = scheduleId;
     }
+
+    public Title getChangeTitle() { return changeTitle; }
+    public ChangeClientCampusId getChangeClientCampusId() { return changeClientCampusId; }
+    public ChangeLeadId getChangeLeadId() { return changeLeadId; }
 
     /**
      * Returns the change business key.

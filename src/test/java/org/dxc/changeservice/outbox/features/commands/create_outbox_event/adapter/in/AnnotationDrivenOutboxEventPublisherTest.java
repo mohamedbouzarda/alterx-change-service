@@ -2,10 +2,8 @@ package org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapt
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import org.dxc.changeservice.change.domain.enums.ImpactLevel;
-import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
-import org.dxc.changeservice.change.domain.events.ChangeCreatedEvent;
+import org.dxc.changeservice.change.domain.events.ChangeSubmittedToReviewEvent;
 import org.dxc.changeservice.change.domain.events.ChangeDeletedEvent;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
@@ -34,19 +32,17 @@ class AnnotationDrivenOutboxEventPublisherTest {
         AnnotationDrivenOutboxEventPublisher publisher = new AnnotationDrivenOutboxEventPublisher(
                 handler,
                 objectMapper(),
-                "org.dxc.changeservice.change.features.commands.create_change.adapter.out.messaging.producer"
+                "org.dxc.changeservice.change.features.commands.submit_to_outsourcing_manager.adapter.out.messaging.producer"
         );
         UUID changeId = UUID.randomUUID();
         Instant occurredOn = Instant.parse("2026-05-25T08:00:00Z");
-        ChangeCreatedEvent event = new ChangeCreatedEvent(
+        ChangeSubmittedToReviewEvent event = new ChangeSubmittedToReviewEvent(
                 changeId,
                 ChangeKey.of("CHG-202605-0001"),
                 Title.of("Replace payment gateway"),
                 ChangeLeadId.of("change-lead-1"),
                 RiskLevel.HIGH,
                 12,
-                Probability.POSSIBLE,
-                ImpactLevel.MAJOR,
                 occurredOn
         );
 
@@ -56,11 +52,11 @@ class AnnotationDrivenOutboxEventPublisherTest {
                 ArgumentCaptor.forClass(CreateOutboxEventCommand.class);
         verify(handler).handle(captor.capture());
         assertThat(captor.getValue().id()).isEqualTo(event.getEventId());
-        assertThat(captor.getValue().eventType()).isEqualTo("CHANGE_CREATED");
+        assertThat(captor.getValue().eventType()).isEqualTo("CHANGE_SUBMITTED_FOR_OUTSOURCING_REVIEW");
         assertThat(captor.getValue().aggregateId()).isEqualTo(changeId);
         assertThat(captor.getValue().occurredOn()).isEqualTo(occurredOn);
-        assertThat(captor.getValue().payload()).contains("\"changeKey\":\"CHG-202605-0001\"");
-        assertThat(captor.getValue().payload()).contains("\"changeLeadId\":\"change-lead-1\"");
+        assertThat(captor.getValue().payload()).contains("\"changeId\":\"" + changeId + "\"");
+        assertThat(captor.getValue().payload()).doesNotContain("changeKey", "changeLeadId", "riskLevel");
     }
 
     @Test

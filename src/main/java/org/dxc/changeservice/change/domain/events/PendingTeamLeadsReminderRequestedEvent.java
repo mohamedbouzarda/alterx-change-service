@@ -2,6 +2,8 @@ package org.dxc.changeservice.change.domain.events;
 
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
+import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
@@ -23,10 +25,12 @@ public final class PendingTeamLeadsReminderRequestedEvent extends AbstractDomain
      * @param actionId   the UUID of the Action the Team Lead must review
      * @param teamLeadId the cross-service identity reference of the assigned Team Lead
      */
-    public record PendingAssignment(UUID actionId, TeamLeadId teamLeadId) {
+    public record PendingAssignment(UUID actionId, Title actionTitle, TeamLeadId teamLeadId) {
     }
 
     private final ChangeKey changeKey;
+    private final Title changeTitle;
+    private final ChangeClientCampusId changeClientCampusId;
 
     /**
      * The list of all currently pending (actionId, teamLeadId) pairs at the moment
@@ -44,12 +48,19 @@ public final class PendingTeamLeadsReminderRequestedEvent extends AbstractDomain
      */
     public PendingTeamLeadsReminderRequestedEvent(UUID changeId,
                                                ChangeKey changeKey,
+                                               Title changeTitle,
+                                               ChangeClientCampusId changeClientCampusId,
                                                List<PendingAssignment> pendingAssignments,
                                                Instant occurredOn) {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
+        this.changeTitle = changeTitle;
+        this.changeClientCampusId = changeClientCampusId;
         this.pendingAssignments = List.copyOf(pendingAssignments);
     }
+
+    public Title getChangeTitle() { return changeTitle; }
+    public ChangeClientCampusId getChangeClientCampusId() { return changeClientCampusId; }
 
     /**
      * Returns the change business key.

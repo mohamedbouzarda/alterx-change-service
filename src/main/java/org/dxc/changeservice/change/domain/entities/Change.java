@@ -186,7 +186,13 @@ public final class Change extends AggregateRoot<UUID> {
         requireOneOf("cancel change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
         this.status = ChangeStatus.CANCELLED;
         actions.toUnmodifiableList().forEach(Action::cancel);
-        raiseDomainEvents(new ChangeCancelledEvent(id, key, cancelledByChangeLeadId, Instant.now()));
+        List<TeamLeadId> teamLeadIds = actions.toUnmodifiableList().stream()
+                .flatMap(action -> action.getActiveTeamLeadIds().stream())
+                .distinct()
+                .toList();
+        raiseDomainEvents(new ChangeCancelledEvent(
+                id, key, changeClientCampusId, title,
+                cancelledByChangeLeadId, teamLeadIds, Instant.now()));
     }
 
     /**
@@ -258,7 +264,13 @@ public final class Change extends AggregateRoot<UUID> {
     public void recordOutsourcingManagerDecision(ReviewDecision decision, String justification) {
         requireOneOf("applyOutsourcingManagerDecision", ChangeStatus.OUTSOURCING_REVIEW);
         applyOutsourcingDecision(decision);
-        raiseDomainEvents(new OutsourcingManagerDecisionRecordedEvent(id, key, decision, justification, Instant.now()));
+        Instant occurredOn = Instant.now();
+        raiseDomainEvents(new OutsourcingManagerDecisionRecordedEvent(
+                id, key, title, changeClientCampusId, changeLeadId,
+                decision, justification, occurredOn));
+        if (decision == ReviewDecision.APPROVED) {
+            raiseDomainEvents(new ChangeApprovedForSchedulingEvent(id, occurredOn));
+        }
     }
 
     /**
@@ -270,7 +282,9 @@ public final class Change extends AggregateRoot<UUID> {
     public void markAsScheduled(String externalScheduleId) {
         requireOneOf("markAsScheduled", ChangeStatus.AWAITING_SCHEDULING);
         this.status = ChangeStatus.READY_FOR_IMPLEMENTATION;
-        raiseDomainEvents(new ChangeScheduledEvent(id, key, externalScheduleId, Instant.now()));
+        raiseDomainEvents(new ChangeScheduledEvent(
+                id, key, title, changeClientCampusId, changeLeadId,
+                externalScheduleId, Instant.now()));
     }
 
     /**
@@ -281,7 +295,12 @@ public final class Change extends AggregateRoot<UUID> {
         requireOneOf("start change execution", ChangeStatus.READY_FOR_IMPLEMENTATION);
         this.status = ChangeStatus.IN_PROGRESS;
         actions.toUnmodifiableList().forEach(Action::releaseForExecution);
-        raiseDomainEvents(new ChangeStartedEvent(id, key, title, changeLeadId, Instant.now()));
+        List<TeamLeadId> teamLeadIds = actions.toUnmodifiableList().stream()
+                .flatMap(action -> action.getActiveTeamLeadIds().stream())
+                .distinct()
+                .toList();
+        raiseDomainEvents(new ChangeStartedEvent(
+                id, key, title, changeClientCampusId, changeLeadId, teamLeadIds, Instant.now()));
     }
 
     /**
@@ -293,7 +312,12 @@ public final class Change extends AggregateRoot<UUID> {
         requireOneOf(operation, ChangeStatus.IN_PROGRESS);
         requireAllActionsDone(operation);
         this.status = ChangeStatus.COMPLETED;
-        raiseDomainEvents(new ChangeCompletedEvent(id, key, title, Instant.now()));
+        List<TeamLeadId> teamLeadIds = actions.toUnmodifiableList().stream()
+                .flatMap(action -> action.getActiveTeamLeadIds().stream())
+                .distinct()
+                .toList();
+        raiseDomainEvents(new ChangeCompletedEvent(
+                id, key, title, changeClientCampusId, changeLeadId, teamLeadIds, Instant.now()));
     }
 
     // =========================================================================
@@ -478,6 +502,7 @@ public final class Change extends AggregateRoot<UUID> {
                 id,
                 key,
                 title,
+                changeClientCampusId,
                 changeLeadId,
                 action.getId(),
                 action.getTitle(),
@@ -504,6 +529,7 @@ public final class Change extends AggregateRoot<UUID> {
                 id,
                 key,
                 title,
+                changeClientCampusId,
                 changeLeadId,
                 action.getId(),
                 action.getTitle(),
@@ -526,7 +552,18 @@ public final class Change extends AggregateRoot<UUID> {
      */
     public void markActionAsDone(UUID actionId, TeamLeadId requestingTeamLeadId) {
         requireOneOf("mark action as done", ChangeStatus.IN_PROGRESS);
-        findActionOrThrow(actionId).markAsDone(requestingTeamLeadId);
+        Action action = findActionOrThrow(actionId);
+        action.markAsDone(requestingTeamLeadId);
+        raiseDomainEvents(new ActionCompletedEvent(
+                id,
+                key,
+                title,
+                changeClientCampusId,
+                changeLeadId,
+                action.getId(),
+                action.getTitle(),
+                action.getActiveTeamLeadIds(),
+                Instant.now()));
     }
 
     // =========================================================================
@@ -710,7 +747,7 @@ public final class Change extends AggregateRoot<UUID> {
             return List.of();
         return action.getPendingActiveTeamLeadIds().stream()
                 .map(teamLeadId -> new PendingTeamLeadsReminderRequestedEvent.PendingAssignment(
-                        action.getId(), teamLeadId))
+                        action.getId(), action.getTitle(), teamLeadId))
                 .toList();
     }
 
@@ -719,7 +756,8 @@ public final class Change extends AggregateRoot<UUID> {
         if (pending.isEmpty())
             throw new InvalidEntityStateTransitionException(
                     "Cannot send reminders: no pending Team Lead assignments exist.");
-        raiseDomainEvents(new PendingTeamLeadsReminderRequestedEvent(id, key, pending, Instant.now()));
+        raiseDomainEvents(new PendingTeamLeadsReminderRequestedEvent(
+                id, key, title, changeClientCampusId, pending, Instant.now()));
     }
 
 
