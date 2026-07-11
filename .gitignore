@@ -131,15 +131,5 @@ docs/
 mythinking/
 .agents/
 .codex/
-diagram.txt
-server-log.txt
-test_api.sh
-test_kafka_consumers.sh
-singularity_context.*
-change-service-static-audit.md
-TomorowRefactorePlan/
-TM_work/
-minimix-codebase-review-report/
-need_to_be_implemented/
 *.swp
 *.swo
