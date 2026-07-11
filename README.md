@@ -89,6 +89,13 @@ By default the service expects:
 - Keycloak realm `alterx` on `localhost:8081`
 - MinIO on `localhost:9000`
 
+Runtime integration endpoints are configured through environment variables:
+
+- `KC_ISSUER_URI`: OIDC issuer used to validate JWTs, for example `http://localhost:8081/realms/alterx` locally or `https://auth.alterx.duckdns.org/realms/alterx` in Kubernetes.
+- `KAFKA_BOOTSTRAP_SERVERS`: Kafka bootstrap address, for example `localhost:9092` locally or `alterx-kafka.data.svc.cluster.local:9092` in Kubernetes.
+
+All backend services must use the same Keycloak issuer as `gateway-service`.
+
 ## Tests
 
 Run the unit and adapter test suite:

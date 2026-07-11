@@ -112,8 +112,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8081/realms/alterx
-          jwk-set-uri: http://localhost:8081/realms/alterx/protocol/openid-connect/certs
+          issuer-uri: ${KC_ISSUER_URI:http://localhost:8081/realms/alterx}
 
   # ── Error response hardening ─────────────────────────────────────────────────
   # Prevents Spring Boot's default /error endpoint from leaking stack traces
