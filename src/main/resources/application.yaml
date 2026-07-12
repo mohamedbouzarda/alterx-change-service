@@ -19,7 +19,7 @@ spring:
 
   # ── JPA ─────────────────────────────────────────────────────────────────────
   datasource:
-    url: jdbc:postgresql://localhost:5432/${DB_NAME}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
     hikari:
@@ -61,7 +61,7 @@ spring:
 
   # ── Kafka ────────────────────────────────────────────────────────────────────
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
     template:
       observation-enabled: true
     listener:
@@ -112,7 +112,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: ${KC_ISSUER_URI:http://localhost:8081/realms/alterx}
+          issuer-uri: ${KC_ISSUER_URI}
 
   # ── Error response hardening ─────────────────────────────────────────────────
   # Prevents Spring Boot's default /error endpoint from leaking stack traces
@@ -125,8 +125,8 @@ app:
   security:
     # Production-safe default: API docs and metrics require authentication.
     # Set to true only behind a trusted gateway/VPN or in local development.
-    public-api-docs: ${PUBLIC_API_DOCS:false}
-    public-metrics: ${PUBLIC_METRICS:false}
+    public-api-docs: ${PUBLIC_API_DOCS}
+    public-metrics: ${PUBLIC_METRICS}
   kafka:
     topics:
       produced:
@@ -166,7 +166,7 @@ server:
 feign:
   clients:
     user-service:
-      url: ${USER_SERVICE_URL:http://localhost:8082}
+      url: ${USER_SERVICE_URL}
   client:
     config:
       default:
@@ -207,7 +207,7 @@ resilience4j:
 
 # ── MinIO ──────────────────────────────────────────────────────────────────────
 minio:
-  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  endpoint: ${MINIO_ENDPOINT}
   access-key: ${MINIO_ACCESS_KEY}
   secret-key: ${MINIO_SECRET_KEY}
   bucket-name: change-service-attachments
