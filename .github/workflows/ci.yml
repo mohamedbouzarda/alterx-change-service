@@ -84,15 +84,15 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           cache: 'maven'
 
-      - name: Resolve Maven dependencies
-        run: ./mvnw dependency:go-offline -B
+      - name: Generate CycloneDX SBOM
+        run: ./mvnw org.cyclonedx:cyclonedx-maven-plugin:2.8.2:makeAggregateBom -DskipTests -B
 
-      # Source & dependency scan (Trivy filesystem)
-      - name: Trivy — scan filesystem
+      # Source & dependency scan (Trivy SBOM)
+      - name: Trivy — scan SBOM
         uses: aquasecurity/trivy-action@c07df6fec6fa692e6fd1200d50aaa1fdd66f03c8 # v0.31.0
         with:
-          scan-type: fs
-          scan-ref: .
+          scan-type: sbom
+          scan-ref: target/bom.json
           format: sarif
           output: trivy-fs-results.sarif
           severity: CRITICAL,HIGH
