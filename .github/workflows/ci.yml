@@ -98,11 +98,13 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: "1"
 
-      - name: Upload Trivy filesystem SARIF
+      - name: Upload Trivy Report as Artifact
         if: always()
-        uses: github/codeql-action/upload-sarif@02c5e83432fe5497fd85b873b6c9f16a8578e1d9 # v3.28.18
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          sarif_file: trivy-fs-results.sarif
+          name: trivy-security-report
+          path: trivy-fs-results.sarif
+          retention-days: 7
 
   # Job 3: Build, scan, sign, and push the container image
   # Only runs on push to main (not on PRs)
