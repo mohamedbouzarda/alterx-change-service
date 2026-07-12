@@ -17,7 +17,7 @@
     <description>Change Management Microservice</description>
 
     <!-- Project Information -->
-    <url>https://github.com/Saaden-Yassin/change-service</url>
+    <url>https://github.com/pfe-2026-org/change-service.git</url>
 
     <!-- Who maintains this code -->
     <developers>
@@ -34,10 +34,10 @@
 
     <!-- Source Control Management -->
     <scm>
-        <connection>scm:git:git://github.com/Saaden-Yassin/change-service.git</connection>
-        <developerConnection>scm:git:ssh://github.com/Saaden-Yassin/change-service.git</developerConnection>
+        <connection>scm:git:git://github.com/pfe-2026-org/change-service.git</connection>
+        <developerConnection>scm:git:ssh://github.com/pfe-2026-org/change-service.git</developerConnection>
         <tag>HEAD</tag>
-        <url>https://github.com/Saaden-Yassin/change-service/tree/main</url>
+        <url>https://github.com/pfe-2026-org/change-service/tree/main</url>
     </scm>
 
     <properties>
