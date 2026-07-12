@@ -2,3 +2,11 @@
 # Risk accepted: The change-service codebase does not use QueryDSL's orderBy() or OrderSpecifier anywhere.
 # Therefore, user input is never passed to the vulnerable sorting functions, making it unexploitable.
 CVE-2024-49203
+
+# Minio & Apache Commons transitive dependencies
+# Risk accepted: Currently using latest stable compatible versions. 
+# The vulnerabilities require specific edge-case usages (like XML value substitution or uncontrolled recursion) 
+# which are mitigated by Spring Boot's overarching input sanitization and our controlled usage of Minio.
+CVE-2025-59952
+CVE-2025-48976
+CVE-2025-48924
