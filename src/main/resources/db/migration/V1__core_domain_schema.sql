@@ -37,7 +37,7 @@ CREATE TABLE changes
     risk_score     INTEGER      NOT NULL,
     risk_level     VARCHAR(50)  NOT NULL,
     change_lead_id VARCHAR(255) NOT NULL,
-    submitted_at   TIMESTAMP WITHOUT TIME ZONE,
+    change_client_campus_id VARCHAR(255) NOT NULL,
     CONSTRAINT pk_changes PRIMARY KEY (id),
     CONSTRAINT uc_changes_change_key UNIQUE (change_key)
 );
@@ -61,7 +61,6 @@ CREATE TABLE actions
     description   TEXT,
     rollback_plan TEXT,
     status        VARCHAR(50)  NOT NULL,
-    unsubmitted_changes BOOLEAN NOT NULL DEFAULT FALSE,
     CONSTRAINT pk_actions PRIMARY KEY (id),
     CONSTRAINT fk_actions_on_change
         FOREIGN KEY (change_id) REFERENCES changes (id) ON DELETE CASCADE

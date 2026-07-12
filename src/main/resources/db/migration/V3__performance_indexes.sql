@@ -41,9 +41,8 @@ CREATE INDEX IF NOT EXISTS idx_changes_impact_level
     ON changes (impact_level);
 
 -- Date range filters
-CREATE INDEX IF NOT EXISTS idx_changes_submitted_at
-    ON changes (submitted_at DESC)
-    WHERE submitted_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_changes_client_campus_id
+    ON changes (change_client_campus_id);
 
 CREATE INDEX IF NOT EXISTS idx_changes_created_at
     ON changes (created_at DESC);
