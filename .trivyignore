@@ -1,0 +1,4 @@
+# CVE-2024-49203: QueryDSL HQL Injection via orderBy
+# Risk accepted: The change-service codebase does not use QueryDSL's orderBy() or OrderSpecifier anywhere.
+# Therefore, user input is never passed to the vulnerable sorting functions, making it unexploitable.
+CVE-2024-49203
