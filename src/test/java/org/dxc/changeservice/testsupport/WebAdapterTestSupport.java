@@ -15,6 +15,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
+import org.springframework.test.context.ActiveProfiles;
+
+@ActiveProfiles("test")
 @Import({
         ApiVersioningConfig.class,
         SecurityConfig.class,

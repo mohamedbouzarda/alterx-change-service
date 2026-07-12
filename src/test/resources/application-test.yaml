@@ -31,3 +31,14 @@ outbox:
 idempotency:
   retention:
     enabled: false
+
+USER_SERVICE_URL: http://localhost:8082
+KC_ISSUER_URI: http://localhost:8080/realms/alterx
+PUBLIC_API_DOCS: true
+PUBLIC_METRICS: true
+KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+DB_HOST: localhost
+DB_PORT: 5432
+DB_NAME: alterx_change
+DB_USER: postgres
+DB_PASSWORD: postgres
