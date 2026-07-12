@@ -11,6 +11,9 @@ LABEL org.opencontainers.image.authors="saaden-yassin" \
       org.opencontainers.image.description="AlterX ms backend: Change Management Microservice" \
       org.opencontainers.image.title="AlterX Change Service"
 
+# Upgrade OS packages to fix base image vulnerabilities (e.g. libexpat)
+RUN apk upgrade --no-cache
+
 RUN addgroup -S spring && adduser -S spring -G spring
 WORKDIR /app
 
