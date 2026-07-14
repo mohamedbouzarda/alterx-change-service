@@ -74,9 +74,7 @@ jobs:
     name: Security Scan
     runs-on: ubuntu-latest
     permissions:
-      actions: read
       contents: read
-      security-events: write    # For uploading SARIF to GitHub Security tab
 
     steps:
       - name: Checkout
@@ -116,13 +114,6 @@ jobs:
           path: trivy-fs-results.sarif
           retention-days: 7
 
-      - name: Upload Trivy SBOM report to GitHub Security
-        if: always()
-        uses: github/codeql-action/upload-sarif@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4
-        with:
-          sarif_file: trivy-fs-results.sarif
-          category: trivy-sbom
-
   # Job 3: Build, scan, sign, and push the container image.
   # Runs for pushes to main and version tags, never for pull requests.
   build-and-push:
@@ -131,7 +122,6 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
-      actions: read             # Required by SARIF upload for private repositories
       contents: read
       packages: write           # Push to GHCR
       id-token: write           # Cosign keyless signing via GitHub OIDC
@@ -224,13 +214,6 @@ jobs:
           name: trivy-image-report
           path: trivy-image-results.sarif
           retention-days: 7
-
-      - name: Upload Trivy image report to GitHub Security
-        if: always()
-        uses: github/codeql-action/upload-sarif@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4
-        with:
-          sarif_file: trivy-image-results.sarif
-          category: trivy-image
 
       # Push the exact image artifact that passed the vulnerability scan.
       - name: Push scanned image to GHCR
