@@ -17,7 +17,6 @@ target/
 # ============================================================
 # SPRING BOOT
 # ============================================================
-# Local profile override — contains real local credentials, never commit
 application-local.yml
 application-local.yaml
 src/main/resources/application-local.yml
@@ -26,8 +25,6 @@ src/main/resources/application-local.yaml
 # ============================================================
 # ENVIRONMENT & SECRETS
 # ============================================================
-# The .env file contains passwords — never commit the real one.
-# Commit a .env.example with placeholder values instead.
 .env
 !.env.example
 
@@ -47,7 +44,7 @@ src/main/resources/application-local.yaml
 .idea/httpRequests/
 .idea/caches/
 # Keep .idea/modules.xml and .idea/misc.xml if you want to share
-# project structure with teammates — optional
+# project structure — optional
 
 # ============================================================
 # ECLIPSE / STS
