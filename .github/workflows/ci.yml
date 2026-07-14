@@ -11,6 +11,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*.*.*']
   pull_request:
     branches: [main]
 
@@ -60,11 +61,20 @@ jobs:
             target/failsafe-reports/
           retention-days: 7
 
+      - name: Upload verified application JAR
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: application-jar
+          path: target/*.jar
+          if-no-files-found: error
+          retention-days: 1
+
   # Job 2: Security scan — secrets, dependencies, source code
   security-scan:
     name: Security Scan
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       security-events: write    # For uploading SARIF to GitHub Security tab
 
@@ -74,7 +84,7 @@ jobs:
 
       # Secret scan (TruffleHog)
       - name: TruffleHog — scan for secrets
-        uses: trufflesecurity/trufflehog@main
+        uses: trufflesecurity/trufflehog@17456f8c7d042d8c82c9a8ca9e937231f9f42e26 # v3.95.2
 
       # Populate Maven cache to prevent Trivy 429 Too Many Requests from Maven Central
       - name: Setup Java
@@ -106,14 +116,22 @@ jobs:
           path: trivy-fs-results.sarif
           retention-days: 7
 
-  # Job 3: Build, scan, sign, and push the container image
-  # Only runs on push to main (not on PRs)
+      - name: Upload Trivy SBOM report to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4
+        with:
+          sarif_file: trivy-fs-results.sarif
+          category: trivy-sbom
+
+  # Job 3: Build, scan, sign, and push the container image.
+  # Runs for pushes to main and version tags, never for pull requests.
   build-and-push:
     name: Build, Scan & Push Image
     needs: [test, security-scan]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
+      actions: read             # Required by SARIF upload for private repositories
       contents: read
       packages: write           # Push to GHCR
       id-token: write           # Cosign keyless signing via GitHub OIDC
@@ -128,16 +146,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.2.2
 
-      # Build the JAR first
-      - name: Set up JDK ${{ env.JAVA_VERSION }}
-        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.7.1
-        with:
-          java-version: ${{ env.JAVA_VERSION }}
-          distribution: temurin
-          cache: maven
+      - name: Verify release tag targets main
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin main
+          tag_commit="$(git rev-list -n 1 "$GITHUB_REF")"
+          main_commit="$(git rev-parse FETCH_HEAD)"
+          [ "$tag_commit" = "$main_commit" ] || {
+            echo "Release tag must target the current main commit." >&2
+            exit 1
+          }
 
-      - name: Package JAR (skip tests — already passed)
-        run: ./mvnw -B package -DskipTests --no-transfer-progress
+      - name: Download verified application JAR
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: application-jar
+          path: target
 
       # Set up multi-arch build (ARM64 for OCI Ampere A1)
       - name: Set up QEMU
@@ -164,7 +189,8 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=sha,prefix=
-            type=raw,value=latest,enable=false
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
 
       # Build ARM64 image
       - name: Build image (ARM64)
@@ -199,18 +225,36 @@ jobs:
           path: trivy-image-results.sarif
           retention-days: 7
 
-      # Push image by digest
-      - name: Push image to GHCR
-        id: push
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.16.0
+      - name: Upload Trivy image report to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4
         with:
-          context: .
-          platforms: linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          sarif_file: trivy-image-results.sarif
+          category: trivy-image
+
+      # Push the exact image artifact that passed the vulnerability scan.
+      - name: Push scanned image to GHCR
+        id: push
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          set -euo pipefail
+          docker load --input /tmp/image.tar
+          while IFS= read -r tag; do
+            [ -z "$tag" ] && continue
+            output="$(docker push "$tag")"
+            printf '%s\n' "$output"
+            digest="$(sed -n 's/.*digest: \(sha256:[0-9a-f]*\).*/\1/p' <<< "$output" | tail -n 1)"
+            [ -n "$digest" ] || { echo "Unable to determine pushed image digest for $tag" >&2; exit 1; }
+            echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          done <<< "$TAGS"
+
+      - name: Generate build provenance attestation
+        uses: actions/attest@f6bf1532d7d6793fce74eac584813a8eee607999 # v4
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
 
       # Generate SBOM (Syft)
       - name: Syft — generate SBOM
@@ -252,9 +296,11 @@ jobs:
       # Summary
       - name: Print image reference
         run: |
-          echo "## Image Published !!!" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Image:** \`${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "**Platform:** linux/arm64" >> $GITHUB_STEP_SUMMARY
-          echo "**Signed:** ✅ Cosign keyless (GitHub OIDC)" >> $GITHUB_STEP_SUMMARY
-          echo "**SBOM:** ✅ CycloneDX" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## Image Published !!!"
+            echo ""
+            echo "**Image:** \`${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}\`"
+            echo "**Platform:** linux/arm64"
+            echo "**Signed:** ✅ Cosign keyless (GitHub OIDC)"
+            echo "**SBOM:** ✅ CycloneDX"
+          } >> "$GITHUB_STEP_SUMMARY"
