@@ -125,8 +125,6 @@ jobs:
       contents: read
       packages: write           # Push to GHCR
       id-token: write           # Cosign keyless signing via GitHub OIDC
-      security-events: write    # Upload SARIF
-      attestations: write       # Provenance attestation
 
     outputs:
       digest: ${{ steps.push.outputs.digest }}
@@ -231,13 +229,6 @@ jobs:
             [ -n "$digest" ] || { echo "Unable to determine pushed image digest for $tag" >&2; exit 1; }
             echo "digest=$digest" >> "$GITHUB_OUTPUT"
           done <<< "$TAGS"
-
-      - name: Generate build provenance attestation
-        uses: actions/attest@f6bf1532d7d6793fce74eac584813a8eee607999 # v4
-        with:
-          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          subject-digest: ${{ steps.push.outputs.digest }}
-          push-to-registry: true
 
       # Generate SBOM (Syft)
       - name: Syft — generate SBOM
