@@ -48,7 +48,7 @@ Important boundaries:
 ## Requirements
 
 - Java 21
-- Docker and Docker Compose
+- Docker and Docker Compose for the shared platform stack
 - Maven Wrapper from this repository
 
 The Maven Wrapper is included, so you do not need a system Maven installation.
@@ -63,38 +63,48 @@ cp .env.example .env
 
 Fill in the placeholder values in `.env`.
 
-Start local infrastructure:
+Start the shared local platform dependencies from the platform repository:
 
 ```bash
-docker compose up -d postgres kafka keycloak minio prometheus grafana
+cd ../alterx-platform/local
+cp .env.example .env
+docker compose up -d
 ```
 
-Optional tools:
+Prometheus and Grafana are optional because they consume additional memory:
 
 ```bash
-docker compose up -d pgadmin kafka-ui
-docker compose --profile quality up -d sonarqube
+docker compose --profile observability up -d
 ```
 
 Run the service:
 
 ```bash
+set -a
+source .env
+set +a
 ./mvnw spring-boot:run
 ```
+
+The platform stack and this service have separate `.env` files. Docker Compose
+reads the platform file automatically, while Spring Boot and IntelliJ need this
+service's variables exported or configured in the run configuration.
 
 By default the service expects:
 
 - PostgreSQL on `localhost:5432`
 - Kafka on `localhost:9092`
 - Keycloak realm `alterx` on `localhost:8081`
-- MinIO on `localhost:9000`
+- MinIO on `localhost:9000` for local attachment storage. Kubernetes receives
+  OCI Object Storage endpoint and credentials through its production secret
+  injection path.
 
 Runtime integration endpoints are configured through environment variables:
 
 - `KC_ISSUER_URI`: OIDC issuer used to validate JWTs, for example `http://localhost:8081/realms/alterx` locally or `https://auth.alterx.duckdns.org/realms/alterx` in Kubernetes.
 - `KAFKA_BOOTSTRAP_SERVERS`: Kafka bootstrap address, for example `localhost:9092` locally or `alterx-kafka.data.svc.cluster.local:9092` in Kubernetes.
 
-All backend services must use the same Keycloak issuer as `gateway-service`.
+All resource services must validate tokens from the same Keycloak issuer.
 
 ## Tests
 
@@ -114,6 +124,12 @@ Run quality checks with coverage:
 
 ```bash
 ./mvnw -Pquality verify
+```
+
+Run the fast local security scan used by CI:
+
+```bash
+./scripts/semgrep.sh
 ```
 
 Run mutation testing for the configured target package:

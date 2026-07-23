@@ -124,8 +124,6 @@ jacoco.exec
 # ============================================================
 HELP.md
 AGENTS.md
-docs/
-mythinking/
 .agents/
 .codex/
 *.swp
