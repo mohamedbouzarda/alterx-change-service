@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.features.queries.common.dtos;
 import java.util.UUID;
 
 /**
- * storagePath is intentionally excluded — clients never access MinIO directly.
+ * storagePath is intentionally excluded — clients never access object storage directly.
  * File download goes through a presigned-URL endpoint.
  *
  * @param id resource identifier

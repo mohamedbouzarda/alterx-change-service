@@ -33,7 +33,7 @@ Important boundaries:
 
 - `change/domain`, `outbox/domain`, and `seedwork/domain` stay independent from Spring.
 - `application` code depends on ports, not adapter implementations.
-- JPA, Kafka, MinIO, HTTP, scheduling, and security are adapter concerns.
+- JPA, Kafka, object storage, HTTP, scheduling, and security are adapter concerns.
 
 ## Main Patterns
 
@@ -61,7 +61,9 @@ Create your local environment file:
 cp .env.example .env
 ```
 
-Fill in the placeholder values in `.env`.
+Fill in the placeholder values in `.env`. `application-local.yml` is tracked
+and contains only local defaults and environment-variable references; it never
+contains a credential.
 
 Start the shared local platform dependencies from the platform repository:
 
@@ -95,7 +97,7 @@ By default the service expects:
 - PostgreSQL on `localhost:5432`
 - Kafka on `localhost:9092`
 - Keycloak realm `alterx` on `localhost:8081`
-- MinIO on `localhost:9000` for local attachment storage. Kubernetes receives
+- S3-compatible object storage on `localhost:9000` for local attachment storage. Kubernetes receives
   OCI Object Storage endpoint and credentials through its production secret
   injection path.
 
@@ -103,6 +105,7 @@ Runtime integration endpoints are configured through environment variables:
 
 - `KC_ISSUER_URI`: OIDC issuer used to validate JWTs, for example `http://localhost:8081/realms/alterx` locally or `https://auth.alterx.duckdns.org/realms/alterx` in Kubernetes.
 - `KAFKA_BOOTSTRAP_SERVERS`: Kafka bootstrap address, for example `localhost:9092` locally or `alterx-kafka.data.svc.cluster.local:9092` in Kubernetes.
+- `OBJECT_STORAGE_ENDPOINT`, `OBJECT_STORAGE_ACCESS_KEY`, `OBJECT_STORAGE_SECRET_KEY`, and `OBJECT_STORAGE_BUCKET_NAME`: the S3-compatible attachment store. Use local MinIO credentials in development; OCI values belong only in the production secret-injection path.
 
 All resource services must validate tokens from the same Keycloak issuer.
 
@@ -189,7 +192,6 @@ Local-only migrations or experiments should remain untracked unless they are int
 Do not commit:
 
 - `.env`
-- `application-local.yml`
 - `target/`
 - IDE metadata
 - logs

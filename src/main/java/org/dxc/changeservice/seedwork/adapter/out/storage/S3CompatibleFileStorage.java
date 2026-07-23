@@ -18,39 +18,39 @@ import java.nio.file.attribute.PosixFilePermission;
 import java.util.Set;
 import java.util.UUID;
 /**
- * Contract for file storage minio.
+ * S3-compatible object-storage adapter backed by the MinIO Java client.
  */
 
 @Component
-public class FileStorageMinio implements IFileStorage {
+public class S3CompatibleFileStorage implements IFileStorage {
 
-    private static final Logger log = LoggerFactory.getLogger(FileStorageMinio.class);
+    private static final Logger log = LoggerFactory.getLogger(S3CompatibleFileStorage.class);
     private static final Path UPLOAD_DETECTION_TEMP_DIRECTORY =
             Path.of(System.getProperty("java.io.tmpdir"), "change-service-upload-detection");
 
     private final MinioClient minioClient;
     private final String bucketName;
     /**
-     * Initializes FileStorageMinio with its required collaborators.
+     * Initializes S3CompatibleFileStorage with its required collaborators.
      */
 
     @Autowired
-    public FileStorageMinio(
-            @Value("${minio.endpoint}") String endpoint,
-            @Value("${minio.access-key}") String accessKey,
-            @Value("${minio.secret-key}") String secretKey,
-            @Value("${minio.bucket-name:change-service-attachments}") String bucketName) {
+    public S3CompatibleFileStorage(
+            @Value("${object-storage.endpoint}") String endpoint,
+            @Value("${object-storage.access-key}") String accessKey,
+            @Value("${object-storage.secret-key}") String secretKey,
+            @Value("${object-storage.bucket-name:change-service-attachments}") String bucketName) {
         this(MinioClient.builder()
                 .endpoint(endpoint)
                 .credentials(accessKey, secretKey)
                 .build(), bucketName, true);
     }
 
-    FileStorageMinio(MinioClient minioClient, String bucketName) {
+    S3CompatibleFileStorage(MinioClient minioClient, String bucketName) {
         this(minioClient, bucketName, false);
     }
 
-    private FileStorageMinio(MinioClient minioClient, String bucketName, boolean initializeBucket) {
+    private S3CompatibleFileStorage(MinioClient minioClient, String bucketName, boolean initializeBucket) {
         this.bucketName = bucketName;
         this.minioClient = minioClient;
         if (initializeBucket) {
@@ -75,10 +75,10 @@ public class FileStorageMinio implements IFileStorage {
                     .stream(new ByteArrayInputStream(content), content.length, -1)
                     .contentType(detectedType)
                     .build());
-            log.info("Uploaded file to MinIO: {} (detected type: {})", objectKey, detectedType);
+            log.info("Uploaded file to object storage: {} (detected type: {})", objectKey, detectedType);
             return objectKey;
         } catch (Exception e) {
-            throw new RuntimeException("Failed to upload file to MinIO: " + filename, e);
+            throw new RuntimeException("Failed to upload file to object storage: " + filename, e);
         }
     }
     /**
@@ -94,9 +94,9 @@ public class FileStorageMinio implements IFileStorage {
                     .bucket(bucketName)
                     .object(storagePath)
                     .build());
-            log.info("Deleted file from MinIO: {}", storagePath);
+            log.info("Deleted file from object storage: {}", storagePath);
         } catch (Exception e) {
-            log.error("Failed to delete file from MinIO: {}", storagePath, e);
+            log.error("Failed to delete file from object storage: {}", storagePath, e);
         }
     }
 
@@ -106,10 +106,10 @@ public class FileStorageMinio implements IFileStorage {
                     BucketExistsArgs.builder().bucket(bucketName).build());
             if (!exists) {
                 minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
-                log.info("Created MinIO bucket: {}", bucketName);
+                log.info("Created object-storage bucket: {}", bucketName);
             }
         } catch (Exception e) {
-            throw new RuntimeException("Failed to initialize MinIO bucket: " + bucketName, e);
+            throw new RuntimeException("Failed to initialize object-storage bucket: " + bucketName, e);
         }
     }
 

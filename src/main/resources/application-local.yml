@@ -1,0 +1,47 @@
+# application-local.yml
+#
+# HOW TO USE:
+# This file is for running the app locally in IntelliJ WITHOUT Docker.
+# It overrides application.yml with safe local defaults.
+# Each value can still be overridden by setting the corresponding
+# environment variable (e.g. via .env or IDE run configuration).
+#
+# ACTIVATE IT:
+# In IntelliJ → Run/Debug Configurations → Active Profiles → type: local
+# OR add -Dspring.profiles.active=local to VM options
+#
+# IMPORTANT: This file is in .gitignore — never commit it.
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:change_db}
+    username: ${DB_USER:change_service}
+    password: ${DB_PASSWORD:b0420dc1c3b0bee48466ffdc599616a71493cd741f52bbca533eaaed2301576f}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KC_ISSUER_URI:http://localhost:8081/realms/alterx}
+
+# ── Feign clients ──────────────────────────────────────────────────────────
+feign:
+  clients:
+    user-service:
+      url: ${USER_SERVICE_URL:http://localhost:8082}
+
+# ── S3-compatible object storage ───────────────────────────────────────────
+object-storage:
+  endpoint: ${OBJECT_STORAGE_ENDPOINT:http://localhost:9000}
+  access-key: ${OBJECT_STORAGE_ACCESS_KEY}
+  secret-key: ${OBJECT_STORAGE_SECRET_KEY}
+  bucket-name: ${OBJECT_STORAGE_BUCKET_NAME:change-service-attachments}
+
+# ── Open API docs and metrics locally ──────────────────────────────────────
+app:
+  security:
+    public-api-docs: ${PUBLIC_API_DOCS:true}
+    public-metrics: ${PUBLIC_METRICS:true}

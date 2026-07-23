@@ -12,13 +12,13 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
-@DisplayName("FileStorageMinio storage adapter")
-class FileStorageMinioTest {
+@DisplayName("S3-compatible file storage adapter")
+class S3CompatibleFileStorageTest {
 
     @Test
     void given_pdf_file_when_uploaded_then_object_is_stored_with_detected_content_type() throws Exception {
         MinioClient minioClient = mock(MinioClient.class);
-        FileStorageMinio storage = new FileStorageMinio(minioClient, "change-service-attachments");
+        S3CompatibleFileStorage storage = new S3CompatibleFileStorage(minioClient, "change-service-attachments");
 
         String objectKey = storage.upload("%PDF-1.4".getBytes(), "plan.pdf");
 
@@ -29,7 +29,7 @@ class FileStorageMinioTest {
     @Test
     void given_unknown_file_type_when_uploaded_then_object_is_stored_as_octet_stream() throws Exception {
         MinioClient minioClient = mock(MinioClient.class);
-        FileStorageMinio storage = new FileStorageMinio(minioClient, "change-service-attachments");
+        S3CompatibleFileStorage storage = new S3CompatibleFileStorage(minioClient, "change-service-attachments");
 
         String objectKey = storage.upload(new byte[]{1, 2, 3}, "file.unknownext");
 
@@ -44,7 +44,7 @@ class FileStorageMinioTest {
     @Test
     void given_storage_path_when_deleted_then_matching_object_is_removed() throws Exception {
         MinioClient minioClient = mock(MinioClient.class);
-        FileStorageMinio storage = new FileStorageMinio(minioClient, "change-service-attachments");
+        S3CompatibleFileStorage storage = new S3CompatibleFileStorage(minioClient, "change-service-attachments");
 
         storage.delete("change-1/plan.pdf");
 
@@ -54,9 +54,9 @@ class FileStorageMinioTest {
     }
 
     @Test
-    void given_minio_delete_failure_when_deleted_then_exception_is_swallowed() throws Exception {
+    void given_object_storage_delete_failure_when_deleted_then_exception_is_swallowed() throws Exception {
         MinioClient minioClient = mock(MinioClient.class);
-        FileStorageMinio storage = new FileStorageMinio(minioClient, "change-service-attachments");
+        S3CompatibleFileStorage storage = new S3CompatibleFileStorage(minioClient, "change-service-attachments");
         org.mockito.Mockito.doThrow(new RuntimeException("down"))
                 .when(minioClient)
                 .removeObject(any(RemoveObjectArgs.class));
