@@ -6,7 +6,6 @@ import org.dxc.changeservice.seedwork.application.ports.in.IVoidCommandHandler;
 /**
  * Application handler for the submit to outsourcing manager use case.
  *
- * @author SAADEN Yassin
  */
 public interface ISubmitToOutsourcingManagerHandler extends IVoidCommandHandler<SubmitToOutsourcingManagerCommand> {
 }

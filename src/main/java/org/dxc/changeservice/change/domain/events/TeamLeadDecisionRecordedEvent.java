@@ -2,11 +2,8 @@ package org.dxc.changeservice.change.domain.events;
 
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.Title;
+import org.dxc.changeservice.change.domain.valueobjects.*;
+import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
@@ -18,13 +15,13 @@ import java.util.UUID;
  * The event carries enough business context for downstream notification
  * consumers to inform the Change Lead without reading the Change aggregate.
  *
- * @author SAADEN Yassin
  */
 public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
     private final Title changeTitle;
-    private final ChangeClientCampusId changeClientCampusId;
+    private final CampusId clientCampusId;
+    private final CampusId ownerCampusId;
     private final ChangeLeadId changeLeadId;
     private final UUID actionId;
     private final Title actionTitle;
@@ -51,7 +48,8 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
     public TeamLeadDecisionRecordedEvent(UUID changeId,
                                          ChangeKey changeKey,
                                          Title changeTitle,
-                                         ChangeClientCampusId changeClientCampusId,
+                                         CampusId clientCampusId,
+                                         CampusId ownerCampusId,
                                          ChangeLeadId changeLeadId,
                                          UUID actionId,
                                          Title actionTitle,
@@ -64,7 +62,8 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
         this.changeTitle = changeTitle;
-        this.changeClientCampusId = changeClientCampusId;
+        this.clientCampusId = clientCampusId;
+        this.ownerCampusId = ownerCampusId;
         this.changeLeadId = changeLeadId;
         this.actionId = actionId;
         this.actionTitle = actionTitle;
@@ -75,8 +74,12 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
         this.justification = justification;
     }
 
-    public ChangeClientCampusId getChangeClientCampusId() {
-        return changeClientCampusId;
+    public CampusId getClientCampusId() {
+        return clientCampusId;
+    }
+
+    public CampusId getOwnerCampusId() {
+        return ownerCampusId;
     }
 
     /**

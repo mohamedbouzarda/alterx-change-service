@@ -10,7 +10,6 @@ import org.dxc.changeservice.change.domain.enums.ReviewDecision;
  *
  * @param decision recorded review decision
  * @param justification decision justification text
- * @author SAADEN Yassin
  *
  */
 public record RecordTeamLeadDecisionRequest(

@@ -17,20 +17,13 @@ import java.util.UUID;
 /**
  * Inbound adapter that triggers the schedule confirmed event consumer use case.
  *
- * @author SAADEN Yassin
  */
-
 @Component
 public class ScheduleConfirmedEventConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(ScheduleConfirmedEventConsumer.class);
 
     private final IMarkChangeAsScheduledHandler handler;
-    /**
-     * Initializes ScheduleConfirmedEventConsumer with its required collaborators.
-     *
-     * @param handler handler
-     */
 
     public ScheduleConfirmedEventConsumer(IMarkChangeAsScheduledHandler handler) {
         this.handler = handler;
@@ -40,7 +33,6 @@ public class ScheduleConfirmedEventConsumer {
      *
      * @param message message
      */
-
     @RetryableTopic(
             attempts = "3",
             backoff = @Backoff(delay = 2000, multiplier = 2.0),

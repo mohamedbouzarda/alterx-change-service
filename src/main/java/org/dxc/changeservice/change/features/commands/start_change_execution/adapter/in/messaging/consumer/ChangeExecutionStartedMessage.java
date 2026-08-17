@@ -13,7 +13,6 @@ import java.time.Instant;
  * @param eventId integration event identifier
  * @param changeId change aggregate identifier
  * @param occurredOn event occurrence timestamp
- * @author SAADEN Yassin
  *
  */
 public record ChangeExecutionStartedMessage(

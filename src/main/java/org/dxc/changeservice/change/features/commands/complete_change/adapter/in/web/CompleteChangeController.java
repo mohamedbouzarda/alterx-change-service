@@ -21,9 +21,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the complete change use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RestController
 @RequestMapping("/changes")
@@ -31,11 +29,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class CompleteChangeController {
     private final ICompleteChangeHandler handler;
-    /**
-     * Initializes CompleteChangeController with its required collaborators.
-     *
-     * @param handler handler
-     */
 
     public CompleteChangeController(ICompleteChangeHandler handler) {
         this.handler = handler;
@@ -47,7 +40,6 @@ public class CompleteChangeController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Complete a change",
             operationId = "completeChange"
@@ -58,14 +50,6 @@ public class CompleteChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the complete operation.
-     *
-     * @param changeId change id
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PostMapping("/{changeId}/complete")
     public ResponseEntity<Void> complete(@PathVariable UUID changeId, @AuthenticationPrincipal Jwt jwt) {
         String changeLeadId = jwt.getSubject();

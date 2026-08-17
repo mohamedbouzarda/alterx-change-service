@@ -32,7 +32,7 @@ spring:
   jpa:
     # CRITICAL: false prevents lazy loading outside @Transactional boundaries.
     # Default is true, which keeps the Hibernate session open for the entire HTTP
-    # request — a well-known anti-pattern that leads to silent N+1 queries.
+    # request — a well-known antipattern that leads to silent N+1 queries.
     open-in-view: false
     hibernate:
       ddl-auto: validate
@@ -51,12 +51,10 @@ spring:
 
   # ── Cloud / Service Discovery ─────────────────────────────────────────────
   cloud:
-    discovery:
-      enabled: false
-    config:
-      enabled: false
     openfeign:
       circuitbreaker:
+        enabled: true
+      oauth2:
         enabled: true
 
   # ── Kafka ────────────────────────────────────────────────────────────────────
@@ -113,6 +111,23 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KC_ISSUER_URI}
+      client:
+        registration:
+          user-service:
+            provider: keycloak
+            client-id: ${KC_CHANGE_SERVCIE_ID}
+            client-secret: ${KC_CHANGE_SERVICE_SECRET}
+            authorization-grant-type: client_credentials
+            scope: user-service-access
+          org-service:
+            provider: keycloak
+            client-id: ${KC_CHANGE_SERVCIE_ID}
+            client-secret: ${KC_CHANGE_SERVICE_SECRET}
+            authorization-grant-type: client_credentials
+            scope: org-service-access
+        provider:
+          keycloak:
+            token-uri: ${KEYCLOAK_ISSUER_URI}/protocol/openid-connect/token
 
   # ── Error response hardening ─────────────────────────────────────────────────
   # Prevents Spring Boot's default /error endpoint from leaking stack traces
@@ -127,6 +142,7 @@ app:
     # Set to true only behind a trusted gateway/VPN or in local development.
     public-api-docs: ${PUBLIC_API_DOCS}
     public-metrics: ${PUBLIC_METRICS}
+    expected-audience: change-service
   kafka:
     topics:
       produced:
@@ -152,6 +168,7 @@ app:
 
 # ── Server ─────────────────────────────────────────────────────────────────────
 server:
+  port: ${SERVER_PORT}
   error:
     include-message: never
     include-stacktrace: never
@@ -167,6 +184,8 @@ feign:
   clients:
     user-service:
       url: ${USER_SERVICE_URL}
+    org-service:
+      url: ${ORG_SERVICE_URL}
   client:
     config:
       default:
@@ -177,7 +196,18 @@ feign:
 resilience4j:
   circuitbreaker:
     instances:
-      user-service_findUserById:
+      user-service_findAccessContext:
+        register-health-indicator: true
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 15s
+        failure-rate-threshold: 50
+        slow-call-rate-threshold: 80
+        slow-call-duration-threshold: 2s
+      org-service_findCampus:
         register-health-indicator: true
         sliding-window-type: COUNT_BASED
         sliding-window-size: 10
@@ -190,7 +220,7 @@ resilience4j:
         slow-call-duration-threshold: 2s
   retry:
     instances:
-      user-service_findUserById:
+      user-service_findAccessContext:
         max-attempts: 2
         wait-duration: 500ms
         retry-exceptions:
@@ -198,9 +228,19 @@ resilience4j:
           - feign.RetryableException
         ignore-exceptions:
           - feign.FeignException.NotFound
+      org-service_findCampus:
+        max-attempts: 2
+        wait-duration: 500ms
+        retry-exceptions:
+          - java.io.IOException
+          - feign.RetryableException
   ratelimiter:
     instances:
-      user-service_findUserById:
+      user-service_findAccessContext:
+        limit-for-period: 50
+        limit-refresh-period: 1s
+        timeout-duration: 500ms
+      org-service_findCampus:
         limit-for-period: 50
         limit-refresh-period: 1s
         timeout-duration: 500ms

@@ -6,6 +6,7 @@ import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeFilter;
+import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeReadScope;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -69,5 +70,16 @@ class ChangePredicateBuilderTest {
                 .doesNotContain("changeLeadId")
                 .doesNotContain("title")
                 .doesNotContain("description");
+    }
+
+    @Test
+    void given_team_lead_read_scope_when_predicate_is_built_then_current_assignment_visibility_is_applied() {
+        ChangeReadScope scope = new ChangeReadScope(
+                "team-lead-1", null, false, false, false, true, false);
+
+        Predicate predicate = ChangePredicateBuilder.from(ChangeFilter.empty(), scope);
+
+        assertThat(predicate).isNotNull();
+        assertThat(predicate.toString()).contains("exists");
     }
 }

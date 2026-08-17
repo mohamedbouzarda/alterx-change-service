@@ -10,18 +10,10 @@ import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
 /**
  * Application handler for the record team lead decision use case.
  *
- * @author SAADEN Yassin
  */
 public class RecordTeamLeadDecisionHandler implements IRecordTeamLeadDecisionHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Performs the record team lead decision handler operation.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     *
-     */
 
     public RecordTeamLeadDecisionHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
@@ -32,7 +24,6 @@ public class RecordTeamLeadDecisionHandler implements IRecordTeamLeadDecisionHan
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(RecordTeamLeadDecisionCommand command) {
         Change change = changeRepository.findById(command.changeId())

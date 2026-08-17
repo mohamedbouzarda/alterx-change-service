@@ -22,7 +22,7 @@ class ChangeSubmittedToReviewIntegrationEventTest {
         ChangeSubmittedToReviewEvent domainEvent =
                 new ChangeSubmittedToReviewEvent(CHANGE_ID, CHANGE_KEY, TITLE, CHANGE_LEAD_ID, RISK_LEVEL, RISK_SCORE, OCCURRED_ON);
 
-        ChangeSubmittedToReviewIntegrationEvent event = ChangeSubmittedToReviewIntegrationEvent.fromDomainEvent(domainEvent);
+        ChangeSubmittedToReviewIntegrationEvent event = new ChangeSubmittedToReviewIntegrationEventMapper().map(domainEvent);
 
         assertThat(event.eventId()).isEqualTo(domainEvent.getEventId());
         assertThat(event.changeId()).isEqualTo(CHANGE_ID);

@@ -6,7 +6,6 @@ import org.dxc.changeservice.seedwork.domain.exceptions.AbstractDomainException;
  * Thrown when an action assignment operation cannot find or use the expected
  * pending review assignment.
  *
- * @author SAADEN Yassin
  */
 public class InvalidAssignmentStateException extends AbstractDomainException {
 

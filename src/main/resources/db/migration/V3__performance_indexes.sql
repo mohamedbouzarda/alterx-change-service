@@ -23,7 +23,7 @@ CREATE INDEX IF NOT EXISTS idx_changes_deleted_at
 CREATE INDEX IF NOT EXISTS idx_changes_status
     ON changes (status);
 
--- Change lead filter: used by findByChangeLeadId
+-- Change Lead scoped visibility filters.
 CREATE INDEX IF NOT EXISTS idx_changes_change_lead_id
     ON changes (change_lead_id);
 
@@ -40,19 +40,23 @@ CREATE INDEX IF NOT EXISTS idx_changes_probability
 CREATE INDEX IF NOT EXISTS idx_changes_impact_level
     ON changes (impact_level);
 
--- Date range filters
+-- Campus filters
 CREATE INDEX IF NOT EXISTS idx_changes_client_campus_id
-    ON changes (change_client_campus_id);
+    ON changes (client_campus_id);
 
+CREATE INDEX IF NOT EXISTS idx_changes_owner_campus_id
+    ON changes (owner_campus_id);
+
+-- Date range filters
 CREATE INDEX IF NOT EXISTS idx_changes_created_at
     ON changes (created_at DESC);
 
 -- Full-text search on title and description via pg_trgm
 CREATE INDEX IF NOT EXISTS idx_changes_title_trgm
-    ON changes USING gin (lower (title) gin_trgm_ops);
+    ON changes USING gin (lower(title) gin_trgm_ops);
 
 CREATE INDEX IF NOT EXISTS idx_changes_description_trgm
-    ON changes USING gin (lower (description) gin_trgm_ops);
+    ON changes USING gin (lower(description) gin_trgm_ops);
 
 -- ── actions ──────────────────────────────────────────────────
 
@@ -66,7 +70,7 @@ CREATE INDEX IF NOT EXISTS idx_actions_created_at
     ON actions (created_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_actions_title_trgm
-    ON actions USING gin (lower (title) gin_trgm_ops);
+    ON actions USING gin (lower(title) gin_trgm_ops);
 
 -- ── attachments ──────────────────────────────────────────────
 
@@ -77,7 +81,7 @@ CREATE INDEX IF NOT EXISTS idx_attachments_extension
     ON attachments (extension);
 
 CREATE INDEX IF NOT EXISTS idx_attachments_name_trgm
-    ON attachments USING gin (lower (name) gin_trgm_ops);
+    ON attachments USING gin (lower(name) gin_trgm_ops);
 
 -- ── review_assignments ────────────────────────────────────────
 
@@ -85,7 +89,7 @@ CREATE INDEX IF NOT EXISTS idx_review_assignments_action_id
     ON review_assignments (action_id);
 
 -- Composite partial index: pending assignments by team lead.
--- Covers: findByAssignedTeamLeadId, findExpiredAssignmentRows.
+-- Covers current TeamLead assignment visibility and expired-assignment scans.
 CREATE INDEX IF NOT EXISTS idx_review_assignments_team_lead_pending
     ON review_assignments (team_lead_id, review_decision)
     WHERE review_decision IS NULL;

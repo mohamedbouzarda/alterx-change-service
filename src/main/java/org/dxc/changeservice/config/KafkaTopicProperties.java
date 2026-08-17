@@ -4,9 +4,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.HashMap;
 import java.util.Map;
-/**
- * Contract for kafka topic properties.
- */
 @ConfigurationProperties(prefix = "app.kafka.topics")
 public class KafkaTopicProperties {
     private final Map<String, String> produced = new HashMap<>();

@@ -8,6 +8,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("AuditingConfig")
@@ -22,7 +24,7 @@ class AuditingConfigTest {
     void given_jwt_authentication_when_auditor_is_requested_then_subject_is_returned() {
         Jwt jwt = Jwt.withTokenValue("token").header("alg", "none").subject("user-1").build();
         SecurityContextHolder.getContext().setAuthentication(
-                UsernamePasswordAuthenticationToken.authenticated(jwt, null, java.util.List.of()));
+                UsernamePasswordAuthenticationToken.authenticated(jwt, null, List.of()));
         AuditorAware<String> auditorAware = new AuditingConfig().auditorAware();
 
         assertThat(auditorAware.getCurrentAuditor()).contains("user-1");
@@ -31,7 +33,7 @@ class AuditingConfigTest {
     @Test
     void given_non_jwt_authentication_when_auditor_is_requested_then_authentication_name_is_returned() {
         SecurityContextHolder.getContext().setAuthentication(
-                UsernamePasswordAuthenticationToken.authenticated("saaden", null, java.util.List.of()));
+                UsernamePasswordAuthenticationToken.authenticated("saaden", null, List.of()));
         AuditorAware<String> auditorAware = new AuditingConfig().auditorAware();
 
         assertThat(auditorAware.getCurrentAuditor()).contains("saaden");

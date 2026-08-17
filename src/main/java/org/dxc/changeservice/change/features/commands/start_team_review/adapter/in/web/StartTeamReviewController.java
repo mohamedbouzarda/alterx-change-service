@@ -24,9 +24,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the start team review use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
@@ -34,11 +32,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class StartTeamReviewController {
     private final IStartTeamReviewHandler startTeamReviewHandler;
-    /**
-     * Initializes StartTeamReviewController with its required collaborators.
-     *
-     * @param startTeamReviewHandler start team review handler
-     */
 
     public StartTeamReviewController(IStartTeamReviewHandler startTeamReviewHandler) {
         this.startTeamReviewHandler = startTeamReviewHandler;
@@ -50,7 +43,6 @@ public class StartTeamReviewController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Start team review for a change",
             operationId = "startTeamReview"
@@ -61,14 +53,6 @@ public class StartTeamReviewController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the start team review operation.
-     *
-     * @param changeId change id
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PostMapping("/{changeId}/start-team-review")
     public ResponseEntity<Void> startTeamReview(@PathVariable UUID changeId,
                                                 @AuthenticationPrincipal Jwt jwt) {

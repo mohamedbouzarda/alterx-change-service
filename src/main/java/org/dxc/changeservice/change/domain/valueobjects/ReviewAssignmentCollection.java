@@ -34,7 +34,6 @@ import java.util.UUID;
  * immediately after recording a decision on any assignment. This keeps the
  * index consistent.
  *
- * @author SAADEN Yassin
  */
 public final class ReviewAssignmentCollection {
 

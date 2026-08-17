@@ -8,19 +8,8 @@ import org.dxc.changeservice.change.domain.entities.Action;
 import org.dxc.changeservice.change.domain.entities.Attachment;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.entities.ReviewAssignment;
-import org.dxc.changeservice.change.domain.valueobjects.ActionCollection;
-import org.dxc.changeservice.change.domain.valueobjects.AttachmentExtension;
-import org.dxc.changeservice.change.domain.valueobjects.AttachmentName;
-import org.dxc.changeservice.change.domain.valueobjects.AttachmentCollection;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.Description;
-import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
-import org.dxc.changeservice.change.domain.valueobjects.ReviewAssignmentCollection;
-import org.dxc.changeservice.change.domain.valueobjects.RollbackPlan;
-import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.Title;
+import org.dxc.changeservice.change.domain.valueobjects.*;
+import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 
 /**
  * Reconstitutes domain aggregates from persisted JPA entity graphs.
@@ -43,7 +32,8 @@ public final class ChangeDomainReconstitutor {
                 jpa.getDescription() != null
                         ? Description.required(jpa.getDescription())
                         : Description.empty(),
-                ChangeClientCampusId.of(jpa.getChangeClientCampusId()),
+                CampusId.of(jpa.getClientCampusId()),
+                CampusId.of(jpa.getOwnerCampusId()),
                 jpa.getStatus(),
                 jpa.getProbability(),
                 jpa.getImpactLevel(),

@@ -9,7 +9,6 @@ package org.dxc.changeservice.change.domain.enums;
  *   10–14 → HIGH     (orange — Elevé)
  *   15–25 → CRITICAL (red    — Très élevé)
  *
- * @author SAADEN Yassin
  */
 public enum RiskLevel {
     /** Score from 1 to 4. */

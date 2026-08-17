@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.domain.events;
 
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
+import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
@@ -14,13 +14,13 @@ import java.util.List;
 /**
  * Domain event raised when a change is completed after all actions are done.
  *
- * @author SAADEN Yassin
  */
 public final class ChangeCompletedEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
     private final Title title;
-    private final ChangeClientCampusId changeClientCampusId;
+    private final CampusId clientCampusId;
+    private final CampusId ownerCampusId;
     private final ChangeLeadId changeLeadId;
     private final List<TeamLeadId> teamLeadIds;
 
@@ -33,18 +33,21 @@ public final class ChangeCompletedEvent extends AbstractDomainEvent {
      * @param occurredOn event occurrence timestamp
      */
     public ChangeCompletedEvent(UUID changeId, ChangeKey changeKey, Title title,
-                                ChangeClientCampusId changeClientCampusId,
+                                CampusId clientCampusId,
+                                CampusId ownerCampusId,
                                 ChangeLeadId changeLeadId, List<TeamLeadId> teamLeadIds,
                                 Instant occurredOn) {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
         this.title = title;
-        this.changeClientCampusId = changeClientCampusId;
+        this.clientCampusId = clientCampusId;
+        this.ownerCampusId = ownerCampusId;
         this.changeLeadId = changeLeadId;
         this.teamLeadIds = List.copyOf(teamLeadIds);
     }
 
-    public ChangeClientCampusId getChangeClientCampusId() { return changeClientCampusId; }
+    public CampusId getClientCampusId() { return clientCampusId; }
+    public CampusId getOwnerCampusId() { return ownerCampusId; }
     public ChangeLeadId getChangeLeadId() { return changeLeadId; }
     public List<TeamLeadId> getTeamLeadIds() { return teamLeadIds; }
 

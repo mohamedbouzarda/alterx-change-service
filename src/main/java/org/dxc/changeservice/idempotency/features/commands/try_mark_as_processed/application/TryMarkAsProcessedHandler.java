@@ -6,16 +6,10 @@ import org.dxc.changeservice.idempotency.features.commands.try_mark_as_processed
 /**
  * Application handler for the try mark as processed use case.
  *
- * @author SAADEN Yassin
  */
 public class TryMarkAsProcessedHandler implements ITryMarkAsProcessedHandler {
 
     private final ITryMarkAsProcessed tryMarkAsProcessed;
-    /**
-     * Initializes TryMarkAsProcessedHandler with its required collaborators.
-     *
-     * @param writeModel write model
-     */
 
     public TryMarkAsProcessedHandler(ITryMarkAsProcessed writeModel) {
         this.tryMarkAsProcessed = writeModel;
@@ -26,7 +20,6 @@ public class TryMarkAsProcessedHandler implements ITryMarkAsProcessedHandler {
      * @param command command to handle
      * @return handler result
      */
-
     @Override
     public Boolean handle(TryMarkAsProcessedCommand command) {
         return tryMarkAsProcessed.tryMarkAsProcessed(command.messageId());

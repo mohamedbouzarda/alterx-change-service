@@ -12,7 +12,6 @@ import java.util.UUID;
  * Entity: ReviewAssignment — tracks a team lead's assignment to and decision on an Action.
  * Mutable by design: the decision is recorded after assignment.
  *
- * @author SAADEN Yassin
  */
 public final class ReviewAssignment {
 

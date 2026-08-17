@@ -18,7 +18,6 @@ import java.util.regex.Pattern;
  * This class enforces the format of the ChangeKey and provides methods
  * to create and manipulate ChangeKeys.
  *
- * @author SAADEN Yassin
  */
 public final class ChangeKey {
 
@@ -109,22 +108,10 @@ public final class ChangeKey {
         if (!(obj instanceof ChangeKey changeKey)) return false;
         return Objects.equals(value, changeKey.value);
     }
-    /**
-     * Performs the hash code operation.
-     *
-     * @return the operation result
-     */
-
     @Override
     public int hashCode() {
         return Objects.hash(value);
     }
-    /**
-     * Performs the to string operation.
-     *
-     * @return the operation result
-     */
-
     @Override
     public String toString() {
         return value;

@@ -6,7 +6,7 @@ import org.dxc.changeservice.change.adapter.out.persistence.jpa.predicates.Actio
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories.IActionJpaRepository;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.ActionFilter;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.out.IFilterActions;
-import org.dxc.changeservice.change.features.queries.common.projections.ActionSummaryProjection;
+import org.dxc.changeservice.change.features.queries.filter_actions.application.projections.ActionSummaryProjection;
 import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.utils.JpaPaginationHelper;
 import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.utils.JpaSortMapper;
 import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
@@ -19,12 +19,11 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
+import java.util.UUID;
 /**
  * Outbound adapter supporting the filter actions jpa feature.
  *
- * @author SAADEN Yassin
  */
-
 @Repository
 public class FilterActionsJpa implements IFilterActions {
 
@@ -37,11 +36,6 @@ public class FilterActionsJpa implements IFilterActions {
     private static final SortQuery DEFAULT_ACTION_SORT = SortQuery.desc("createdAt");
 
     private final IActionJpaRepository jpaRepository;
-    /**
-     * Initializes FilterActionsJpa with its required collaborators.
-     *
-     * @param jpaRepository jpa repository
-     */
 
     public FilterActionsJpa(IActionJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
@@ -53,11 +47,14 @@ public class FilterActionsJpa implements IFilterActions {
      * @param req req
      * @return result
      */
-
     @Override
     @Transactional(readOnly = true)
-    public PageResult<ActionSummaryProjection> filter(ActionFilter filter, PageQuery req) {
-        Predicate predicate = ActionPredicateBuilder.from(filter);
+    public PageResult<ActionSummaryProjection> filter(
+            UUID changeId,
+            ActionFilter filter,
+            PageQuery req
+    ) {
+        Predicate predicate = ActionPredicateBuilder.from(changeId, filter);
         Pageable pageable = PageRequest.of(
                 req.pageNumber(), req.pageSize(),
                 JpaSortMapper.toSpringSort(req, ACTION_SORT_FIELDS, DEFAULT_ACTION_SORT));

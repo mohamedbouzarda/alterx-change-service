@@ -10,19 +10,12 @@ import java.time.format.DateTimeFormatter;
 /**
  * Outbound adapter supporting the sequence change key generator jdbc feature.
  *
- * @author SAADEN Yassin
  */
-
 @Component
 public class SequenceChangeKeyGeneratorJdbc implements ISequenceChangeKeyGenerator {
 
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("yyyyMM");
     private final JdbcTemplate jdbcTemplate;
-    /**
-     * Initializes SequenceChangeKeyGeneratorJdbc with its required collaborators.
-     *
-     * @param jdbcTemplate jdbc template
-     */
 
     public SequenceChangeKeyGeneratorJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -32,7 +25,6 @@ public class SequenceChangeKeyGeneratorJdbc implements ISequenceChangeKeyGenerat
      *
      * @return result
      */
-
     @Override
     public ChangeKey nextKey() {
         YearMonth now = YearMonth.now();

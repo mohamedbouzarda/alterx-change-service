@@ -1,8 +1,8 @@
 package org.dxc.changeservice.change.features.queries;
 
-import org.dxc.changeservice.change.features.queries.common.projections.ActionSummaryProjection;
+import org.dxc.changeservice.change.features.queries.filter_actions.application.projections.ActionSummaryProjection;
 import org.dxc.changeservice.change.features.queries.common.projections.ChangeSummaryProjection;
-import org.dxc.changeservice.change.features.queries.common.projections.ReviewAssignmentSummaryProjection;
+import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.projections.ReviewAssignmentSummaryProjection;
 
 import java.util.UUID;
 

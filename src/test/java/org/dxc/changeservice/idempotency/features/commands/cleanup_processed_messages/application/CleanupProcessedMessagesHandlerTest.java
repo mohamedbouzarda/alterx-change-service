@@ -13,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -29,7 +30,7 @@ class CleanupProcessedMessagesHandlerTest {
     @Test
     void given_retention_days_when_cleanup_runs_then_write_model_receives_cutoff() {
         Instant beforeHandle = Instant.now().minusSeconds(14 * 24 * 60 * 60);
-        when(cleanupProcessedMessages.cleanupProcessedMessagesBefore(org.mockito.ArgumentMatchers.any(Instant.class))).thenReturn(4);
+        when(cleanupProcessedMessages.cleanupProcessedMessagesBefore(any(Instant.class))).thenReturn(4);
 
         handler.handle(new CleanupProcessedMessagesCommand(14));
 

@@ -2,7 +2,9 @@ package org.dxc.changeservice.seedwork.adapter.in.web.exceptions;
 
 import org.dxc.changeservice.seedwork.adapter.in.web.filters.MdcCorrelationIdFilter;
 import org.dxc.changeservice.seedwork.application.exceptions.DuplicateResourceException;
+import org.dxc.changeservice.seedwork.application.exceptions.DependencyUnavailableException;
 import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.change.features.commands.assign_team_lead.application.exceptions.TeamLeadNotEligibleException;
 import org.dxc.changeservice.seedwork.domain.exceptions.InvalidValueObjectException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -54,6 +56,28 @@ class GlobalExceptionHandlerTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(response.getBody().code()).isEqualTo("DATA_CONFLICT");
+    }
+
+    @Test
+    void given_dependency_unavailable_when_handled_then_service_unavailable_response_is_returned() {
+        ResponseEntity<ErrorResponse> response = handler.handle(
+                new DependencyUnavailableException("Org Service"),
+                request("/changes")
+        );
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(response.getBody().code()).isEqualTo("DEPENDENCY_UNAVAILABLE");
+    }
+
+    @Test
+    void given_ineligible_team_lead_when_handled_then_explicit_unprocessable_entity_code_is_returned() {
+        ResponseEntity<ErrorResponse> response = handler.handle(
+                new TeamLeadNotEligibleException("team-lead-1"),
+                request("/changes/change-1/actions/action-1/team-lead-assignment")
+        );
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(response.getBody().code()).isEqualTo("TEAM_LEAD_NOT_ELIGIBLE");
     }
 
     @Test

@@ -7,7 +7,6 @@ package org.dxc.changeservice.change.domain.enums;
  * transitions are enforced by the aggregate/entity methods rather than by this
  * enum.</p>
  *
- * @author SAADEN Yassin
  */
 public enum ActionStatus {
     /** The Change Lead is still writing or editing the action. */

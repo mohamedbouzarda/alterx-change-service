@@ -14,17 +14,10 @@ import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
 /**
  * Application handler for the update action use case.
  *
- * @author SAADEN Yassin
  */
 public class UpdateActionHandler implements IUpdateActionHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes UpdateActionHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public UpdateActionHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
@@ -35,7 +28,6 @@ public class UpdateActionHandler implements IUpdateActionHandler {
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(UpdateActionCommand command) {
         Change change = changeRepository.findById(command.changeId())

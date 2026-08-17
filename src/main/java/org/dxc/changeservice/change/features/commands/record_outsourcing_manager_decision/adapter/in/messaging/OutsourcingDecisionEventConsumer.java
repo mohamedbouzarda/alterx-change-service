@@ -18,20 +18,13 @@ import java.util.UUID;
 /**
  * Inbound adapter that triggers the outsourcing decision event consumer use case.
  *
- * @author SAADEN Yassin
  */
-
 @Component
 public class OutsourcingDecisionEventConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(OutsourcingDecisionEventConsumer.class);
 
     private final IRecordOutsourcingManagerDecisionHandler handler;
-    /**
-     * Initializes OutsourcingDecisionEventConsumer with its required collaborators.
-     *
-     * @param handler handler
-     */
 
     public OutsourcingDecisionEventConsumer(IRecordOutsourcingManagerDecisionHandler handler) {
         this.handler = handler;
@@ -41,7 +34,6 @@ public class OutsourcingDecisionEventConsumer {
      *
      * @param message message
      */
-
     @RetryableTopic(
             attempts = "3",
             backoff = @Backoff(delay = 2000, multiplier = 2.0),

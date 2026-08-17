@@ -9,16 +9,10 @@ import java.util.List;
 /**
  * Application handler for the get unpublished events use case.
  *
- * @author SAADEN Yassin
  */
 public class GetUnpublishedEventsHandler implements IGetUnpublishedEventsHandler {
 
     private final IFindUnpublishedEvents findUnpublishedEvents;
-    /**
-     * Initializes GetUnpublishedEventsHandler with its required collaborators.
-     *
-     * @param findUnpublishedEvents find unpublished events
-     */
 
     public GetUnpublishedEventsHandler(IFindUnpublishedEvents findUnpublishedEvents) {
         this.findUnpublishedEvents = findUnpublishedEvents;
@@ -29,7 +23,6 @@ public class GetUnpublishedEventsHandler implements IGetUnpublishedEventsHandler
      * @param query query
      * @return handler result
      */
-
     @Override
     public List<OutboxEvent> handle(GetUnpublishedEventsQuery query) {
         return findUnpublishedEvents.findUnpublished(query.limit());

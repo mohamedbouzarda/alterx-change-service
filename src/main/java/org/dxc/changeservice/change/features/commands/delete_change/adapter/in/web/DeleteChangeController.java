@@ -21,9 +21,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the delete change use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RestController
 @RequestMapping("/changes")
@@ -31,11 +29,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class DeleteChangeController {
     private final IDeleteChangeHandler handler;
-    /**
-     * Initializes DeleteChangeController with its required collaborators.
-     *
-     * @param deleteChangeHandler delete change handler
-     */
 
     public DeleteChangeController(IDeleteChangeHandler deleteChangeHandler) {
         this.handler = deleteChangeHandler;
@@ -47,7 +40,6 @@ public class DeleteChangeController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Delete a change",
             operationId = "deleteChange"
@@ -58,14 +50,6 @@ public class DeleteChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the delete change operation.
-     *
-     * @param changeId change id
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @DeleteMapping("/{changeId}")
     public ResponseEntity<Void> deleteChange(
             @PathVariable UUID changeId,

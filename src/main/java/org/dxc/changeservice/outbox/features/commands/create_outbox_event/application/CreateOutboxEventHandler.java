@@ -13,15 +13,9 @@ import java.util.UUID;
 /**
  * Application handler for the create outbox event use case.
  *
- * @author SAADEN Yassin
  */
 public class CreateOutboxEventHandler implements ICreateOutboxEventHandler {
     IOutboxEventRepository outboxEventRepository;
-    /**
-     * Initializes CreateOutboxEventHandler with its required collaborators.
-     *
-     * @param outboxEventRepository outbox event repository
-     */
 
     public CreateOutboxEventHandler(IOutboxEventRepository outboxEventRepository) {
         this.outboxEventRepository = outboxEventRepository;
@@ -32,7 +26,6 @@ public class CreateOutboxEventHandler implements ICreateOutboxEventHandler {
      * @param command command to handle
      * @return handler result
      */
-
     @Override
     public UUID handle(CreateOutboxEventCommand command) {
         OutboxEvent outboxEvent = OutboxEvent.create(

@@ -21,9 +21,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the remove attachment use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Attachments", description = "Operations for creating and managing change attachments.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
@@ -31,11 +29,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class RemoveAttachmentController {
     private final IRemoveAttachmentHandler removeAttachmentHandler;
-    /**
-     * Initializes RemoveAttachmentController with its required collaborators.
-     *
-     * @param removeAttachmentHandler remove attachment handler
-     */
 
     public RemoveAttachmentController(IRemoveAttachmentHandler removeAttachmentHandler) {
         this.removeAttachmentHandler = removeAttachmentHandler;
@@ -48,7 +41,6 @@ public class RemoveAttachmentController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Remove an attachment from a change",
             operationId = "removeAttachment"
@@ -59,15 +51,6 @@ public class RemoveAttachmentController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the remove attachment operation.
-     *
-     * @param changeId change id
-     * @param attachmentId attachment id
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @DeleteMapping("/{changeId}/attachments/{attachmentId}")
     public ResponseEntity<Void> removeAttachment(@PathVariable UUID changeId,
                                                  @PathVariable UUID attachmentId,

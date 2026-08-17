@@ -11,7 +11,8 @@ import java.util.UUID;
  * @param id resource identifier
  * @param key change business key
  * @param title title text
- * @param changeClientCampusId client campus identifier
+ * @param clientCampusId client campus identifier
+ * @param ownerCampusId owner campus identifier
  * @param status lifecycle status
  * @param riskLevel derived risk level
  * @param riskScore derived risk score
@@ -19,14 +20,14 @@ import java.util.UUID;
  * @param createdAt creation timestamp
  * @param actionCount number of actions
  * @param attachmentCount number of attachments
- * @author SAADEN Yassin
  *
  */
 public record ChangeSummaryResponse(
         UUID id,
         String key,
         String title,
-        String changeClientCampusId,
+        String clientCampusId,
+        String ownerCampusId,
         String status,
         String riskLevel,
         int riskScore,

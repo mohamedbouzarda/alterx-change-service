@@ -19,7 +19,6 @@ import java.util.UUID;
  * All domain methods are package-private by design — they are only reachable
  * via {@link Change}'s public delegation methods.
  *
- * @author SAADEN Yassin
  */
 public final class Action {
     static final String AUTO_REJECT_TIMEOUT_REASON = "Auto-rejected: 48-hour review timeout exceeded.";
@@ -482,7 +481,6 @@ public final class Action {
          * @param description description
          * @return result
          */
-
         @Override
         public RollbackPlanStep description(Description description) {
             this.description = description;
@@ -494,7 +492,6 @@ public final class Action {
          * @param rollbackPlan rollback plan
          * @return result
          */
-
         @Override
         public TerminalStep rollbackPlan(RollbackPlan rollbackPlan) {
             this.rollbackPlan = rollbackPlan;
@@ -505,7 +502,6 @@ public final class Action {
          *
          * @return result
          */
-
         @Override
         public Action build() {
             return new Action(title, description, rollbackPlan);

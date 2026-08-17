@@ -9,7 +9,6 @@ import java.util.UUID;
 /**
  * Value Object: identifier of the review assignment superseded by a newer one.
  *
- * @author SAADEN Yassin
  */
 public final class PreviousAssignmentId {
 

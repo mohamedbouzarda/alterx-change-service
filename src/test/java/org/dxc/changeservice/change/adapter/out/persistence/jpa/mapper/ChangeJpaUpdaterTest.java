@@ -33,7 +33,7 @@ class ChangeJpaUpdaterTest {
                 .changeKey("OLD")
                 .title("Old title")
                 .description("Old description")
-                .changeClientCampusId("old-campus")
+                .clientCampusId("old-campus")
                 .status(ChangeStatus.DRAFT)
                 .probability(Probability.IMPROBABLE)
                 .impactLevel(ImpactLevel.MINOR)
@@ -47,8 +47,8 @@ class ChangeJpaUpdaterTest {
 
         assertThat(existingJpa.getChangeKey()).isEqualTo("OLD");
         assertThat(existingJpa.getTitle()).isEqualTo(domain.getTitle().value());
-        assertThat(existingJpa.getChangeClientCampusId())
-                .isEqualTo(domain.getChangeClientCampusId().value());
+        assertThat(existingJpa.getClientCampusId())
+                .isEqualTo(domain.getClientCampusId().value());
         assertThat(existingJpa.getActions()).singleElement().extracting(ActionJpaEntity::getId).isEqualTo(existingAction.getId());
         assertThat(existingJpa.getAttachments()).singleElement().extracting(AttachmentJpaEntity::getId).isEqualTo(attachment.getId());
     }

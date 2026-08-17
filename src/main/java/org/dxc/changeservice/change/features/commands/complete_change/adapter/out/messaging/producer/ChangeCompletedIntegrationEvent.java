@@ -15,40 +15,23 @@ import java.util.List;
  * @param changeKey change business key
  * @param title title text
  * @param occurredOn event occurrence timestamp
- * @author SAADEN Yassin
  */
-
 @Builder
-@PublishToOutbox(domainEvent = ChangeCompletedEvent.class, eventType = "CHANGE_COMPLETED")
+@PublishToOutbox(
+        domainEvent = ChangeCompletedEvent.class,
+        eventType = "CHANGE_COMPLETED",
+        mapper = ChangeCompletedIntegrationEventMapper.class
+)
 public record ChangeCompletedIntegrationEvent(
         UUID eventId,
         UUID changeId,
         String changeKey,
         String title,
-        String changeClientCampusId,
+        String clientCampusId,
+        String ownerCampusId,
         String changeLeadId,
         List<String> teamLeadIds,
         List<String> recipientRoles,
         Instant occurredOn
 ) {
-    /**
-     * Creates the integration event from the domain event.
-     *
-     * @param changeCompletedEvent change completed event
-     * @return predicate built from the filter
-     */
-    public static ChangeCompletedIntegrationEvent fromDomainEvent(ChangeCompletedEvent changeCompletedEvent) {
-        return ChangeCompletedIntegrationEvent.builder()
-                .eventId(changeCompletedEvent.getEventId())
-                .changeId(UUID.fromString(changeCompletedEvent.getAggregateRootId().toString()))
-                .changeKey(changeCompletedEvent.getChangeKey().value())
-                .title(changeCompletedEvent.getTitle().value())
-                .changeClientCampusId(changeCompletedEvent.getChangeClientCampusId().value())
-                .changeLeadId(changeCompletedEvent.getChangeLeadId().value())
-                .teamLeadIds(changeCompletedEvent.getTeamLeadIds().stream()
-                        .map(teamLeadId -> teamLeadId.value()).toList())
-                .recipientRoles(List.of("CHANGE_MANAGER", "OUTSOURCING_MANAGER"))
-                .occurredOn(changeCompletedEvent.getOccurredOn())
-                .build();
-    }
 }

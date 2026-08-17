@@ -55,7 +55,6 @@ public final class EventType {
      *
      * @return result
      */
-
     @Override
     public int hashCode() {
         return Objects.hash(value);
@@ -65,7 +64,6 @@ public final class EventType {
      *
      * @return the converted
      */
-
     @Override
     public String toString() {
         return "EventType{" +

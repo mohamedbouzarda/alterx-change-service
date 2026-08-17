@@ -2,14 +2,13 @@ package org.dxc.changeservice.outbox.features.queries.get_unpublished_events.app
 
 import org.dxc.changeservice.outbox.domain.entities.OutboxEvent;
 import org.dxc.changeservice.outbox.features.queries.get_unpublished_events.application.GetUnpublishedEventsQuery;
-import org.dxc.changeservice.seedwork.application.ports.in.IQueryHandler;
+import org.dxc.changeservice.seedwork.application.ports.in.IReturnQueryHandler;
 
 import java.util.List;
 
 /**
  * Application handler for the get unpublished events use case.
  *
- * @author SAADEN Yassin
  */
-public interface IGetUnpublishedEventsHandler extends IQueryHandler<List<OutboxEvent>, GetUnpublishedEventsQuery> {
+public interface IGetUnpublishedEventsHandler extends IReturnQueryHandler<List<OutboxEvent>, GetUnpublishedEventsQuery> {
 }

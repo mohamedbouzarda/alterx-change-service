@@ -7,9 +7,7 @@ import java.lang.annotation.Target;
 /**
  * Inbound adapter that triggers the idempotent consumer use case.
  *
- * @author SAADEN Yassin
  */
-
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface IdempotentConsumer {

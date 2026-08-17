@@ -1,10 +1,7 @@
 package org.dxc.changeservice.change.domain.events;
 
-import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
-import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.Title;
+import org.dxc.changeservice.change.domain.valueobjects.*;
+import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
@@ -14,14 +11,14 @@ import java.util.List;
 /**
  * Fired when execution begins (clock hits start time).
  *
- * @author SAADEN Yassin
  */
 public final class ChangeStartedEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
     private final Title title;
     private final ChangeLeadId changeLeadId;
-    private final ChangeClientCampusId changeClientCampusId;
+    private final CampusId clientCampusId;
+    private final CampusId ownerCampusId;
     private final List<TeamLeadId> teamLeadIds;
 
     /**
@@ -34,18 +31,21 @@ public final class ChangeStartedEvent extends AbstractDomainEvent {
      * @param occurredOn event occurrence timestamp
      */
     public ChangeStartedEvent(UUID changeId, ChangeKey changeKey,
-                              Title title, ChangeClientCampusId changeClientCampusId,
+                              Title title, CampusId clientCampusId,
+                              CampusId ownerCampusId,
                               ChangeLeadId changeLeadId, List<TeamLeadId> teamLeadIds,
                               Instant occurredOn) {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
         this.title = title;
-        this.changeClientCampusId = changeClientCampusId;
+        this.clientCampusId = clientCampusId;
+        this.ownerCampusId = ownerCampusId;
         this.changeLeadId = changeLeadId;
         this.teamLeadIds = List.copyOf(teamLeadIds);
     }
 
-    public ChangeClientCampusId getChangeClientCampusId() { return changeClientCampusId; }
+    public CampusId getClientCampusId() { return clientCampusId; }
+    public CampusId getOwnerCampusId() { return ownerCampusId; }
     public List<TeamLeadId> getTeamLeadIds() { return teamLeadIds; }
 
     /**

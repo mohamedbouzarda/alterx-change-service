@@ -21,9 +21,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the cancel change use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RestController
 @RequestMapping("/changes")
@@ -31,11 +29,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class CancelChangeController {
     private final ICancelChangeHandler cancelChangeHandler;
-    /**
-     * Initializes CancelChangeController with its required collaborators.
-     *
-     * @param cancelChangeHandler cancel change handler
-     */
 
     public CancelChangeController(ICancelChangeHandler cancelChangeHandler) {
         this.cancelChangeHandler = cancelChangeHandler;
@@ -47,7 +40,6 @@ public class CancelChangeController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Cancel a change",
             operationId = "cancelChange"
@@ -58,14 +50,6 @@ public class CancelChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the cancel change operation.
-     *
-     * @param changeId change id
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PostMapping("/{changeId}/cancel")
     public ResponseEntity<Void> cancelChange(
             @PathVariable UUID changeId,

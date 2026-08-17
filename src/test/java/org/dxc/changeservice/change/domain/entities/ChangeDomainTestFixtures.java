@@ -3,13 +3,7 @@ package org.dxc.changeservice.change.domain.entities;
 import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.Description;
-import org.dxc.changeservice.change.domain.valueobjects.RollbackPlan;
-import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.Title;
+import org.dxc.changeservice.change.domain.valueobjects.*;
 
 final class ChangeDomainTestFixtures {
 
@@ -27,7 +21,8 @@ final class ChangeDomainTestFixtures {
                 .description(Description.required("Switch payment gateway with controlled rollout."))
                 .probability(Probability.POSSIBLE)
                 .impactLevel(ImpactLevel.MAJOR)
-                .changeClientCampusId(ChangeClientCampusId.of("campus-1"))
+                .clientCampusId(CampusId.of("campus-1"))
+                .ownerCampusId(CampusId.of("owner-campus-1"))
                 .changeLeadId(CHANGE_LEAD_ID)
                 .build();
     }

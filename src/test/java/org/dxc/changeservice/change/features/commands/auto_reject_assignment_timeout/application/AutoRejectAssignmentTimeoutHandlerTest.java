@@ -25,6 +25,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.TEAM_LEAD_ID;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.action;
@@ -51,7 +52,7 @@ class AutoRejectAssignmentTimeoutHandlerTest {
 
     @Test
     void given_no_expired_assignments_when_handler_runs_then_no_change_is_saved() {
-        when(findExpiredAssignments.findExpiredAssignments(org.mockito.ArgumentMatchers.any(Instant.class))).thenReturn(List.of());
+        when(findExpiredAssignments.findExpiredAssignments(any(Instant.class))).thenReturn(List.of());
 
         handler.handle(null);
 
@@ -65,7 +66,7 @@ class AutoRejectAssignmentTimeoutHandlerTest {
         Change change = teamReviewChangeWith(action);
         change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
         change.clearDomainEvents();
-        when(findExpiredAssignments.findExpiredAssignments(org.mockito.ArgumentMatchers.any(Instant.class)))
+        when(findExpiredAssignments.findExpiredAssignments(any(Instant.class)))
                 .thenReturn(List.of(new ExpiredAssignment(change.getId(), action.getId(), TEAM_LEAD_ID)));
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
 
@@ -94,7 +95,7 @@ class AutoRejectAssignmentTimeoutHandlerTest {
     void given_expired_assignment_for_missing_change_when_handler_runs_then_resource_not_found_is_thrown() {
         UUID changeId = UUID.randomUUID();
         UUID actionId = UUID.randomUUID();
-        when(findExpiredAssignments.findExpiredAssignments(org.mockito.ArgumentMatchers.any(Instant.class)))
+        when(findExpiredAssignments.findExpiredAssignments(any(Instant.class)))
                 .thenReturn(List.of(new ExpiredAssignment(changeId, actionId, TEAM_LEAD_ID)));
         when(changeRepository.findById(changeId)).thenReturn(Optional.empty());
 

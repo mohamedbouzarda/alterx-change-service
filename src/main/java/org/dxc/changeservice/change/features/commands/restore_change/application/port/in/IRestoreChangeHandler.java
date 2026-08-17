@@ -8,7 +8,6 @@ import java.util.UUID;
 /**
  * Application handler for the restore change use case.
  *
- * @author SAADEN Yassin
  */
 public interface IRestoreChangeHandler extends IReturnCommandHandler<UUID, RestoreChangeCommand> {
 }

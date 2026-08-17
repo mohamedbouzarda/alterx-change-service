@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.features.queries.filter_review_assignments.
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
-import org.dxc.changeservice.change.features.queries.common.projections.ReviewAssignmentSummaryProjection;
+import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.projections.ReviewAssignmentSummaryProjection;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.ReviewAssignmentFilter;
 import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
 import org.dxc.changeservice.seedwork.query.pagination.PageResult;
@@ -45,20 +45,18 @@ class FilterReviewAssignmentsJpaTest extends PostgresJpaAdapterTestSupport {
                 Instant.parse("2026-05-25T08:00:00Z"), null, null);
 
         ReviewAssignmentFilter filter = ReviewAssignmentFilter.builder()
-                .changeId(changeId)
                 .teamLeadId("team-lead-1")
                 .isPending(true)
                 .assignedAfter(Instant.parse("2026-05-25T09:30:00Z"))
                 .build();
 
-        PageResult<ReviewAssignmentSummaryProjection> result = adapter.filter(filter, PageQuery.of(0, 20));
+        PageResult<ReviewAssignmentSummaryProjection> result = adapter.filter(
+                changeId, actionId, filter, PageQuery.of(0, 20));
 
         assertThat(result.totalElements()).isEqualTo(1);
         assertThat(result.content()).singleElement()
                 .satisfies(summary -> {
                     assertThat(summary.getId()).isEqualTo(matchingAssignmentId);
-                    assertThat(summary.getActionId()).isEqualTo(actionId);
-                    assertThat(summary.getChangeId()).isEqualTo(changeId);
                     assertThat(summary.getTeamLeadId()).isEqualTo("team-lead-1");
                     assertThat(summary.getReviewDecision()).isNull();
                 });

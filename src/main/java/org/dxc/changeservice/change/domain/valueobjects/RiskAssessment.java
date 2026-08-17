@@ -18,7 +18,6 @@ import java.util.Objects;
  * This object is NEVER constructed manually by domain callers; it is always derived
  * by Change when probability or impactLevel is set.
  *
- * @author SAADEN Yassin
  */
 public final class RiskAssessment {
 
@@ -76,7 +75,6 @@ public final class RiskAssessment {
      *
      * @return result
      */
-
     @Override
     public int hashCode() {
         return Objects.hash(score, level);
@@ -86,7 +84,6 @@ public final class RiskAssessment {
      *
      * @return the converted
      */
-
     @Override
     public String toString() {
         return "RiskAssessment{score=" + score + ", level=" + level + "}";

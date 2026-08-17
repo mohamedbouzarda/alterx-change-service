@@ -1,38 +1,45 @@
 package org.dxc.changeservice.change.features.queries.filter_review_assignments.application;
 
+import org.dxc.changeservice.change.features.queries.common.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.dtos.ReviewAssignmentSummaryResponse;
+import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.mappers.ReviewAssignmentProjectionToDto;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.port.in.IFilterReviewAssignmentsHandler;
+import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.port.out.IActionBelongsToChangeQuery;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.port.out.IFilterReviewAssignments;
-import org.dxc.changeservice.change.features.queries.common.dtos.ReviewAssignmentSummaryResponse;
-import org.dxc.changeservice.change.features.queries.common.mappers.ReviewAssignmentProjectionToDto;
+import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
 
 /**
- * Application handler for the filter review assignments use case.
- *
- * @author SAADEN Yassin
+ * Filters review assignments and validates explicitly addressed parent resources.
  */
 public class FilterReviewAssignmentsHandler implements IFilterReviewAssignmentsHandler {
-    private final IFilterReviewAssignments filterReviewAssignments;
-    /**
-     * Initializes FilterReviewAssignmentsHandler with its required collaborators.
-     *
-     * @param readModel read model
-     */
 
-    public FilterReviewAssignmentsHandler(IFilterReviewAssignments readModel) {
-        this.filterReviewAssignments = readModel;
+    private final IFilterReviewAssignments filterReviewAssignments;
+    private final IChangeExistenceQuery changeExistenceQuery;
+    private final IActionBelongsToChangeQuery actionBelongsToChangeQuery;
+
+    public FilterReviewAssignmentsHandler(
+            IFilterReviewAssignments filterReviewAssignments,
+            IChangeExistenceQuery changeExistenceQuery,
+            IActionBelongsToChangeQuery actionBelongsToChangeQuery
+    ) {
+        this.filterReviewAssignments = filterReviewAssignments;
+        this.changeExistenceQuery = changeExistenceQuery;
+        this.actionBelongsToChangeQuery = actionBelongsToChangeQuery;
     }
-    /**
-     * Executes the application request.
-     *
-     * @param query query
-     * @return handler result
-     */
 
     @Override
     public PageResponse<ReviewAssignmentSummaryResponse> handle(FilterReviewAssignmentsQuery query) {
+        if (!changeExistenceQuery.existsById(query.changeId())) {
+            throw new ResourceNotFoundException("Change", query.changeId());
+        }
+        if (!actionBelongsToChangeQuery.existsByIdAndChangeId(query.actionId(), query.changeId())) {
+            throw new ResourceNotFoundException("Action", query.actionId());
+        }
+
         return PageResponse.from(
-                filterReviewAssignments.filter(query.filter(), query.pageRequest())
+                filterReviewAssignments.filter(
+                                query.changeId(), query.actionId(), query.filter(), query.pageRequest())
                         .map(ReviewAssignmentProjectionToDto::toSummaryResponse)
         );
     }

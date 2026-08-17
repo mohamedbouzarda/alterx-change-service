@@ -1,39 +1,38 @@
 package org.dxc.changeservice.change.features.queries.filter_actions.application;
 
+import org.dxc.changeservice.change.features.queries.common.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.filter_actions.application.dtos.ActionSummaryResponse;
+import org.dxc.changeservice.change.features.queries.filter_actions.application.mappers.ActionSummaryProjectionToDto;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.in.IFilterActionsHandler;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.out.IFilterActions;
-import org.dxc.changeservice.change.features.queries.common.dtos.ActionSummaryResponse;
-import org.dxc.changeservice.change.features.queries.common.mappers.ActionProjectionToDto;
+import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
 
 /**
- * Application handler for the filter actions use case.
- *
- * @author SAADEN Yassin
+ * Filters actions belonging to an addressed parent Change.
  */
 public class FilterActionsHandler implements IFilterActionsHandler {
-    private final IFilterActions filterActions;
-    /**
-     * Initializes FilterActionsHandler with its required collaborators.
-     *
-     * @param readModel read model
-     */
 
-    public FilterActionsHandler(IFilterActions readModel) {
-        this.filterActions = readModel;
+    private final IFilterActions filterActions;
+    private final IChangeExistenceQuery changeExistenceQuery;
+
+    public FilterActionsHandler(
+            IFilterActions filterActions,
+            IChangeExistenceQuery changeExistenceQuery
+    ) {
+        this.filterActions = filterActions;
+        this.changeExistenceQuery = changeExistenceQuery;
     }
-    /**
-     * Executes the application request.
-     *
-     * @param query query
-     * @return handler result
-     */
 
     @Override
     public PageResponse<ActionSummaryResponse> handle(FilterActionsQuery query) {
+        if (!changeExistenceQuery.existsById(query.changeId())) {
+            throw new ResourceNotFoundException("Change", query.changeId());
+        }
+
         return PageResponse.from(
-                filterActions.filter(query.filter(), query.pageRequest())
-                        .map(ActionProjectionToDto::toSummaryResponse)
+                filterActions.filter(query.changeId(), query.filter(), query.pageRequest())
+                        .map(ActionSummaryProjectionToDto::toResponse)
         );
     }
 }

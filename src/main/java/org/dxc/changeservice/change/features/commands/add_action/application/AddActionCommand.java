@@ -10,7 +10,6 @@ import java.util.UUID;
  * @param title title text
  * @param description description text
  * @param rollbackPlan rollback plan text
- * @author SAADEN Yassin
  *
  */
 public record AddActionCommand(

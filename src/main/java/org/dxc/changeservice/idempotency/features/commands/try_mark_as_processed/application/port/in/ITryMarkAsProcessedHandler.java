@@ -6,7 +6,6 @@ import org.dxc.changeservice.idempotency.features.commands.try_mark_as_processed
 /**
  * Application handler for the try mark as processed use case.
  *
- * @author SAADEN Yassin
  */
 public interface ITryMarkAsProcessedHandler extends IReturnCommandHandler<Boolean, TryMarkAsProcessedCommand> {
 }

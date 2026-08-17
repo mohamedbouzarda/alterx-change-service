@@ -11,18 +11,11 @@ import java.util.List;
 /**
  * Outbound adapter supporting the find unpublished events feature.
  *
- * @author SAADEN Yassin
  */
-
 @Repository
 public class FindUnpublishedEventsJpa implements IFindUnpublishedEvents {
 
     private final IOutboxJpaRepository jpaRepository;
-    /**
-     * Initializes FindUnpublishedEventsJpa with its required collaborators.
-     *
-     * @param jpaRepository jpa repository
-     */
 
     public FindUnpublishedEventsJpa(IOutboxJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
@@ -33,7 +26,6 @@ public class FindUnpublishedEventsJpa implements IFindUnpublishedEvents {
      * @param limit limit
      * @return result
      */
-
     @Override
     public List<OutboxEvent> findUnpublished(int limit) {
         return jpaRepository.findUnpublished(PageRequest.of(0, limit))

@@ -9,7 +9,6 @@ import java.util.UUID;
 /**
  * Application handler for the add actions use case.
  *
- * @author SAADEN Yassin
  */
 public interface IAddActionsHandler extends IReturnCommandHandler<List<UUID>, AddActionsCommand> {
 }

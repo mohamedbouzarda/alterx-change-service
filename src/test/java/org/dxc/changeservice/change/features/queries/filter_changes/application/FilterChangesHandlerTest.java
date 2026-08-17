@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeReadScope;
 
 @DisplayName("Filter changes feature")
 @ExtendWith(MockitoExtension.class)
@@ -51,7 +52,7 @@ class FilterChangesHandlerTest {
         when(projection.getCreatedAt()).thenReturn(Instant.parse("2026-05-25T08:00:00Z"));
         when(projection.getActionCount()).thenReturn(2L);
         when(projection.getAttachmentCount()).thenReturn(1L);
-        when(filterChanges.filter(filter, pageQuery))
+        when(filterChanges.filter(filter, ChangeReadScope.fullAccess(), pageQuery))
                 .thenReturn(new PageResult<>(List.of(projection), 0, 10, 1, pageQuery.sorts()));
 
         PageResponse<ChangeSummaryResponse> response = handler.handle(new FilterChangesQuery(filter, pageQuery));
@@ -74,14 +75,14 @@ class FilterChangesHandlerTest {
             assertThat(change.actionCount()).isEqualTo(2);
             assertThat(change.attachmentCount()).isEqualTo(1);
         });
-        verify(filterChanges).filter(filter, pageQuery);
+        verify(filterChanges).filter(filter, ChangeReadScope.fullAccess(), pageQuery);
     }
 
     @Test
     void given_filter_with_no_matching_changes_when_handle_then_empty_response_preserves_pagination_metadata() {
         PageQuery pageQuery = new PageQuery(1, 10, List.of(SortQuery.asc("changeKey")));
         ChangeFilter filter = ChangeFilter.builder().status(ChangeStatus.COMPLETED).build();
-        when(filterChanges.filter(filter, pageQuery))
+        when(filterChanges.filter(filter, ChangeReadScope.fullAccess(), pageQuery))
                 .thenReturn(new PageResult<>(List.of(), 1, 10, 25, pageQuery.sorts()));
 
         PageResponse<ChangeSummaryResponse> response = handler.handle(new FilterChangesQuery(filter, pageQuery));
@@ -96,6 +97,6 @@ class FilterChangesHandlerTest {
             assertThat(sort.field()).isEqualTo("changeKey");
             assertThat(sort.direction()).isEqualTo("ASC");
         });
-        verify(filterChanges).filter(filter, pageQuery);
+        verify(filterChanges).filter(filter, ChangeReadScope.fullAccess(), pageQuery);
     }
 }

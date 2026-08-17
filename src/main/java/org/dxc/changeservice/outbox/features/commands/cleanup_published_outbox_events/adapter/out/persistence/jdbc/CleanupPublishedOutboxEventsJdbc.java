@@ -11,20 +11,13 @@ import java.time.Instant;
 /**
  * Outbound adapter supporting the cleanup published outbox events feature.
  *
- * @author SAADEN Yassin
  */
-
 @Repository
 public class CleanupPublishedOutboxEventsJdbc implements ICleanupPublishedOutboxEvents {
 
     private static final Logger log = LoggerFactory.getLogger(CleanupPublishedOutboxEventsJdbc.class);
 
     private final JdbcTemplate jdbcTemplate;
-    /**
-     * Initializes CleanupPublishedOutboxEventsJdbc with its required collaborators.
-     *
-     * @param jdbcTemplate jdbc template
-     */
 
     public CleanupPublishedOutboxEventsJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -35,7 +28,6 @@ public class CleanupPublishedOutboxEventsJdbc implements ICleanupPublishedOutbox
      * @param cutoff cutoff
      * @return result
      */
-
     @Override
     public int cleanupPublishedOutboxEvents(Instant cutoff) {
         int deleted = jdbcTemplate.update("""

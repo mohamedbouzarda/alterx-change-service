@@ -7,7 +7,6 @@ import java.util.UUID;
  *
  * @param changeId change aggregate identifier
  * @param cancelledByChangeLeadId Change Lead identifier that cancelled the change
- * @author SAADEN Yassin
  *
  */
 public record CancelChangeCommand(UUID changeId,

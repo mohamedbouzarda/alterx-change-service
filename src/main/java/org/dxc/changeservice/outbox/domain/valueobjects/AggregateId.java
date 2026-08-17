@@ -60,7 +60,6 @@ public final class AggregateId<T> {
      *
      * @return result
      */
-
     @Override
     public int hashCode() {
         return Objects.hashCode(value);
@@ -70,7 +69,6 @@ public final class AggregateId<T> {
      *
      * @return the converted
      */
-
     @Override
     public String toString() {
         return value.toString();

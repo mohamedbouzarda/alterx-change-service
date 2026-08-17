@@ -12,7 +12,6 @@ import java.util.UUID;
 /**
  * Fired when the Change is submitted to the Outsourcing Manager.
  *
- * @author SAADEN Yassin
  */
 public final class ChangeSubmittedToReviewEvent extends AbstractDomainEvent {
 

@@ -24,9 +24,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the restore change use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
@@ -34,11 +32,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class RestoreChangeController {
     private final IRestoreChangeHandler handler;
-    /**
-     * Initializes RestoreChangeController with its required collaborators.
-     *
-     * @param handler handler
-     */
 
     public RestoreChangeController(IRestoreChangeHandler handler) {
         this.handler = handler;
@@ -50,7 +43,6 @@ public class RestoreChangeController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Restore a deleted change",
             operationId = "restoreChange"
@@ -61,14 +53,6 @@ public class RestoreChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the restore change operation.
-     *
-     * @param changeId change id
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PostMapping("/{changeId}/restore")
     public ResponseEntity<UUID> restoreChange(
             @PathVariable UUID changeId,

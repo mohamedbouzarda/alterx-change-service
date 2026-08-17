@@ -10,7 +10,6 @@ import java.util.UUID;
  * Command-side repository contract for the Change aggregate.
  * NEVER used by query handlers — query handlers have their own read ports.
  *
- * @author SAADEN Yassin
  */
 public interface IChangeRepository {
     /**

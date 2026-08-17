@@ -8,7 +8,6 @@ import java.util.UUID;
  * @param changeId change aggregate identifier
  * @param actionId action identifier
  * @param teamLeadId Team Lead identifier
- * @author SAADEN Yassin
  *
  */
 public record ExpiredAssignment(

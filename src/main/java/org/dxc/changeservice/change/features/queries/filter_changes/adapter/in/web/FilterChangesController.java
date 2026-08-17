@@ -2,6 +2,7 @@ package org.dxc.changeservice.change.features.queries.filter_changes.adapter.in.
 
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
+import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuthorizer;
 import org.dxc.changeservice.change.domain.enums.*;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeFilter;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.FilterChangesQuery;
@@ -11,6 +12,10 @@ import org.dxc.changeservice.seedwork.adapter.in.web.utils.WebPaginationMapper;
 import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -22,34 +27,26 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the filter changes use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RestController
 @RequestMapping("/changes")
-@RolesAllowed({"CHANGE_LEAD", "OUTSOURCING_MANAGER"})
+@RolesAllowed({"CHANGE_LEAD", "TEAM_LEAD", "CHANGE_MANAGER", "OUTSOURCING_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER"})
+@Validated
 public class FilterChangesController {
     private final IFilterChangesHandler handler;
-    /**
-     * Initializes FilterChangesController with its required collaborators.
-     *
-     * @param handler handler
-     */
+    private final ChangeReadAccessAuthorizer accessAuthorizer;
 
-    public FilterChangesController(IFilterChangesHandler handler) {
+    public FilterChangesController(
+            IFilterChangesHandler handler,
+            ChangeReadAccessAuthorizer accessAuthorizer
+    ) {
         this.handler = handler;
+        this.accessAuthorizer = accessAuthorizer;
     }
-    /**
-     * Applies the supplied filter to the read model.
-     *
-     * @param request request payload
-     * @return HTTP response
-     */
-
     @Operation(
-            summary = "Filter changes",
-            operationId = "filterChanges"
+            summary = "List changes",
+            operationId = "listChanges"
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Changes retrieved.", content = @Content(schema = @Schema(implementation = PageResponse.class))),
@@ -57,16 +54,12 @@ public class FilterChangesController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the filter operation.
-     *
-     * @param request request
-     *
-     * @return the operation result
-     */
-    @GetMapping("/filter")
-    public ResponseEntity<PageResponse<ChangeSummaryResponse>> filter(
-            @Valid @ParameterObject @ModelAttribute ChangeFilterRequest request) {
+    @GetMapping
+    public ResponseEntity<PageResponse<ChangeSummaryResponse>> list(
+            @Valid @ParameterObject @ModelAttribute ChangeFilterRequest request,
+            @AuthenticationPrincipal Jwt jwt,
+            Authentication authentication
+    ) {
         ChangeFilter filter = ChangeFilter.builder()
                 .status(request.status() != null ? ChangeStatus.valueOf(request.status().toUpperCase()) : null)
                 .riskLevel(request.riskLevel() != null ? RiskLevel.valueOf(request.riskLevel().toUpperCase()) : null)
@@ -75,13 +68,17 @@ public class FilterChangesController {
                 .probability(request.probability() != null ? Probability.valueOf(request.probability().toUpperCase()) : null)
                 .impactLevel(request.impactLevel() != null ? ImpactLevel.valueOf(request.impactLevel().toUpperCase()) : null)
                 .changeLeadId(request.changeLeadId())
-                .changeClientCampusId(request.changeClientCampusId())
+                .clientCampusId(request.clientCampusId())
                 .titleContains(request.titleContains())
                 .descriptionContains(request.descriptionContains())
                 .createdAfter(request.createdAfter())
                 .createdBefore(request.createdBefore())
                 .build();
         return ResponseEntity.ok(
-                handler.handle(new FilterChangesQuery(filter, WebPaginationMapper.toPageQuery(request.page(), request.size(), request.sort()))));
+                handler.handle(new FilterChangesQuery(
+                        filter,
+                        WebPaginationMapper.toPageQuery(request.page(), request.size(), request.sort()),
+                        accessAuthorizer.readScope(jwt, authentication)
+                )));
     }
 }

@@ -11,7 +11,6 @@ import org.dxc.changeservice.change.domain.policy.DomainConstraints;
  * @param changeId change aggregate identifier
  * @param decision recorded review decision
  * @param justification decision justification text
- * @author SAADEN Yassin
  *
  */
 public record OutsourcingManagerDecisionMessage(

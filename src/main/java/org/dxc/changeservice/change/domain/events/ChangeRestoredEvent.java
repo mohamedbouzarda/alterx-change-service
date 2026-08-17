@@ -9,7 +9,6 @@ import java.time.Instant;
 /**
  * Domain event raised when a change is restored to draft state.
  *
- * @author SAADEN Yassin
  */
 public class ChangeRestoredEvent extends AbstractDomainEvent {
     private final ChangeKey key;

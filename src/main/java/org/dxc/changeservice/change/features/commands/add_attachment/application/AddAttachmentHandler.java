@@ -18,19 +18,11 @@ import java.util.UUID;
 /**
  * Application handler for the add attachment use case.
  *
- * @author SAADEN Yassin
  */
 public class AddAttachmentHandler implements IAddAttachmentHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     private final IFileStorage fileStorage;
-    /**
-     * Initializes AddAttachmentHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     * @param fileStorage file storage
-     */
 
     public AddAttachmentHandler(IChangeRepository changeRepository,
                                 IEventPublisher eventPublisher,
@@ -45,7 +37,6 @@ public class AddAttachmentHandler implements IAddAttachmentHandler {
      * @param command command to handle
      * @return handler result
      */
-
     @Override
     public UUID handle(AddAttachmentCommand command) {
         Change change = changeRepository.findById(command.changeId())

@@ -19,16 +19,11 @@ import java.time.Instant;
  * The reservation must participate in the same transaction as the consumer's business
  * work so failures roll back both the state change and the processed-message marker.
  *
- * @author SAADEN Yassin
  */
-
 @Repository
 public class TryMarkAsProcessedJdbc implements ITryMarkAsProcessed {
 
     private final JdbcTemplate jdbcTemplate;
-/**
- * Contract for try mark as processed jdbc.
- */
 
     public TryMarkAsProcessedJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -39,7 +34,6 @@ public class TryMarkAsProcessedJdbc implements ITryMarkAsProcessed {
      * @param messageId message id
      * @return result
      */
-
     @Override
     public boolean tryMarkAsProcessed(String messageId) {
         int insertedRows = jdbcTemplate.update("""

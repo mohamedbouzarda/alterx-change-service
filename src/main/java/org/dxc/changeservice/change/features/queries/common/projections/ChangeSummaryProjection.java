@@ -11,39 +11,65 @@ import java.util.UUID;
  * The DB computes actionCount and attachmentCount via COUNT subqueries in a single SQL statement.
  * This eliminates the N+1 problem completely — no lazy collection loading occurs.
  *
- * @author SAADEN Yassin
  */
 public interface ChangeSummaryProjection {
-    /** @return aggregate identifier */
+    /**
+     * @return aggregate identifier
+     */
     UUID getId();
 
-    /** @return business key */
+    /**
+     * @return business key
+     */
     String getChangeKey();
 
-    /** @return change title */
+    /**
+     * @return change title
+     */
     String getTitle();
 
-    /** @return client campus identifier */
-    String getChangeClientCampusId();
+    /**
+     * @return client campus identifier
+     */
+    String getClientCampusId();
 
-    /** @return lifecycle status */
+    /**
+     * @return owner campus snapshot
+     */
+    String getOwnerCampusId();
+
+    /**
+     * @return lifecycle status
+     */
     ChangeStatus getStatus();
 
-    /** @return derived risk level */
+    /**
+     * @return derived risk level
+     */
     RiskLevel getRiskLevel();
 
-    /** @return numeric risk score */
+    /**
+     * @return numeric risk score
+     */
     int getRiskScore();
 
-    /** @return owning Change Lead identifier */
+    /**
+     * @return owning Change Lead identifier
+     */
     String getChangeLeadId();
 
-    /** @return creation timestamp */
+    /**
+     * @return creation timestamp
+     */
     Instant getCreatedAt();
 
-    /** @return number of actions computed by the query */
+    /**
+     * @return number of actions computed by the query
+     */
     long getActionCount();
 
-    /** @return number of attachments computed by the query */
+    /**
+     * @return number of attachments computed by the query
+     */
     long getAttachmentCount();
 }

@@ -9,7 +9,6 @@ import java.util.Objects;
  * Value Object: ChangeLeadId — opaque reference to a User in the Identity Service.
  * Prevents primitive obsession on the cross-service ID field.
  *
- * @author SAADEN Yassin
  */
 public final class ChangeLeadId {
 
@@ -56,7 +55,6 @@ public final class ChangeLeadId {
      *
      * @return result
      */
-
     @Override
     public int hashCode() {
         return Objects.hash(value);
@@ -66,7 +64,6 @@ public final class ChangeLeadId {
      *
      * @return the converted
      */
-
     @Override
     public String toString() {
         return value;

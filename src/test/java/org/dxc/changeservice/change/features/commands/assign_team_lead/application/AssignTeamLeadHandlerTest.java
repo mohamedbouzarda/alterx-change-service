@@ -6,6 +6,9 @@ import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
+import org.dxc.changeservice.change.features.commands.assign_team_lead.application.exceptions.TeamLeadNotEligibleException;
+import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.out.IUserAccessContextQuery;
+import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.out.UserAccessContext;
 import org.dxc.changeservice.seedwork.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
@@ -18,6 +21,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,6 +46,9 @@ class AssignTeamLeadHandlerTest {
     @Mock
     private IEventPublisher eventPublisher;
 
+    @Mock
+    private IUserAccessContextQuery userAccessContextQuery;
+
     @InjectMocks
     private AssignTeamLeadHandler handler;
 
@@ -50,6 +57,7 @@ class AssignTeamLeadHandlerTest {
         Action action = action("Review me");
         Change change = teamReviewChangeWith(action);
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        eligibleTeamLead(TEAM_LEAD_ID);
 
         handler.handle(new AssignTeamLeadCommand(change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID));
 
@@ -70,6 +78,7 @@ class AssignTeamLeadHandlerTest {
                 action.getId(), rejectedTeamLeadId, ReviewDecision.REJECTED, "Unavailable");
         UUID rejectedAssignmentId = action.getTeamLeadAssignments().getFirst().getId();
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        eligibleTeamLead("replacement-team-lead");
 
         handler.handle(new AssignTeamLeadCommand(
                 change.getId(), CHANGE_LEAD_ID, action.getId(), "replacement-team-lead",
@@ -106,5 +115,69 @@ class AssignTeamLeadHandlerTest {
                 changeId, CHANGE_LEAD_ID, actionId, TEAM_LEAD_ID)))
                 .isInstanceOf(ResourceNotFoundException.class);
         verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_missing_user_when_assign_team_lead_then_resource_not_found_is_thrown() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> handler.handle(new AssignTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID)))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_inactive_user_when_assign_team_lead_then_team_lead_not_eligible_is_thrown() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, false, Set.of("TEAM_LEAD"))));
+
+        assertThatThrownBy(() -> handler.handle(new AssignTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID)))
+                .isInstanceOf(TeamLeadNotEligibleException.class);
+
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_user_without_team_lead_role_when_assign_team_lead_then_team_lead_not_eligible_is_thrown() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, true, Set.of("CHANGE_LEAD"))));
+
+        assertThatThrownBy(() -> handler.handle(new AssignTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID)))
+                .isInstanceOf(TeamLeadNotEligibleException.class);
+
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_access_context_for_another_user_when_assign_team_lead_then_team_lead_not_eligible_is_thrown() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
+                .thenReturn(Optional.of(new UserAccessContext("another-user", true, Set.of("TEAM_LEAD"))));
+
+        assertThatThrownBy(() -> handler.handle(new AssignTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID)))
+                .isInstanceOf(TeamLeadNotEligibleException.class);
+
+        verifyNoInteractions(eventPublisher);
+    }
+
+    private void eligibleTeamLead(String userId) {
+        when(userAccessContextQuery.findAccessContextByUserId(userId))
+                .thenReturn(Optional.of(new UserAccessContext(userId, true, Set.of("TEAM_LEAD"))));
     }
 }

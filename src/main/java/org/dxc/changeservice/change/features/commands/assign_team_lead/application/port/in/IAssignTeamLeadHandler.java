@@ -6,7 +6,6 @@ import org.dxc.changeservice.seedwork.application.ports.in.IVoidCommandHandler;
 /**
  * Application handler for the assign team lead use case.
  *
- * @author SAADEN Yassin
  */
 public interface IAssignTeamLeadHandler extends IVoidCommandHandler<AssignTeamLeadCommand> {
 }

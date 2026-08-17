@@ -1,52 +1,49 @@
 package org.dxc.changeservice.config;
 
-
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
-import org.springframework.kafka.core.*;
+import org.springframework.kafka.core.ConsumerFactory;
+import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
+import org.springframework.kafka.core.DefaultKafkaProducerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.core.ProducerFactory;
 import org.springframework.kafka.listener.ContainerProperties;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.FixedBackOff;
-/**
- * Configuration for kafka.
- */
 
+/**
+ * Configures Kafka producers for the transactional outbox relay and consumers for inbound integration
+ * events. Connection and serializer settings remain owned by Spring Boot's {@link KafkaProperties};
+ * this class supplies the service-specific acknowledgement and bounded retry policy.
+ */
 @Configuration
 @EnableConfigurationProperties({KafkaProperties.class, KafkaTopicProperties.class})
 public class KafkaConfig {
 
     private final KafkaProperties kafkaProperties;
-    /**
-     * Initializes KafkaConfig with its required collaborators.
-     *
-     * @param kafkaProperties kafka properties
-     */
 
     public KafkaConfig(KafkaProperties kafkaProperties) {
         this.kafkaProperties = kafkaProperties;
     }
 
-    // =========================================================================
-    // Producer
-    // =========================================================================
     /**
      * Creates the Kafka producer factory used by the outbox relay.
      *
-     * @return result
+     * @return a producer factory built from the configured Spring Boot Kafka properties
      */
     @Bean
     public ProducerFactory<String, String> producerFactory() {
         return new DefaultKafkaProducerFactory<>(kafkaProperties.buildProducerProperties());
     }
+
     /**
      * Creates the Kafka template used to publish integration events.
      *
-     * @return result
+     * @return the template used by the outbox publisher to send integration events
      */
-
     @Bean
     public KafkaTemplate<String, String> kafkaTemplate() {
         KafkaTemplate<String, String> kafkaTemplate = new KafkaTemplate<>(producerFactory());
@@ -54,24 +51,21 @@ public class KafkaConfig {
         return kafkaTemplate;
     }
 
-    // =========================================================================
-    // Consumer
-    // =========================================================================
     /**
      * Creates the Kafka consumer factory used by inbound adapters.
      *
-     * @return result
+     * @return a consumer factory built from the configured Spring Boot Kafka properties
      */
     @Bean
     public ConsumerFactory<String, Object> consumerFactory() {
         return new DefaultKafkaConsumerFactory<>(kafkaProperties.buildConsumerProperties());
     }
+
     /**
      * Creates the Kafka listener container factory for validated consumers.
      *
-     * @return result
+     * @return the listener factory used by inbound Kafka adapters
      */
-
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, Object> kafkaListenerContainerFactory() {
         ConcurrentKafkaListenerContainerFactory<String, Object> factory =
@@ -84,7 +78,7 @@ public class KafkaConfig {
                 kafkaProperties.getListener().isMissingTopicsFatal());
         factory.getContainerProperties().setObservationEnabled(
                 kafkaProperties.getListener().isObservationEnabled());
-        // Retry 3 times with 2-second backoff before sending to DLT
+        // Retry three times at two-second intervals before the listener's recovery path runs.
         factory.setCommonErrorHandler(
                 new DefaultErrorHandler(new FixedBackOff(2000L, 3)));
         return factory;

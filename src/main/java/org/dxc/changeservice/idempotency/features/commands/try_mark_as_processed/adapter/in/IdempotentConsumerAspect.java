@@ -19,9 +19,7 @@ import java.lang.reflect.Method;
 /**
  * Inbound adapter that triggers the idempotent consumer aspect use case.
  *
- * @author SAADEN Yassin
  */
-
 @Aspect
 @Component
 public class IdempotentConsumerAspect {
@@ -33,12 +31,6 @@ public class IdempotentConsumerAspect {
     private final ExpressionParser expressionParser = new SpelExpressionParser();
     private final DefaultParameterNameDiscoverer parameterNameDiscoverer =
             new DefaultParameterNameDiscoverer();
-    /**
-     * Initializes IdempotentConsumerAspect with its required collaborators.
-     *
-     * @param handler handler
-     * @param transactionOperations transaction operations
-     */
 
     public IdempotentConsumerAspect(ITryMarkAsProcessedHandler handler,
                                     TransactionOperations transactionOperations) {
@@ -52,7 +44,6 @@ public class IdempotentConsumerAspect {
      * @param idempotentConsumer idempotent consumer
      * @return result
      */
-
     @Around("@annotation(idempotentConsumer)")
     public Object deduplicate(ProceedingJoinPoint joinPoint, IdempotentConsumer idempotentConsumer)
             throws Throwable {

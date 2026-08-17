@@ -3,7 +3,6 @@ package org.dxc.changeservice.change.features.commands.hard_delete_expired_chang
 /**
  * Feature port for the hard delete expired changes use case.
  *
- * @author SAADEN Yassin
  */
 public interface IHardDeleteExpiredChanges {
     int hardDelete(int retentionDays);

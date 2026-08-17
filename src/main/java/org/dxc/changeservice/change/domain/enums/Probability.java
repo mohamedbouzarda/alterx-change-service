@@ -3,7 +3,6 @@ package org.dxc.changeservice.change.domain.enums;
 /**
  * Probability axis of the 5x5 risk matrix used to derive a change's risk score.
  *
- * @author SAADEN Yassin
  */
 public enum Probability {
     /** The risk is highly unlikely to occur. */

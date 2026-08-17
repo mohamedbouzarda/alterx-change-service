@@ -9,7 +9,6 @@ import java.time.Instant;
 /**
  * Domain event raised when a change is deleted.
  *
- * @author SAADEN Yassin
  */
 public class ChangeDeletedEvent extends AbstractDomainEvent {
     private final ChangeKey key;

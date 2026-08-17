@@ -9,18 +9,10 @@ import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
 /**
  * Application handler for the record outsourcing manager decision use case.
  *
- * @author SAADEN Yassin
  */
 public class RecordOutsourcingManagerDecisionHandler implements IRecordOutsourcingManagerDecisionHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Performs the record outsourcing manager decision handler operation.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     *
-     */
 
     public RecordOutsourcingManagerDecisionHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
@@ -31,7 +23,6 @@ public class RecordOutsourcingManagerDecisionHandler implements IRecordOutsourci
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(RecordOutsourcingManagerDecisionCommand command) {
         Change change = changeRepository.findById(command.changeId())

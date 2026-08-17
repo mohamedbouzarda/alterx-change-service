@@ -14,9 +14,7 @@ import java.util.UUID;
 /**
  * Outbound adapter supporting the find expired assignments jpa feature.
  *
- * @author SAADEN Yassin
  */
-
 @Repository
 public class FindExpiredAssignmentsJpa implements IFindExpiredAssignments {
 
@@ -32,11 +30,6 @@ public class FindExpiredAssignmentsJpa implements IFindExpiredAssignments {
     private static final SortQuery DEFAULT_CHANGE_SORT = SortQuery.desc("createdAt");
 
     private final IChangeJpaRepository jpaRepository;
-    /**
-     * Initializes FindExpiredAssignmentsJpa with its required collaborators.
-     *
-     * @param jpaRepository jpa repository
-     */
 
     public FindExpiredAssignmentsJpa(IChangeJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
@@ -47,7 +40,6 @@ public class FindExpiredAssignmentsJpa implements IFindExpiredAssignments {
      * @param assignedBefore assigned before
      * @return result
      */
-
     @Override
     @Transactional(readOnly = true)
     public List<ExpiredAssignment> findExpiredAssignments(Instant assignedBefore) {

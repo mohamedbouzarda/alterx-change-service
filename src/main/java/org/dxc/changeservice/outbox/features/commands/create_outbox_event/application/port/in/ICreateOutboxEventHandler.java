@@ -8,7 +8,6 @@ import java.util.UUID;
 /**
  * Application handler for the create outbox event use case.
  *
- * @author SAADEN Yassin
  */
 public interface ICreateOutboxEventHandler extends IReturnCommandHandler<UUID, CreateOutboxEventCommand> {
 }

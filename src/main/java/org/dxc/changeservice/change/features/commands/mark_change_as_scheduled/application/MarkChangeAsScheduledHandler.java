@@ -9,17 +9,10 @@ import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
 /**
  * Application handler for the mark change as scheduled use case.
  *
- * @author SAADEN Yassin
  */
 public class MarkChangeAsScheduledHandler implements IMarkChangeAsScheduledHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes MarkChangeAsScheduledHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public MarkChangeAsScheduledHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
@@ -30,7 +23,6 @@ public class MarkChangeAsScheduledHandler implements IMarkChangeAsScheduledHandl
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(MarkChangeAsScheduledCommand command) {
         Change change = changeRepository.findById(command.changeId())

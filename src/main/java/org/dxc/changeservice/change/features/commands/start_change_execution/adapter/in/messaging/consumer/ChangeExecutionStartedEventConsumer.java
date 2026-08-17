@@ -17,9 +17,7 @@ import java.util.UUID;
 /**
  * Inbound adapter that triggers the change execution started event consumer use case.
  *
- * @author SAADEN Yassin
  */
-
 @Component
 public class ChangeExecutionStartedEventConsumer {
 
@@ -27,11 +25,6 @@ public class ChangeExecutionStartedEventConsumer {
             LoggerFactory.getLogger(ChangeExecutionStartedEventConsumer.class);
 
     private final IStartChangeExecution handler;
-    /**
-     * Initializes ChangeExecutionStartedEventConsumer with its required collaborators.
-     *
-     * @param handler handler
-     */
 
     public ChangeExecutionStartedEventConsumer(IStartChangeExecution handler) {
         this.handler = handler;
@@ -41,7 +34,6 @@ public class ChangeExecutionStartedEventConsumer {
      *
      * @param message message
      */
-
     @RetryableTopic(
             attempts = "3",
             backoff = @Backoff(delay = 2000, multiplier = 2.0),

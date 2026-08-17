@@ -6,49 +6,42 @@ import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapte
 
 import java.time.Instant;
 import java.util.UUID;
-/**
- * Integration event published when a Team Lead records a review decision.
- * <p>
- * Consumed by the Notification Service to notify the Change Lead about the
- * action-level decision.
- *
- * @param eventId integration event identifier
- * @param changeId change aggregate identifier
- * @param changeKey change business key
- * @param changeTitle change title
- * @param changeLeadId Change Lead identifier
- * @param actionId action identifier
- * @param actionTitle action title
- * @param teamLeadId Team Lead identifier
- * @param decision recorded review decision
- * @param justification decision justification text
- * @param occurredOn event occurrence timestamp
- * @author SAADEN Yassin
- *
- */@Builder
-/**
- * Initializes TeamLeadDecisionRecordedIntegrationEvent with its required collaborators.
- *
- * @param eventId event id
- * @param changeId change id
- * @param changeKey change key
- * @param changeTitle change title
- * @param changeLeadId change lead id
- * @param actionId action id
- * @param actionTitle action title
- * @param teamLeadId team lead id
- * @param decision decision
- * @param justification justification
- * @param occurredOn occurred on
- */
 
-@PublishToOutbox(domainEvent = TeamLeadDecisionRecordedEvent.class, eventType = "TEAM_LEAD_DECISION_RECORDED")
+/**
+ * Outbox payload emitted when a Team Lead records a decision for an action assignment.
+ *
+ * <p>The payload is a versioned integration contract. It carries the identifiers and campus context
+ * consumers need for routing and notification without requiring a synchronous query to Change Service.</p>
+ *
+ * @param eventId unique integration-event identifier
+ * @param changeId Change aggregate identifier
+ * @param changeKey business identifier of the Change
+ * @param changeTitle title captured when the decision was recorded
+ * @param clientCampusId campus that requested the Change
+ * @param ownerCampusId campus that owns the Change
+ * @param changeLeadId Change Lead responsible for the Change
+ * @param actionId Action identifier
+ * @param actionTitle title captured when the decision was recorded
+ * @param assignmentId review-assignment identifier
+ * @param resultingActionStatus Action status after applying the decision
+ * @param teamLeadId Team Lead who recorded the decision
+ * @param decision recorded decision value
+ * @param justification optional decision justification
+ * @param occurredOn event occurrence timestamp
+ */
+@Builder
+@PublishToOutbox(
+        domainEvent = TeamLeadDecisionRecordedEvent.class,
+        eventType = "TEAM_LEAD_DECISION_RECORDED",
+        mapper = TeamLeadDecisionRecordedIntegrationEventMapper.class
+)
 public record TeamLeadDecisionRecordedIntegrationEvent(
         UUID eventId,
         UUID changeId,
         String changeKey,
         String changeTitle,
-        String changeClientCampusId,
+        String clientCampusId,
+        String ownerCampusId,
         String changeLeadId,
         UUID actionId,
         String actionTitle,
@@ -59,29 +52,4 @@ public record TeamLeadDecisionRecordedIntegrationEvent(
         String justification,
         Instant occurredOn
 ) {
-    /**
-     * Maps the domain event to the public Kafka contract.
-     *
-     * @param event source domain event
-     * @return integration event payload written to the outbox
-     */
-
-    public static TeamLeadDecisionRecordedIntegrationEvent fromDomainEvent(TeamLeadDecisionRecordedEvent event) {
-        return TeamLeadDecisionRecordedIntegrationEvent.builder()
-                .eventId(event.getEventId())
-                .changeId(UUID.fromString(event.getAggregateRootId().toString()))
-                .changeKey(event.getChangeKey().value())
-                .changeTitle(event.getChangeTitle().value())
-                .changeClientCampusId(event.getChangeClientCampusId().value())
-                .changeLeadId(event.getChangeLeadId().value())
-                .actionId(event.getActionId())
-                .actionTitle(event.getActionTitle().value())
-                .assignmentId(event.getAssignmentId())
-                .resultingActionStatus(event.getResultingActionStatus().name())
-                .teamLeadId(event.getTeamLeadId().value())
-                .decision(event.getDecision().name())
-                .justification(event.getJustification())
-                .occurredOn(event.getOccurredOn())
-                .build();
-    }
 }

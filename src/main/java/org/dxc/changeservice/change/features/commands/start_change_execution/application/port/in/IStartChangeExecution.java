@@ -6,7 +6,6 @@ import org.dxc.changeservice.seedwork.application.ports.in.IVoidCommandHandler;
 /**
  * Feature port for the start change execution use case.
  *
- * @author SAADEN Yassin
  */
 public interface IStartChangeExecution extends IVoidCommandHandler<StartChangeExecutionCommand> {
 }

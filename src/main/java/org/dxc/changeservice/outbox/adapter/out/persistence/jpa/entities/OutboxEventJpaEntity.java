@@ -10,7 +10,6 @@ import java.util.UUID;
 /**
  * JPA entity mapping for outbox event persistence.
  */
-
 @Entity
 @Table(name = "outbox_events")
 @Getter

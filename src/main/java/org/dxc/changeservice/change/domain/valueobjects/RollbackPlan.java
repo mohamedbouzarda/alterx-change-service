@@ -35,7 +35,6 @@ import java.util.Optional;
  *   <li>Instances are immutable.</li>
  * </ul>
  *
- * @author SAADEN Yassin
  */
 public final class RollbackPlan {
 
@@ -151,7 +150,6 @@ public final class RollbackPlan {
      *
      * @return result
      */
-
     @Override
     public int hashCode() {
         return Objects.hash(value);
@@ -161,7 +159,6 @@ public final class RollbackPlan {
      *
      * @return the converted
      */
-
     @Override
     public String toString() {
         return value != null ? value : "";

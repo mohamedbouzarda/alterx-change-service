@@ -19,7 +19,6 @@ import java.util.UUID;
 /**
  * Infrastructure adapter for the Change write-side repository.
  */
-
 @Repository
 @Transactional
 public class ChangeRepositoryJpa implements IChangeRepository {
@@ -43,7 +42,6 @@ public class ChangeRepositoryJpa implements IChangeRepository {
      * @param change change
      * @return result
      */
-
     @Override
     public Change save(Change change) {
         // 1. Check if the entity already exists in the database
@@ -86,7 +84,6 @@ public class ChangeRepositoryJpa implements IChangeRepository {
      * @param changeId change aggregate identifier
      * @return result
      */
-
     @Override
     public Optional<Change> findRestorableById(UUID changeId) {
         return jpaRepository.findRestorableById(changeId)
@@ -98,7 +95,6 @@ public class ChangeRepositoryJpa implements IChangeRepository {
      * @param change change
      * @return result
      */
-
     @Override
     public Change saveRestored(Change change) {
         int updatedRows = jdbcTemplate.update(
@@ -116,7 +112,6 @@ public class ChangeRepositoryJpa implements IChangeRepository {
      * @param id id
      * @return result
      */
-
     @Override
     @Transactional(readOnly = true)
     public Optional<Change> findById(UUID id) {
@@ -128,7 +123,6 @@ public class ChangeRepositoryJpa implements IChangeRepository {
      * @param key key
      * @return result
      */
-
     @Override
     @Transactional(readOnly = true)
     public Optional<Change> findByKey(ChangeKey key) {
@@ -141,7 +135,6 @@ public class ChangeRepositoryJpa implements IChangeRepository {
      * @param key key
      * @return result
      */
-
     @Override
     @Transactional(readOnly = true)
     public boolean existsByKey(ChangeKey key) {

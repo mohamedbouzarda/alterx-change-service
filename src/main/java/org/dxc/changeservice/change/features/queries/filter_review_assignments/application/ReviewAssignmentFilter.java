@@ -4,7 +4,6 @@ package org.dxc.changeservice.change.features.queries.filter_review_assignments.
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 
 import java.time.Instant;
-import java.util.UUID;
 
 /**
  * isPending: true  = reviewDecision IS NULL (no decision yet).
@@ -14,8 +13,6 @@ import java.util.UUID;
  * When isPending = true, the decision field is ignored by the predicate
  * builder (a pending assignment cannot have a decision).
  *
- * @param actionId action identifier
- * @param changeId change aggregate identifier
  * @param teamLeadId Team Lead identifier
  * @param isPending whether the assignment is still pending
  * @param decision recorded review decision
@@ -23,12 +20,9 @@ import java.util.UUID;
  * @param assignedBefore inclusive upper assignment timestamp filter
  * @param reviewedAfter inclusive lower review timestamp filter
  * @param reviewedBefore inclusive upper review timestamp filter
- * @author SAADEN Yassin
  *
  */
 public record ReviewAssignmentFilter(
-        UUID actionId,
-        UUID changeId,
         String teamLeadId,
         Boolean isPending,
         ReviewDecision decision,
@@ -44,8 +38,6 @@ public record ReviewAssignmentFilter(
      */
     public static ReviewAssignmentFilter empty() {
         return new ReviewAssignmentFilter(
-                null,
-                null,
                 null,
                 null,
                 null,
@@ -69,8 +61,6 @@ public record ReviewAssignmentFilter(
      * Builder for optional review-assignment filter criteria.
      */
     public static final class Builder {
-        private UUID actionId;
-        private UUID changeId;
         private String teamLeadId;
         private Boolean isPending;
         private ReviewDecision decision;
@@ -78,28 +68,6 @@ public record ReviewAssignmentFilter(
         private Instant assignedBefore;
         private Instant reviewedAfter;
         private Instant reviewedBefore;
-
-        /**
-         * Filters assignments by action identifier.
-         *
-         * @param v action identifier
-         * @return this builder
-         */
-        public Builder actionId(UUID v) {
-            this.actionId = v;
-            return this;
-        }
-
-        /**
-         * Filters assignments by change identifier.
-         *
-         * @param v change identifier
-         * @return this builder
-         */
-        public Builder changeId(UUID v) {
-            this.changeId = v;
-            return this;
-        }
 
         /**
          * Filters assignments by Team Lead identifier.
@@ -185,8 +153,6 @@ public record ReviewAssignmentFilter(
          */
         public ReviewAssignmentFilter build() {
             return new ReviewAssignmentFilter(
-                    actionId,
-                    changeId,
                     teamLeadId,
                     isPending,
                     decision,

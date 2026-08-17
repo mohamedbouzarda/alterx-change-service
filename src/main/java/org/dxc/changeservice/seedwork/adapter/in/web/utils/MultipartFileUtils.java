@@ -6,9 +6,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 
-/**
- * Contract for multipart file utils.
- */
 public final class MultipartFileUtils {
 
     // Private constructor prevents anyone from instantiating this class (new MultipartFileUtils())

@@ -30,7 +30,6 @@ import java.util.*;
  * This keeps the package boundary clean and prevents accidental mutation from
  * outside the aggregate.
  *
- * @author SAADEN Yassin
  */
 public final class ActionCollection {
 

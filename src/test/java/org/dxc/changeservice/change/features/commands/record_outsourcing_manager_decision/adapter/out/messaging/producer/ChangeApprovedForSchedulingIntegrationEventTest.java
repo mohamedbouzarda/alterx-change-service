@@ -21,7 +21,7 @@ class ChangeApprovedForSchedulingIntegrationEventTest {
                 new ChangeApprovedForSchedulingEvent(changeId, occurredOn);
 
         ChangeApprovedForSchedulingIntegrationEvent event =
-                ChangeApprovedForSchedulingIntegrationEvent.fromDomainEvent(domainEvent);
+                new ChangeApprovedForSchedulingIntegrationEventMapper().map(domainEvent);
 
         assertThat(event.eventId()).isEqualTo(domainEvent.getEventId());
         assertThat(event.changeId()).isEqualTo(changeId);

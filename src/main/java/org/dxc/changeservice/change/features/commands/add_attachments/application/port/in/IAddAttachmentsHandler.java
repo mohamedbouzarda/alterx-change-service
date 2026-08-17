@@ -9,7 +9,6 @@ import java.util.UUID;
 /**
  * Application handler for the add attachments use case.
  *
- * @author SAADEN Yassin
  */
 public interface IAddAttachmentsHandler extends IReturnCommandHandler<List<UUID>, AddAttachmentsCommand> {
 }

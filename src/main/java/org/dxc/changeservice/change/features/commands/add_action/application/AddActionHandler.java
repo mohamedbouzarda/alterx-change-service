@@ -17,17 +17,10 @@ import java.util.UUID;
 /**
  * Application handler for the add action use case.
  *
- * @author SAADEN Yassin
  */
 public class AddActionHandler implements IAddActionHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes AddActionHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public AddActionHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
@@ -39,7 +32,6 @@ public class AddActionHandler implements IAddActionHandler {
      * @param command command to handle
      * @return handler result
      */
-
     @Override
     public UUID handle(AddActionCommand command) {
         Change change = changeRepository.findById(command.changeId())

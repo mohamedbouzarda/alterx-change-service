@@ -23,10 +23,12 @@ import org.dxc.changeservice.change.features.commands.update_change.adapter.in.w
 import org.dxc.changeservice.change.features.queries.filter_actions.adapter.in.web.FilterActionsController;
 import org.dxc.changeservice.change.features.queries.filter_changes.adapter.in.web.FilterChangesController;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.adapter.in.web.FilterReviewAssignmentsController;
+import org.dxc.changeservice.change.features.queries.check_change_existence.adapter.in.web.ChangeExistenceController;
+import org.dxc.changeservice.change.features.queries.get_action_by_id.adapter.in.web.GetActionByIdController;
+import org.dxc.changeservice.change.features.queries.get_change_attachments.adapter.in.web.GetChangeAttachmentsController;
 import org.dxc.changeservice.change.features.queries.get_change_by_id.adapter.in.web.GetChangeByIdController;
 import org.dxc.changeservice.change.features.queries.get_change_by_key.adapter.in.web.GetChangeByKeyController;
-import org.dxc.changeservice.change.features.queries.get_changes_assigned_to_me.adapter.in.web.GetChangesAssignedToMeController;
-import org.dxc.changeservice.change.features.queries.get_my_changes.adapter.in.web.GetMyChangesController;
+import org.dxc.changeservice.change.features.queries.get_change_ids_by_client_campus.adapter.in.web.GetChangeIdsByClientCampusController;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.bind.annotation.RestController;
@@ -45,7 +47,8 @@ class ChangeControllerSecurityContractTest {
             "TEAM_LEAD",
             "OUTSOURCING_MANAGER",
             "CHANGE_MANAGER",
-            "INCIDENT_MANAGER"
+            "INCIDENT_MANAGER",
+            "CHANGE_SERVICE_INTERNAL_CALLER"
     );
 
     private static final Map<Class<?>, Set<String>> EXPECTED_ROLES_BY_CONTROLLER = Map.ofEntries(
@@ -68,18 +71,20 @@ class ChangeControllerSecurityContractTest {
             Map.entry(SubmitToOutsourcingManagerController.class, Set.of("CHANGE_LEAD")),
             Map.entry(UpdateActionController.class, Set.of("CHANGE_LEAD")),
             Map.entry(UpdateChangeController.class, Set.of("CHANGE_LEAD")),
-            Map.entry(FilterActionsController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD")),
-            Map.entry(FilterChangesController.class, Set.of("CHANGE_LEAD", "OUTSOURCING_MANAGER")),
-            Map.entry(FilterReviewAssignmentsController.class, Set.of("CHANGE_LEAD")),
-            Map.entry(GetChangeByIdController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "OUTSOURCING_MANAGER")),
-            Map.entry(GetChangeByKeyController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "OUTSOURCING_MANAGER", "CHANGE_MANAGER")),
-            Map.entry(GetChangesAssignedToMeController.class, Set.of("TEAM_LEAD")),
-            Map.entry(GetMyChangesController.class, Set.of("CHANGE_LEAD"))
+            Map.entry(FilterActionsController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "CHANGE_MANAGER", "OUTSOURCING_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER")),
+            Map.entry(FilterChangesController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "CHANGE_MANAGER", "OUTSOURCING_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER")),
+            Map.entry(FilterReviewAssignmentsController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "CHANGE_MANAGER", "OUTSOURCING_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER")),
+            Map.entry(GetChangeByIdController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "CHANGE_MANAGER", "OUTSOURCING_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER")),
+            Map.entry(GetChangeByKeyController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "OUTSOURCING_MANAGER", "CHANGE_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER")),
+            Map.entry(GetChangeAttachmentsController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "OUTSOURCING_MANAGER", "CHANGE_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER")),
+            Map.entry(GetActionByIdController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "OUTSOURCING_MANAGER", "CHANGE_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER")),
+            Map.entry(ChangeExistenceController.class, Set.of("CHANGE_SERVICE_INTERNAL_CALLER")),
+            Map.entry(GetChangeIdsByClientCampusController.class, Set.of("CHANGE_SERVICE_INTERNAL_CALLER"))
     );
 
     @Test
     void given_change_rest_controllers_when_security_contract_is_checked_then_each_controller_has_expected_roles() {
-        assertThat(EXPECTED_ROLES_BY_CONTROLLER).hasSize(26);
+        assertThat(EXPECTED_ROLES_BY_CONTROLLER).hasSize(28);
 
         EXPECTED_ROLES_BY_CONTROLLER.forEach((controller, expectedRoles) -> {
             assertThat(controller.getAnnotation(RestController.class))

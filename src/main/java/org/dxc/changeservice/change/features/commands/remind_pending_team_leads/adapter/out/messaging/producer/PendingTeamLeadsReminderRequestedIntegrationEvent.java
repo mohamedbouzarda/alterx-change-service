@@ -19,17 +19,20 @@ import java.util.UUID;
  * @param changeKey change business key
  * @param pendingAssignments pending Team Lead assignments to notify
  * @param occurredOn event occurrence timestamp
- * @author SAADEN Yassin
  */
-
 @Builder
-@PublishToOutbox(domainEvent = PendingTeamLeadsReminderRequestedEvent.class, eventType = "PENDING_TEAM_LEADS_REMINDER_REQUESTED")
+@PublishToOutbox(
+        domainEvent = PendingTeamLeadsReminderRequestedEvent.class,
+        eventType = "PENDING_TEAM_LEADS_REMINDER_REQUESTED",
+        mapper = PendingTeamLeadsReminderRequestedIntegrationEventMapper.class
+)
 public record PendingTeamLeadsReminderRequestedIntegrationEvent(
         UUID eventId,
         UUID changeId,
         String changeKey,
         String changeTitle,
-        String changeClientCampusId,
+        String clientCampusId,
+        String ownerCampusId,
         List<PendingAssignmentItem> pendingAssignments,
         Instant occurredOn
 ) {
@@ -47,28 +50,4 @@ public record PendingTeamLeadsReminderRequestedIntegrationEvent(
     ) {
     }
 
-    /**
-     * Creates the integration event from the domain event.
-     *
-     * @param event event
-     * @return predicate built from the filter
-     */
-    public static PendingTeamLeadsReminderRequestedIntegrationEvent fromDomainEvent(PendingTeamLeadsReminderRequestedEvent event) {
-        List<PendingAssignmentItem> pendingAssignments = event.getPendingAssignments().stream().map(
-                pendingAssignment -> new PendingAssignmentItem(
-                        pendingAssignment.actionId(),
-                        pendingAssignment.actionTitle().value(),
-                        pendingAssignment.teamLeadId().value()
-                )
-        ).toList();
-        return PendingTeamLeadsReminderRequestedIntegrationEvent.builder()
-                .eventId(event.getEventId())
-                .changeId(UUID.fromString(event.getAggregateRootId().toString()))
-                .changeKey(event.getChangeKey().value())
-                .changeTitle(event.getChangeTitle().value())
-                .changeClientCampusId(event.getChangeClientCampusId().value())
-                .pendingAssignments(pendingAssignments)
-                .occurredOn(event.getOccurredOn())
-                .build();
-    }
 }

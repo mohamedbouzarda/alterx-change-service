@@ -1,8 +1,5 @@
 package org.dxc.changeservice.seedwork.application.ports.out;
 
-/**
- * Contract for file storage.
- */
 public interface IFileStorage {
     /**
      * Stores file content under the supplied filename.

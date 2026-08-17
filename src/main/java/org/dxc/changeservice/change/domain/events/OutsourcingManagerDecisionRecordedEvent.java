@@ -1,10 +1,8 @@
 package org.dxc.changeservice.change.domain.events;
 
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.Title;
+import org.dxc.changeservice.change.domain.valueobjects.*;
+import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
@@ -13,13 +11,13 @@ import java.util.UUID;
 /**
  * Domain event raised after an Outsourcing Manager decision is applied to a change.
  *
- * @author SAADEN Yassin
  */
 public class OutsourcingManagerDecisionRecordedEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
     private final Title changeTitle;
-    private final ChangeClientCampusId changeClientCampusId;
+    private final CampusId clientCampusId;
+    private final CampusId ownerCampusId;
     private final ChangeLeadId changeLeadId;
     private final ReviewDecision decision;
     private final String justification;
@@ -35,7 +33,8 @@ public class OutsourcingManagerDecisionRecordedEvent extends AbstractDomainEvent
      */
     public OutsourcingManagerDecisionRecordedEvent(UUID changeId, ChangeKey changeKey,
                                                    Title changeTitle,
-                                                   ChangeClientCampusId changeClientCampusId,
+                                                   CampusId clientCampusId,
+                                                   CampusId ownerCampusId,
                                                    ChangeLeadId changeLeadId,
                                                    ReviewDecision decision,
                                                    String justification,
@@ -43,7 +42,8 @@ public class OutsourcingManagerDecisionRecordedEvent extends AbstractDomainEvent
         super(changeId, occurredOn);
         this.changeKey = changeKey;
         this.changeTitle = changeTitle;
-        this.changeClientCampusId = changeClientCampusId;
+        this.clientCampusId = clientCampusId;
+        this.ownerCampusId = ownerCampusId;
         this.changeLeadId = changeLeadId;
         this.decision = decision;
         this.justification = justification;
@@ -51,7 +51,9 @@ public class OutsourcingManagerDecisionRecordedEvent extends AbstractDomainEvent
 
     public Title getChangeTitle() { return changeTitle; }
 
-    public ChangeClientCampusId getChangeClientCampusId() { return changeClientCampusId; }
+    public CampusId getClientCampusId() { return clientCampusId; }
+
+    public CampusId getOwnerCampusId() { return ownerCampusId; }
 
     public ChangeLeadId getChangeLeadId() { return changeLeadId; }
 

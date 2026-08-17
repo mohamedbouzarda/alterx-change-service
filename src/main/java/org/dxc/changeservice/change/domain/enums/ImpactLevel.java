@@ -3,7 +3,6 @@ package org.dxc.changeservice.change.domain.enums;
 /**
  * Impact axis of the 5x5 risk matrix used to derive a change's risk score.
  *
- * @author SAADEN Yassin
  */
 public enum ImpactLevel {
     /** Minimal business or technical impact. */

@@ -26,9 +26,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the add attachment use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Attachments", description = "Operations for creating and managing change attachments.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
@@ -36,11 +34,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class AddAttachmentController {
     private final IAddAttachmentHandler addAttachmentHandler;
-    /**
-     * Initializes AddAttachmentController with its required collaborators.
-     *
-     * @param addAttachmentHandler add attachment handler
-     */
 
     public AddAttachmentController(IAddAttachmentHandler addAttachmentHandler) {
         this.addAttachmentHandler = addAttachmentHandler;
@@ -53,7 +46,6 @@ public class AddAttachmentController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Upload a change attachment",
             operationId = "addAttachment"
@@ -64,15 +56,6 @@ public class AddAttachmentController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the add attachment operation.
-     *
-     * @param changeId change id
-     * @param file file
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PostMapping(path = "/{changeId}/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<UUID> addAttachment(@PathVariable UUID changeId,
                                               @ValidFile @RequestPart("file") MultipartFile file,

@@ -2,12 +2,11 @@ package org.dxc.changeservice.change.features.queries.get_change_by_id.applicati
 
 import org.dxc.changeservice.change.features.queries.get_change_by_id.application.GetChangeByIdQuery;
 import org.dxc.changeservice.change.features.queries.common.dtos.ChangeDetailResponse;
-import org.dxc.changeservice.seedwork.application.ports.in.IQueryHandler;
+import org.dxc.changeservice.seedwork.application.ports.in.IReturnQueryHandler;
 
 /**
  * Application handler for the get change by id use case.
  *
- * @author SAADEN Yassin
  */
-public interface IGetChangeByIdHandler extends IQueryHandler<ChangeDetailResponse, GetChangeByIdQuery> {
+public interface IGetChangeByIdHandler extends IReturnQueryHandler<ChangeDetailResponse, GetChangeByIdQuery> {
 }

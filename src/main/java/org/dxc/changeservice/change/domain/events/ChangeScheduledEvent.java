@@ -1,9 +1,7 @@
 package org.dxc.changeservice.change.domain.events;
 
-import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.Title;
+import org.dxc.changeservice.change.domain.valueobjects.*;
+import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
@@ -12,13 +10,13 @@ import java.util.UUID;
 /**
  * Domain event raised when the scheduler service confirms a schedule for a change.
  *
- * @author SAADEN Yassin
  */
 public final class ChangeScheduledEvent extends AbstractDomainEvent {
 
     private final ChangeKey changeKey;
     private final Title changeTitle;
-    private final ChangeClientCampusId changeClientCampusId;
+    private final CampusId clientCampusId;
+    private final CampusId ownerCampusId;
     private final ChangeLeadId changeLeadId;
     private final String scheduleId;
 
@@ -31,18 +29,21 @@ public final class ChangeScheduledEvent extends AbstractDomainEvent {
      * @param occurredOn event occurrence timestamp
      */
     public ChangeScheduledEvent(UUID changeId, ChangeKey changeKey, Title changeTitle,
-                                ChangeClientCampusId changeClientCampusId,
+                                CampusId clientCampusId,
+                                CampusId ownerCampusId,
                                 ChangeLeadId changeLeadId, String scheduleId, Instant occurredOn) {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
         this.changeTitle = changeTitle;
-        this.changeClientCampusId = changeClientCampusId;
+        this.clientCampusId = clientCampusId;
+        this.ownerCampusId = ownerCampusId;
         this.changeLeadId = changeLeadId;
         this.scheduleId = scheduleId;
     }
 
     public Title getChangeTitle() { return changeTitle; }
-    public ChangeClientCampusId getChangeClientCampusId() { return changeClientCampusId; }
+    public CampusId getClientCampusId() { return clientCampusId; }
+    public CampusId getOwnerCampusId() { return ownerCampusId; }
     public ChangeLeadId getChangeLeadId() { return changeLeadId; }
 
     /**

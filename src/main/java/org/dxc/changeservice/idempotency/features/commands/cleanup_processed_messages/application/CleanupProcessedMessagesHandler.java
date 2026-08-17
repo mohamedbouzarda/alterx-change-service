@@ -9,16 +9,10 @@ import java.time.temporal.ChronoUnit;
 /**
  * Application handler for the cleanup processed messages use case.
  *
- * @author SAADEN Yassin
  */
 public class CleanupProcessedMessagesHandler implements ICleanupProcessedMessagesHandler {
 
     ICleanupProcessedMessages cleanupProcessedMessages;
-    /**
-     * Initializes CleanupProcessedMessagesHandler with its required collaborators.
-     *
-     * @param cleanupProcessedMessages cleanup processed messages
-     */
 
     public CleanupProcessedMessagesHandler(ICleanupProcessedMessages cleanupProcessedMessages) {
         this.cleanupProcessedMessages = cleanupProcessedMessages;

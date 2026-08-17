@@ -14,7 +14,6 @@ import java.util.UUID;
 /**
  * Domain event raised when a new change is created.
  *
- * @author SAADEN Yassin
  */
 public final class ChangeCreatedEvent extends AbstractDomainEvent {
 

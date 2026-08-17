@@ -16,7 +16,6 @@ import java.util.Optional;
  * {@link #empty()}. Present text cannot exceed
  * {@value DomainConstraints#DESCRIPTION_MAX_LENGTH} normalized characters.</p>
  *
- * @author SAADEN Yassin
  */
 public final class Description {
 

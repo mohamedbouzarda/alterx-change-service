@@ -6,7 +6,6 @@ import org.dxc.changeservice.outbox.features.commands.cleanup_published_outbox_e
 /**
  * Application handler for the cleanup published outbox events use case.
  *
- * @author SAADEN Yassin
  */
 public interface ICleanupPublishedOutboxEventsHandler extends IVoidCommandHandler<CleanupPublishedOutboxEventsCommand> {
 }

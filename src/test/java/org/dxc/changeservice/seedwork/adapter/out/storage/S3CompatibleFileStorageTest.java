@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
@@ -57,7 +58,7 @@ class S3CompatibleFileStorageTest {
     void given_object_storage_delete_failure_when_deleted_then_exception_is_swallowed() throws Exception {
         MinioClient minioClient = mock(MinioClient.class);
         S3CompatibleFileStorage storage = new S3CompatibleFileStorage(minioClient, "change-service-attachments");
-        org.mockito.Mockito.doThrow(new RuntimeException("down"))
+        doThrow(new RuntimeException("down"))
                 .when(minioClient)
                 .removeObject(any(RemoveObjectArgs.class));
 

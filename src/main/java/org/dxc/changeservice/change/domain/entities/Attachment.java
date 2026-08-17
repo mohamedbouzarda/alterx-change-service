@@ -9,7 +9,6 @@ import java.util.UUID;
  * Entity: Attachment — a file linked to a Change, stored in object storage (infrastructure detail).
  * The domain holds only metadata; the actual blob lives in object storage.
  *
- * @author SAADEN Yassin
  */
 public final class Attachment {
 

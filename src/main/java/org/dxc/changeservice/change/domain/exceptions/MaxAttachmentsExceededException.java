@@ -5,7 +5,6 @@ import org.dxc.changeservice.seedwork.domain.exceptions.AbstractDomainException;
 /**
  * Thrown when adding an attachment would exceed the allowed maximum.
  *
- * @author SAADEN Yassin
  */
 public final class MaxAttachmentsExceededException extends AbstractDomainException {
     /**

@@ -10,7 +10,6 @@ import java.util.UUID;
  * @param actionId action identifier
  * @param teamLeadId Team Lead identifier
  * @param previousAssignmentId rejected assignment to replace, or {@code null} for an initial assignment
- * @author SAADEN Yassin
  *
  */
 public record AssignTeamLeadCommand(

@@ -7,12 +7,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-/**
- * Inbound adapter that triggers the auto reject assignment timeout job use case.
- *
- * @author SAADEN Yassin
- */
 
+/**
+ * Schedules rejection of team-review assignments whose decision window has expired.
+ *
+ * <p>ShedLock ensures that at most one service instance executes a scheduled run at a time.</p>
+ */
 @Component
 @ConditionalOnProperty(
         prefix = "scheduler.auto-reject-actions",
@@ -24,19 +24,12 @@ public class AutoRejectAssignmentTimeoutJob {
     private static final Logger log = LoggerFactory.getLogger(AutoRejectAssignmentTimeoutJob.class);
 
     private final IAutoRejectAssignmentTimeoutHandler handler;
-    /**
-     * Initializes AutoRejectAssignmentTimeoutJob with its required collaborators.
-     *
-     * @param handler handler
-     */
-
     public AutoRejectAssignmentTimeoutJob(IAutoRejectAssignmentTimeoutHandler handler) {
         this.handler = handler;
     }
     /**
-     * Triggers automatic rejection for expired team review assignments.
+     * Rejects assignments that remained undecided beyond the configured review timeout.
      */
-
     @Scheduled(fixedDelayString = "${scheduler.auto-reject-actions.delay-ms:100000}")
     @SchedulerLock(name = "ActionReviewTimeoutJob", lockAtMostFor = "PT55S", lockAtLeastFor = "PT30S")
     public void rejectExpiredAssignments() {

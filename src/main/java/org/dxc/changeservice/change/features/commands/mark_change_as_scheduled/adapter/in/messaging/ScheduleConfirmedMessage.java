@@ -12,7 +12,6 @@ import java.time.Instant;
  * @param changeId change aggregate identifier
  * @param scheduleId schedule identifier from scheduler-service
  * @param occurredOn event occurrence timestamp
- * @author SAADEN Yassin
  *
  */
 public record ScheduleConfirmedMessage(

@@ -24,9 +24,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the submit to outsourcing manager use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
@@ -34,11 +32,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class SubmitToOutsourcingManagerController {
     private final ISubmitToOutsourcingManagerHandler submitToOutsourcingManagerHandler;
-    /**
-     * Initializes SubmitToOutsourcingManagerController with its required collaborators.
-     *
-     * @param submitToOutsourcingManagerHandler submit to outsourcing manager handler
-     */
 
     public SubmitToOutsourcingManagerController(ISubmitToOutsourcingManagerHandler submitToOutsourcingManagerHandler) {
         this.submitToOutsourcingManagerHandler = submitToOutsourcingManagerHandler;
@@ -50,7 +43,6 @@ public class SubmitToOutsourcingManagerController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Submit a change to the outsourcing manager",
             operationId = "submitToOutsourcingManager"
@@ -61,14 +53,6 @@ public class SubmitToOutsourcingManagerController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the submit to outsourcing manager operation.
-     *
-     * @param changeId change id
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PostMapping("/{changeId}/submit-to-outsourcing-manager")
     public ResponseEntity<Void> submitToOutsourcingManager(@PathVariable UUID changeId,
                                                         @AuthenticationPrincipal Jwt jwt) {

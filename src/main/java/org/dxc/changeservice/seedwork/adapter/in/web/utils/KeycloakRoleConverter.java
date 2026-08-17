@@ -13,9 +13,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Locale;
-/**
- * Contract for keycloak role converter.
- */
 @Component
 public class KeycloakRoleConverter implements Converter<Jwt, AbstractAuthenticationToken> {
     /**
@@ -24,7 +21,6 @@ public class KeycloakRoleConverter implements Converter<Jwt, AbstractAuthenticat
      * @param jwt authenticated user JWT
      * @return result
      */
-
     @Override
     public AbstractAuthenticationToken convert(Jwt jwt) {
         Collection<GrantedAuthority> authorities = new ArrayList<>();

@@ -6,7 +6,7 @@ import org.dxc.changeservice.change.adapter.out.persistence.jpa.predicates.Revie
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories.IReviewAssignmentJpaRepository;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.ReviewAssignmentFilter;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.port.out.IFilterReviewAssignments;
-import org.dxc.changeservice.change.features.queries.common.projections.ReviewAssignmentSummaryProjection;
+import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.projections.ReviewAssignmentSummaryProjection;
 import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.utils.JpaPaginationHelper;
 import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.utils.JpaSortMapper;
 import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
@@ -19,12 +19,11 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
+import java.util.UUID;
 /**
  * Outbound adapter supporting the filter review assignments jpa feature.
  *
- * @author SAADEN Yassin
  */
-
 @Repository
 public class FilterReviewAssignmentsJpa implements IFilterReviewAssignments {
     private static final Map<String, String> REVIEW_ASSIGNMENT_SORT_FIELDS = Map.of(
@@ -37,11 +36,6 @@ public class FilterReviewAssignmentsJpa implements IFilterReviewAssignments {
     private static final SortQuery DEFAULT_REVIEW_ASSIGNMENT_SORT = SortQuery.desc("assignedAt");
 
     private final IReviewAssignmentJpaRepository jpaRepository;
-    /**
-     * Initializes FilterReviewAssignmentsJpa with its required collaborators.
-     *
-     * @param jpaRepository jpa repository
-     */
 
     public FilterReviewAssignmentsJpa(IReviewAssignmentJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
@@ -53,12 +47,15 @@ public class FilterReviewAssignmentsJpa implements IFilterReviewAssignments {
      * @param req req
      * @return result
      */
-
     @Override
     @Transactional(readOnly = true)
-    public PageResult<ReviewAssignmentSummaryProjection> filter(ReviewAssignmentFilter filter,
-                                                                PageQuery req) {
-        Predicate predicate = ReviewAssignmentPredicateBuilder.from(filter);
+    public PageResult<ReviewAssignmentSummaryProjection> filter(
+            UUID changeId,
+            UUID actionId,
+            ReviewAssignmentFilter filter,
+            PageQuery req
+    ) {
+        Predicate predicate = ReviewAssignmentPredicateBuilder.from(changeId, actionId, filter);
         Pageable pageable = PageRequest.of(
                 req.pageNumber(), req.pageSize(),
                 JpaSortMapper.toSpringSort(req, REVIEW_ASSIGNMENT_SORT_FIELDS, DEFAULT_REVIEW_ASSIGNMENT_SORT));

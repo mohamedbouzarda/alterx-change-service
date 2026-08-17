@@ -1,9 +1,7 @@
 package org.dxc.changeservice.change.domain.events;
 
-import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
-import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
-import org.dxc.changeservice.change.domain.valueobjects.Title;
+import org.dxc.changeservice.change.domain.valueobjects.*;
+import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
@@ -14,7 +12,6 @@ import java.util.UUID;
  * Domain event raised when the Change Lead explicitly requests a bulk notification to all Team Leads
  * who currently have a pending review assignment on this Change.
  *
- * @author SAADEN Yassin
  */
 public final class PendingTeamLeadsReminderRequestedEvent extends AbstractDomainEvent {
 
@@ -30,7 +27,8 @@ public final class PendingTeamLeadsReminderRequestedEvent extends AbstractDomain
 
     private final ChangeKey changeKey;
     private final Title changeTitle;
-    private final ChangeClientCampusId changeClientCampusId;
+    private final CampusId clientCampusId;
+    private final CampusId ownerCampusId;
 
     /**
      * The list of all currently pending (actionId, teamLeadId) pairs at the moment
@@ -47,20 +45,23 @@ public final class PendingTeamLeadsReminderRequestedEvent extends AbstractDomain
      * @param occurredOn event occurrence timestamp
      */
     public PendingTeamLeadsReminderRequestedEvent(UUID changeId,
-                                               ChangeKey changeKey,
-                                               Title changeTitle,
-                                               ChangeClientCampusId changeClientCampusId,
-                                               List<PendingAssignment> pendingAssignments,
-                                               Instant occurredOn) {
+                                                  ChangeKey changeKey,
+                                                  Title changeTitle,
+                                                  CampusId clientCampusId,
+                                                  CampusId ownerCampusId,
+                                                  List<PendingAssignment> pendingAssignments,
+                                                  Instant occurredOn) {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
         this.changeTitle = changeTitle;
-        this.changeClientCampusId = changeClientCampusId;
+        this.clientCampusId = clientCampusId;
+        this.ownerCampusId = ownerCampusId;
         this.pendingAssignments = List.copyOf(pendingAssignments);
     }
 
     public Title getChangeTitle() { return changeTitle; }
-    public ChangeClientCampusId getChangeClientCampusId() { return changeClientCampusId; }
+    public CampusId getClientCampusId() { return clientCampusId; }
+    public CampusId getOwnerCampusId() { return ownerCampusId; }
 
     /**
      * Returns the change business key.

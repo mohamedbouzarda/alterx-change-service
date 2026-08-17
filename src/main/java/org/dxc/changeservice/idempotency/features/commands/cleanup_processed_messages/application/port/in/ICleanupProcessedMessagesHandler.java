@@ -6,7 +6,6 @@ import org.dxc.changeservice.idempotency.features.commands.cleanup_processed_mes
 /**
  * Application handler for the cleanup processed messages use case.
  *
- * @author SAADEN Yassin
  */
 public interface ICleanupProcessedMessagesHandler extends IVoidCommandHandler<CleanupProcessedMessagesCommand> {
 }

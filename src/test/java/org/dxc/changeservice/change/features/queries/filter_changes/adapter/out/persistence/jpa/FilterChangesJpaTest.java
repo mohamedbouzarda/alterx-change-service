@@ -1,11 +1,13 @@
 package org.dxc.changeservice.change.features.queries.filter_changes.adapter.out.persistence.jpa;
 
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
+import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
 import org.dxc.changeservice.change.features.queries.common.projections.ChangeSummaryProjection;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeFilter;
+import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeReadScope;
 import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
 import org.dxc.changeservice.seedwork.query.pagination.PageResult;
 import org.dxc.changeservice.seedwork.query.pagination.SortQuery;
@@ -41,7 +43,7 @@ class FilterChangesJpaTest extends PostgresJpaAdapterTestSupport {
         insertChange(wrongStatusId, "CHG-202605-0003", "Gateway draft", ChangeStatus.DRAFT,
                 "lead-1", Instant.parse("2026-05-25T10:00:00Z"),
                 Probability.VERY_LIKELY, ImpactLevel.CATASTROPHIC, 25, RiskLevel.CRITICAL, false);
-        insertAction(UUID.randomUUID(), matchingCriticalId, "Counted action", org.dxc.changeservice.change.domain.enums.ActionStatus.DRAFT,
+        insertAction(UUID.randomUUID(), matchingCriticalId, "Counted action", ActionStatus.DRAFT,
                 Instant.parse("2026-05-25T08:10:00Z"));
 
         ChangeFilter filter = ChangeFilter.builder()
@@ -58,5 +60,38 @@ class FilterChangesJpaTest extends PostgresJpaAdapterTestSupport {
         assertThat(result.content()).extracting(ChangeSummaryProjection::getId)
                 .containsExactly(matchingHighId, matchingCriticalId);
         assertThat(result.content().getLast().getActionCount()).isEqualTo(1);
+    }
+
+    @Test
+    void given_team_lead_scope_when_filtering_changes_then_only_currently_assigned_changes_are_returned() {
+        UUID assignedChangeId = UUID.randomUUID();
+        UUID unassignedChangeId = UUID.randomUUID();
+        UUID assignedActionId = UUID.randomUUID();
+        UUID unassignedActionId = UUID.randomUUID();
+
+        insertChange(assignedChangeId, "CHG-202605-0010", "Assigned change", ChangeStatus.TEAM_REVIEW,
+                "lead-1", Instant.parse("2026-05-25T08:00:00Z"));
+        insertChange(unassignedChangeId, "CHG-202605-0011", "Unassigned change", ChangeStatus.TEAM_REVIEW,
+                "lead-2", Instant.parse("2026-05-25T09:00:00Z"));
+        insertAction(assignedActionId, assignedChangeId, "Assigned action",
+                ActionStatus.IN_REVIEW,
+                Instant.parse("2026-05-25T08:10:00Z"));
+        insertAction(unassignedActionId, unassignedChangeId, "Unassigned action",
+                ActionStatus.IN_REVIEW,
+                Instant.parse("2026-05-25T09:10:00Z"));
+        insertReviewAssignment(UUID.randomUUID(), assignedActionId, "team-lead-1",
+                Instant.parse("2026-05-25T08:15:00Z"), null, null);
+        insertReviewAssignment(UUID.randomUUID(), unassignedActionId, "another-team-lead",
+                Instant.parse("2026-05-25T09:15:00Z"), null, null);
+
+        ChangeReadScope teamLeadScope = new ChangeReadScope(
+                "team-lead-1", null, false, false, false, true, false);
+
+        PageResult<ChangeSummaryProjection> result = adapter.filter(
+                ChangeFilter.empty(), teamLeadScope, PageQuery.of(0, 20));
+
+        assertThat(result.totalElements()).isEqualTo(1);
+        assertThat(result.content()).extracting(ChangeSummaryProjection::getId)
+                .containsExactly(assignedChangeId);
     }
 }

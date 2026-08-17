@@ -11,12 +11,12 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DisplayName("AggregateRoot domain primitive")
-class AggregateRootTest {
+@DisplayName("AbstractAggregateRoot domain primitive")
+class AbstractAggregateRootTest {
 
     @Test
     void given_aggregate_with_domain_events_when_events_are_pulled_then_snapshot_is_returned_and_store_is_cleared() {
-        TestAggregate aggregate = new TestAggregate(UUID.randomUUID());
+        TestAbstractAggregate aggregate = new TestAbstractAggregate(UUID.randomUUID());
         TestDomainEvent first = new TestDomainEvent(aggregate.getId(), Instant.now());
         TestDomainEvent second = new TestDomainEvent(aggregate.getId(), Instant.now());
         aggregate.raiseDomainEvents(first, second);
@@ -29,7 +29,7 @@ class AggregateRootTest {
 
     @Test
     void given_aggregate_with_domain_event_when_event_is_removed_by_id_then_it_is_no_longer_present() {
-        TestAggregate aggregate = new TestAggregate(UUID.randomUUID());
+        TestAbstractAggregate aggregate = new TestAbstractAggregate(UUID.randomUUID());
         TestDomainEvent event = new TestDomainEvent(aggregate.getId(), Instant.now());
         aggregate.raiseDomainEvents(event);
 
@@ -41,7 +41,7 @@ class AggregateRootTest {
 
     @Test
     void given_duplicate_event_id_when_events_are_raised_then_later_event_replaces_earlier_event() {
-        TestAggregate aggregate = new TestAggregate(UUID.randomUUID());
+        TestAbstractAggregate aggregate = new TestAbstractAggregate(UUID.randomUUID());
         FixedIdDomainEvent first = new FixedIdDomainEvent(aggregate.getId(), Instant.parse("2026-05-25T08:00:00Z"));
         FixedIdDomainEvent second = new FixedIdDomainEvent(aggregate.getId(), Instant.parse("2026-05-25T09:00:00Z"));
 
@@ -50,8 +50,8 @@ class AggregateRootTest {
         assertThat(aggregate.pullDomainEvents()).containsExactly(second);
     }
 
-    private static final class TestAggregate extends AggregateRoot<UUID> {
-        private TestAggregate(UUID id) {
+    private static final class TestAbstractAggregate extends AbstractAggregateRoot<UUID> {
+        private TestAbstractAggregate(UUID id) {
             super(id);
         }
     }

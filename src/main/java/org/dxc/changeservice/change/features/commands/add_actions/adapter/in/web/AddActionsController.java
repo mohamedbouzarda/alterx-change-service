@@ -25,9 +25,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the add actions use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
@@ -35,11 +33,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class AddActionsController {
     private final IAddActionsHandler handler;
-    /**
-     * Initializes AddActionsController with its required collaborators.
-     *
-     * @param handler handler
-     */
 
     public AddActionsController(IAddActionsHandler handler) {
         this.handler = handler;
@@ -52,7 +45,6 @@ public class AddActionsController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Create multiple change actions",
             operationId = "addActions"
@@ -63,15 +55,6 @@ public class AddActionsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the add actions operation.
-     *
-     * @param changeId change id
-     * @param request request
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PostMapping("/{changeId}/actions/bulk")
     public ResponseEntity<List<UUID>> addActions(@PathVariable UUID changeId,
                                                  @Valid @RequestBody AddActionsRequest request,

@@ -18,20 +18,12 @@ import java.util.stream.Collectors;
 /**
  * Application handler for the auto reject assignment timeout use case.
  *
- * @author SAADEN Yassin
  */
 public class AutoRejectAssignmentTimeoutHandler implements IAutoRejectAssignmentTimeoutHandler {
 
     private final IChangeRepository changeRepository;
     private final IFindExpiredAssignments findExpiredAssignments;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes AutoRejectAssignmentTimeoutHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     * @param findExpiredAssignments find expired assignments
-     */
 
     public AutoRejectAssignmentTimeoutHandler(IChangeRepository changeRepository,
                                               IEventPublisher eventPublisher,
@@ -45,7 +37,6 @@ public class AutoRejectAssignmentTimeoutHandler implements IAutoRejectAssignment
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(Void command) {
         Instant cutoff = Instant.now().minus(48, ChronoUnit.HOURS);

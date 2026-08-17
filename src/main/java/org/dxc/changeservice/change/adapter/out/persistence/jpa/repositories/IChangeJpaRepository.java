@@ -2,6 +2,7 @@ package org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories;
 
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.ChangeJpaEntity;
 import org.dxc.changeservice.change.features.queries.common.projections.ChangeSummaryProjection;
+import org.dxc.changeservice.change.features.queries.common.projections.ChangeDetailProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -15,56 +16,93 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Contract for change jpa repository.
- */
 public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUID>, QuerydslPredicateExecutor<ChangeJpaEntity> {
-
-    // -------------------------------------------------------------------------
-    // Identity lookups — always load the full graph (used by commands)
-    // -------------------------------------------------------------------------
-
     /**
      * WHY @EntityGraph here: findByIdWithFullGraph is used by every command handler
      * (findById → mutate → save). Without it, accessing actions/attachments after load
      * triggers separate queries. The EntityGraph ensures one JOIN query loads everything.
      */
-    /**
-     * WHY @EntityGraph here: findByKey is used by the detail query handler.
-     * Without it, the returned entity has lazy collections that trigger N+1 on access.
-     */
     @EntityGraph(attributePaths = {"actions", "actions.reviewAssignments", "attachments"})
     @Query("SELECT c FROM ChangeJpaEntity c WHERE c.id = :id")
     Optional<ChangeJpaEntity> findByIdWithFullGraph(@Param("id") UUID id);
-
-    @Query(value = "SELECT * FROM changes WHERE id = :id AND is_deleted = true", nativeQuery = true)
-    Optional<ChangeJpaEntity> findRestorableById(@Param("id") UUID id);
 
     @EntityGraph(attributePaths = {"actions", "actions.reviewAssignments", "attachments"})
     @Query("SELECT c FROM ChangeJpaEntity c WHERE c.changeKey = :changeKey")
     Optional<ChangeJpaEntity> findByChangeKeyWithFullGraph(@Param("changeKey") String changeKey);
 
+    /**
+     * WHY @EntityGraph here: findByKey is used by the detail query handler.
+     * Without it, the returned entity has lazy collections that trigger N+1 on access.
+     */
+    @Query(value = "SELECT * FROM changes WHERE id = :id AND is_deleted = true", nativeQuery = true)
+    Optional<ChangeJpaEntity> findRestorableById(@Param("id") UUID id);
+
     boolean existsByChangeKey(String changeKey);
 
-    // -------------------------------------------------------------------------
-    // Full domain object pages — for the rare cases where full Change is needed
-    // -------------------------------------------------------------------------
-
-    Page<ChangeJpaEntity> findByChangeLeadId(String changeLeadId, Pageable pageable);
+    /**
+     * Returns core Change detail and child collection counts without loading
+     * actions, assignments, or attachments.
+     */
+    @Query("""
+            SELECT
+                c.id                    AS id,
+                c.changeKey             AS changeKey,
+                c.title                 AS title,
+                c.description           AS description,
+                c.clientCampusId      AS clientCampusId,
+                c.ownerCampusId   AS ownerCampusId,
+                c.status                AS status,
+                c.probability           AS probability,
+                c.impactLevel           AS impactLevel,
+                c.riskScore             AS riskScore,
+                c.riskLevel             AS riskLevel,
+                c.changeLeadId          AS changeLeadId,
+                c.createdAt             AS createdAt,
+                (SELECT COUNT(a) FROM ActionJpaEntity a WHERE a.change = c) AS actionCount,
+                (SELECT COUNT(att) FROM AttachmentJpaEntity att WHERE att.change = c) AS attachmentCount
+            FROM ChangeJpaEntity c
+            WHERE c.id = :id
+            """)
+    Optional<ChangeDetailProjection> findDetailById(@Param("id") UUID id);
 
     @Query("""
-            SELECT DISTINCT c FROM ChangeJpaEntity c
-            JOIN c.actions a
-            JOIN a.reviewAssignments ra
-            WHERE ra.teamLeadId = :teamLeadId
-              AND NOT EXISTS (
-                  SELECT successor.id
-                  FROM ReviewAssignmentJpaEntity successor
-                  WHERE successor.previousAssignmentId = ra.id
-              )
+            SELECT
+                c.id                    AS id,
+                c.changeKey             AS changeKey,
+                c.title                 AS title,
+                c.description           AS description,
+                c.clientCampusId      AS clientCampusId,
+                c.ownerCampusId   AS ownerCampusId,
+                c.status                AS status,
+                c.probability           AS probability,
+                c.impactLevel           AS impactLevel,
+                c.riskScore             AS riskScore,
+                c.riskLevel             AS riskLevel,
+                c.changeLeadId          AS changeLeadId,
+                c.createdAt             AS createdAt,
+                (SELECT COUNT(a) FROM ActionJpaEntity a WHERE a.change = c) AS actionCount,
+                (SELECT COUNT(att) FROM AttachmentJpaEntity att WHERE att.change = c) AS attachmentCount
+            FROM ChangeJpaEntity c
+            WHERE c.changeKey = :changeKey
             """)
-    Page<ChangeJpaEntity> findByAssignedTeamLeadId(
-            @Param("teamLeadId") String teamLeadId, Pageable pageable);
+    Optional<ChangeDetailProjection> findDetailByChangeKey(@Param("changeKey") String changeKey);
+
+    /**
+     * Returns a stable page of active Change identifiers for a client campus.
+     * The entity-level SQL restriction excludes soft-deleted Changes.
+     *
+     * @param campusId client campus identifier
+     * @param pageable requested page
+     * @return page of Change identifiers
+     */
+    @Query("""
+            SELECT c.id
+            FROM ChangeJpaEntity c
+            WHERE c.clientCampusId = :campusId
+            """)
+    Page<UUID> findActiveIdsByClientCampusId(
+            @Param("campusId") String campusId,
+            Pageable pageable);
 
     // -------------------------------------------------------------------------
     // Summary projections — NO lazy loading, counts computed by DB
@@ -83,7 +121,8 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
                 c.id                AS id,
                 c.changeKey         AS changeKey,
                 c.title             AS title,
-                c.changeClientCampusId AS changeClientCampusId,
+                c.clientCampusId AS clientCampusId,
+                c.ownerCampusId AS ownerCampusId,
                 c.status            AS status,
                 c.riskLevel         AS riskLevel,
                 c.riskScore         AS riskScore,

@@ -9,7 +9,6 @@ import java.util.UUID;
  * @param changeId change aggregate identifier
  * @param changeLeadId Change Lead identifier
  * @param actionCommands action commands to apply
- * @author SAADEN Yassin
  *
  */
 public record AddActionsCommand(

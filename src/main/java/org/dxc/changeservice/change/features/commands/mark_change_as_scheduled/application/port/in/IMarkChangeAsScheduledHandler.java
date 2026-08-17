@@ -6,7 +6,6 @@ import org.dxc.changeservice.seedwork.application.ports.in.IVoidCommandHandler;
 /**
  * Application handler for the mark change as scheduled use case.
  *
- * @author SAADEN Yassin
  */
 public interface IMarkChangeAsScheduledHandler extends IVoidCommandHandler<MarkChangeAsScheduledCommand> {
 }

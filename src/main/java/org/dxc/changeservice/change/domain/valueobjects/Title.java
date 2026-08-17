@@ -26,7 +26,6 @@ import java.util.regex.Pattern;
  * Two {@code Title} instances are equal if and only if their normalized values are equal.
  * This is value-object equality — identity ({@code ==}) is never meaningful for this type.
  *
- * @author SAADEN Yassin
  */
 public final class Title {
 
@@ -95,7 +94,6 @@ public final class Title {
      *
      * @return result
      */
-
     @Override
     public int hashCode() {
         return Objects.hash(value);
@@ -105,7 +103,6 @@ public final class Title {
      *
      * @return the converted
      */
-
     @Override
     public String toString() {
         return value;

@@ -107,9 +107,9 @@ public abstract class PostgresJpaAdapterTestSupport {
                         INSERT INTO changes (
                             id, version, created_at, is_deleted, change_key, title, description,
                             status, probability, impact_level, risk_score, risk_level,
-                            change_lead_id, change_client_campus_id
+                            change_lead_id, client_campus_id, owner_campus_id
                         )
-                        VALUES (?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'campus-1')
+                        VALUES (?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'campus-1', 'owner-campus-1')
                 """,
                 id,
                 timestamp(createdAt),

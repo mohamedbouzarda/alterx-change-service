@@ -7,7 +7,6 @@ import java.util.UUID;
  *
  * @param changeId change aggregate identifier
  * @param externalScheduleId external schedule identifier
- * @author SAADEN Yassin
  *
  */
 public record MarkChangeAsScheduledCommand(

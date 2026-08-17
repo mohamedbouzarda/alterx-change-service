@@ -8,7 +8,6 @@ import java.util.UUID;
 /**
  * Domain event raised when an action is added to a change.
  *
- * @author SAADEN Yassin
  */
 public final class ActionAddedEvent extends AbstractDomainEvent {
     private final UUID actionId;

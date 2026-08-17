@@ -13,7 +13,6 @@ import java.util.regex.Pattern;
  * <p>The value is normalized to lowercase and must be alphanumeric without a
  * leading dot.</p>
  *
- * @author SAADEN Yassin
  */
 public final class AttachmentExtension {
 
@@ -69,7 +68,6 @@ public final class AttachmentExtension {
      *
      * @return result
      */
-
     @Override
     public int hashCode() {
         return Objects.hash(value);
@@ -79,7 +77,6 @@ public final class AttachmentExtension {
      *
      * @return the converted
      */
-
     @Override
     public String toString() {
         return value;

@@ -11,7 +11,6 @@ import java.util.UUID;
  * @param changeId change aggregate identifier
  * @param changeLeadId Change Lead identifier
  * @param attachments attachment items
- * @author SAADEN Yassin
  *
  */
 public record AddAttachmentsCommand(
@@ -56,7 +55,6 @@ public record AttachmentItem(
          * @param object object
          * @return result
          */
-
         @Override
         public boolean equals(Object object) {
             if (this == object) {
@@ -77,7 +75,6 @@ public record AttachmentItem(
          *
          * @return result
          */
-
         @Override
         public int hashCode() {
             int result = Objects.hash(name, extension);
@@ -89,7 +86,6 @@ public record AttachmentItem(
          *
          * @return the converted
          */
-
         @Override
         public String toString() {
             return "AttachmentItem[name=" + name

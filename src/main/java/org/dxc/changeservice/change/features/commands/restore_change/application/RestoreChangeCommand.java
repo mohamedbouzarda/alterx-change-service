@@ -7,7 +7,6 @@ import java.util.UUID;
  *
  * @param changeId change aggregate identifier
  * @param restoredByChangeLeadId Change Lead identifier that restored the change
- * @author SAADEN Yassin
  *
  */
 public record RestoreChangeCommand(

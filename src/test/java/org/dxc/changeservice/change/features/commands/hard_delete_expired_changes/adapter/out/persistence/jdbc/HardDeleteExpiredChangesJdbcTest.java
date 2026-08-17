@@ -39,10 +39,10 @@ class HardDeleteExpiredChangesJdbcTest extends PostgresJdbcAdapterTestSupport {
                 INSERT INTO changes (
                     id, version, created_at, deleted_at, is_deleted, change_key, title, description,
                     status, probability, impact_level, risk_score, risk_level, change_lead_id,
-                    change_client_campus_id
+                    client_campus_id, owner_campus_id
                 )
                 VALUES (?, 0, CURRENT_TIMESTAMP, ?, ?, ?, 'ERP rollout', 'description',
-                    'DRAFT', 'POSSIBLE', 'MAJOR', 12, 'HIGH', 'change-lead-1', 'campus-1')
+                    'DRAFT', 'POSSIBLE', 'MAJOR', 12, 'HIGH', 'change-lead-1', 'campus-1', 'owner-campus-1')
                 """,
                 id,
                 deletedAt == null ? null : Timestamp.from(deletedAt),

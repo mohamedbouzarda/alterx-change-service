@@ -6,7 +6,6 @@ import org.dxc.changeservice.seedwork.application.ports.in.IVoidCommandHandler;
 /**
  * Application handler for the remove action use case.
  *
- * @author SAADEN Yassin
  */
 public interface IRemoveActionHandler extends IVoidCommandHandler<RemoveActionCommand> {
 }

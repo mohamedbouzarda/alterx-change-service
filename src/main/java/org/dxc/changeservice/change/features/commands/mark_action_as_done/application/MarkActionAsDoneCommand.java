@@ -8,7 +8,6 @@ import java.util.UUID;
  * @param changeId change aggregate identifier
  * @param teamLeadId Team Lead identifier
  * @param actionId action identifier
- * @author SAADEN Yassin
  *
  */
 public record MarkActionAsDoneCommand(

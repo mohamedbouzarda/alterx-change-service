@@ -26,7 +26,7 @@ public final class ChangeJpaUpdater {
     public static void updateJpaEntity(Change domain, ChangeJpaEntity existingJpa) {
         existingJpa.setTitle(domain.getTitle().value());
         existingJpa.setDescription(domain.getDescription().asString());
-        existingJpa.setChangeClientCampusId(domain.getChangeClientCampusId().value());
+        existingJpa.setClientCampusId(domain.getClientCampusId().value());
         existingJpa.setStatus(domain.getStatus());
         existingJpa.setProbability(domain.getProbability());
         existingJpa.setImpactLevel(domain.getImpactLevel());

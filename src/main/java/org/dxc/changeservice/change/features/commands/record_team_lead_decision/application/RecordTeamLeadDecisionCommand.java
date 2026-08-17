@@ -12,7 +12,6 @@ import java.util.UUID;
  * @param teamLeadId Team Lead identifier
  * @param decision recorded review decision
  * @param justification decision justification text
- * @author SAADEN Yassin
  *
  */
 public record RecordTeamLeadDecisionCommand(

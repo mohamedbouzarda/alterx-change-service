@@ -21,7 +21,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the update change use case.
  *
- * @author SAADEN Yassin
  */
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RequestMapping("/changes")
@@ -59,15 +58,6 @@ public class UpdateChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the partial update change operation.
-     *
-     * @param changeId change id
-     * @param request request
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PatchMapping("/{changeId}")
     public ResponseEntity<Void> partialUpdateChange(@PathVariable UUID changeId,
                                                     @Valid @ParameterObject @ModelAttribute UpdateChangeRequest request,
@@ -78,7 +68,7 @@ public class UpdateChangeController {
                 changeLeadId,
                 request.title(),
                 request.description(),
-                request.changeClientCampusId(),
+                        request.clientCampusId(),
                 request.probability(),
                 request.impactLevel()
         ));
@@ -104,15 +94,6 @@ public class UpdateChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the update change operation.
-     *
-     * @param changeId change id
-     * @param request request
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PutMapping("/{changeId}")
     public ResponseEntity<Void> updateChange(@PathVariable UUID changeId,
                                              @Valid @RequestBody UpdateChangeRequest request,
@@ -123,7 +104,7 @@ public class UpdateChangeController {
                 changeLeadId,
                 request.title(),
                 request.description(),
-                request.changeClientCampusId(),
+                        request.clientCampusId(),
                 request.probability(),
                 request.impactLevel()
         ));

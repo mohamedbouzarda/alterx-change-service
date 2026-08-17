@@ -5,12 +5,11 @@ import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
+import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.seedwork.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -54,7 +53,7 @@ class UpdateChangeHandlerTest {
                 Probability.VERY_LIKELY, ImpactLevel.CATASTROPHIC));
 
         assertThat(change.getTitle()).isEqualTo(Title.of("Updated title"));
-        assertThat(change.getChangeClientCampusId()).isEqualTo(ChangeClientCampusId.of("campus-2"));
+        assertThat(change.getClientCampusId()).isEqualTo(CampusId.of("campus-2"));
         assertThat(change.getRiskAssessment().level()).isEqualTo(RiskLevel.CRITICAL);
         verify(changeRepository).save(change);
         verify(eventPublisher).publishAll(anyList());

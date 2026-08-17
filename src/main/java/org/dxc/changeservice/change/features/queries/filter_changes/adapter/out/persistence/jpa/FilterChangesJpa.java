@@ -5,6 +5,7 @@ import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.ChangeJ
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.predicates.ChangePredicateBuilder;
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories.IChangeJpaRepository;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeFilter;
+import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeReadScope;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.port.out.IFilterChanges;
 import org.dxc.changeservice.change.features.queries.common.projections.ChangeSummaryProjection;
 import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.utils.JpaPaginationHelper;
@@ -22,15 +23,13 @@ import java.util.Map;
 /**
  * Outbound adapter supporting the filter changes jpa feature.
  *
- * @author SAADEN Yassin
  */
-
 @Repository
 public class FilterChangesJpa implements IFilterChanges {
     private static final Map<String, String> CHANGE_SORT_FIELDS = Map.of(
             "createdAt", "createdAt",
             "title", "title",
-            "changeClientCampusId", "changeClientCampusId",
+            "clientCampusId", "clientCampusId",
             "status", "status",
             "riskLevel", "riskLevel",
             "riskScore", "riskScore"
@@ -39,11 +38,6 @@ public class FilterChangesJpa implements IFilterChanges {
     private static final SortQuery DEFAULT_CHANGE_SORT = SortQuery.desc("createdAt");
 
     private final IChangeJpaRepository jpaRepository;
-    /**
-     * Initializes FilterChangesJpa with its required collaborators.
-     *
-     * @param jpaRepository jpa repository
-     */
 
     public FilterChangesJpa(IChangeJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
@@ -55,11 +49,14 @@ public class FilterChangesJpa implements IFilterChanges {
      * @param req req
      * @return result
      */
-
     @Override
     @Transactional(readOnly = true)
-    public PageResult<ChangeSummaryProjection> filter(ChangeFilter filter, PageQuery req) {
-        Predicate predicate = ChangePredicateBuilder.from(filter);
+    public PageResult<ChangeSummaryProjection> filter(
+            ChangeFilter filter,
+            ChangeReadScope readScope,
+            PageQuery req
+    ) {
+        Predicate predicate = ChangePredicateBuilder.from(filter, readScope);
         Pageable pageable = PageRequest.of(
                 req.pageNumber(),
                 req.pageSize(),

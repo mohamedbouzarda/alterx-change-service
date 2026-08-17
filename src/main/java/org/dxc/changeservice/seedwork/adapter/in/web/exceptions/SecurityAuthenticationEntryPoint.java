@@ -14,33 +14,29 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-/**
- * Contract for security authentication entry point.
- */
 
+/**
+ * Converts unauthenticated resource-server requests into the service's standard error response.
+ */
 @Component
 public class SecurityAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private static final Logger log = LoggerFactory.getLogger(SecurityAuthenticationEntryPoint.class);
 
     private final ObjectMapper objectMapper;
-    /**
-     * Initializes SecurityAuthenticationEntryPoint with its required collaborators.
-     *
-     * @param objectMapper object mapper
-     */
 
     public SecurityAuthenticationEntryPoint(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
-    /**
-     * Writes the response returned for unauthenticated requests.
-     *
-     * @param request request payload
-     * @param response HTTP servlet response
-     * @param authException auth exception
-     */
 
+    /**
+     * Writes a 401 response that preserves the request correlation identifier.
+     *
+     * @param request current HTTP request
+     * @param response HTTP response to write
+     * @param authException authentication failure reported by Spring Security
+     * @throws IOException if the response cannot be written
+     */
     @Override
     public void commence(HttpServletRequest request,
                          HttpServletResponse response,

@@ -54,7 +54,6 @@ public final class Payload {
      *
      * @return result
      */
-
     @Override
     public int hashCode() {
         return Objects.hashCode(value);
@@ -64,7 +63,6 @@ public final class Payload {
      *
      * @return the converted
      */
-
     @Override
     public String toString() {
         return "Payload{" +

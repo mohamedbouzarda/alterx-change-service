@@ -25,20 +25,13 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the create change use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Changes", description = "Operations for creating, querying, and managing change lifecycle state.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 public class CreateChangeController {
     private final ICreateChangeHandler handler;
-    /**
-     * Initializes CreateChangeController with its required collaborators.
-     *
-     * @param handler handler
-     */
 
     public CreateChangeController(ICreateChangeHandler handler) {
         this.handler = handler;
@@ -50,7 +43,6 @@ public class CreateChangeController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Create a change",
             operationId = "createChange"
@@ -61,23 +53,17 @@ public class CreateChangeController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the create change operation.
-     *
-     * @param request request
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PostMapping
     public ResponseEntity<UUID> createChange(@Valid @RequestBody CreateChangeRequest request,
                                              @AuthenticationPrincipal Jwt jwt) {
         String changeLeadId = jwt.getSubject();
+        String ownerCampusId = jwt.getClaimAsString("campus_id");
         UUID changeId = handler.handle(new CreateChangeCommand(
                 changeLeadId,
+                ownerCampusId,
                 request.title(),
                 request.description(),
-                request.changeClientCampusId(),
+                request.clientCampusId(),
                 request.probability(),
                 request.impactLevel()
         ));

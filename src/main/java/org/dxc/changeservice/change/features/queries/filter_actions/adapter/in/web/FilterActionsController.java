@@ -2,15 +2,19 @@ package org.dxc.changeservice.change.features.queries.filter_actions.adapter.in.
 
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
+import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuthorizer;
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.ActionFilter;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.FilterActionsQuery;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.in.IFilterActionsHandler;
-import org.dxc.changeservice.change.features.queries.common.dtos.ActionSummaryResponse;
+import org.dxc.changeservice.change.features.queries.filter_actions.application.dtos.ActionSummaryResponse;
 import org.dxc.changeservice.seedwork.adapter.in.web.utils.WebPaginationMapper;
 import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,52 +30,26 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the filter actions use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
 @RestController
-@RolesAllowed({"CHANGE_LEAD", "TEAM_LEAD"})
+@RequestMapping("/changes/{changeId}/actions")
+@RolesAllowed({"CHANGE_LEAD", "TEAM_LEAD", "CHANGE_MANAGER", "OUTSOURCING_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER"})
 @Validated
 public class FilterActionsController {
     private final IFilterActionsHandler handler;
-    /**
-     * Initializes FilterActionsController with its required collaborators.
-     *
-     * @param handler handler
-     */
+    private final ChangeReadAccessAuthorizer accessAuthorizer;
 
-    public FilterActionsController(IFilterActionsHandler handler) {
+    public FilterActionsController(
+            IFilterActionsHandler handler,
+            ChangeReadAccessAuthorizer accessAuthorizer
+    ) {
         this.handler = handler;
+        this.accessAuthorizer = accessAuthorizer;
     }
     @Operation(
-            summary = "Filter actions globally",
-            operationId = "filterActions"
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Actions retrieved.", content = @Content(schema = @Schema(implementation = PageResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid request.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    })
-    /**
-     * Filters resources across the global read model.
-     *
-     * @param request request payload
-     * @return HTTP response
-     */
-    @GetMapping("/actions/filter")
-    public ResponseEntity<PageResponse<ActionSummaryResponse>> filterGlobal(
-            @Valid @ParameterObject @ModelAttribute FilterActionRequest request) {
-        return filter(
-                null,
-                request
-        );
-    }
-
-    @Operation(
-            summary = "Filter actions for a change",
-            operationId = "filterActionsByChange"
+            summary = "List actions for a change",
+            operationId = "listChangeActions"
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Actions retrieved for the change.", content = @Content(schema = @Schema(implementation = PageResponse.class))),
@@ -79,30 +57,15 @@ public class FilterActionsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Filters resources that belong to a change.
-     *
-     * @param changeId change aggregate identifier
-     * @param request request payload
-     * @return HTTP response
-     */
-    @GetMapping("/changes/{changeId}/actions/filter")
-    public ResponseEntity<PageResponse<ActionSummaryResponse>> filterByChange(
+    @GetMapping
+    public ResponseEntity<PageResponse<ActionSummaryResponse>> listByChange(
             @PathVariable UUID changeId,
-            @Valid @ParameterObject @ModelAttribute FilterActionRequest request
+            @Valid @ParameterObject @ModelAttribute FilterActionRequest request,
+            @AuthenticationPrincipal Jwt jwt,
+            Authentication authentication
     ) {
-        return filter(
-                changeId,
-                request
-        );
-    }
-
-    private ResponseEntity<PageResponse<ActionSummaryResponse>> filter(
-            UUID changeId,
-            FilterActionRequest request
-    ) {
+        accessAuthorizer.authorizeChangeId(jwt, authentication, changeId);
         ActionFilter filter = ActionFilter.builder()
-                .changeId(changeId)
                 .status(request.status() != null ? ActionStatus.valueOf(request.status().toUpperCase()) : null)
                 .titleContains(request.titleContains())
                 .descriptionContains(request.descriptionContains())
@@ -111,6 +74,10 @@ public class FilterActionsController {
                 .createdBefore(request.createdBefore())
                 .build();
         return ResponseEntity.ok(
-                handler.handle(new FilterActionsQuery(filter, WebPaginationMapper.toPageQuery(request.page(), request.size(), request.sort()))));
+                handler.handle(new FilterActionsQuery(
+                        changeId,
+                        filter,
+                        WebPaginationMapper.toPageQuery(request.page(), request.size(), request.sort())
+                )));
     }
 }

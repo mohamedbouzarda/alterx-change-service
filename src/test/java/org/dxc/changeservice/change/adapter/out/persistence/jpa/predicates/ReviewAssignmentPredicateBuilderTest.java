@@ -19,12 +19,13 @@ class ReviewAssignmentPredicateBuilderTest {
 
     @Test
     void given_null_filter_when_predicate_is_built_then_no_predicate_is_returned() {
-        assertThat(ReviewAssignmentPredicateBuilder.from(null)).isNull();
+        assertThat(ReviewAssignmentPredicateBuilder.from(UUID.randomUUID(), UUID.randomUUID(), null)).isNull();
     }
 
     @Test
     void given_empty_filter_when_predicate_is_built_then_soft_deleted_changes_are_excluded() {
-        Predicate predicate = ReviewAssignmentPredicateBuilder.from(ReviewAssignmentFilter.empty());
+        Predicate predicate = ReviewAssignmentPredicateBuilder.from(
+                UUID.randomUUID(), UUID.randomUUID(), ReviewAssignmentFilter.empty());
 
         assertThat(predicate).isNotNull();
         assertThat(predicate.toString())
@@ -36,8 +37,6 @@ class ReviewAssignmentPredicateBuilderTest {
         UUID actionId = UUID.fromString("22222222-2222-2222-2222-222222222222");
         UUID changeId = UUID.fromString("33333333-3333-3333-3333-333333333333");
         ReviewAssignmentFilter filter = ReviewAssignmentFilter.builder()
-                .actionId(actionId)
-                .changeId(changeId)
                 .teamLeadId("team-lead-1")
                 .decision(ReviewDecision.APPROVED)
                 .assignedAfter(START)
@@ -46,7 +45,7 @@ class ReviewAssignmentPredicateBuilderTest {
                 .reviewedBefore(END)
                 .build();
 
-        Predicate predicate = ReviewAssignmentPredicateBuilder.from(filter);
+        Predicate predicate = ReviewAssignmentPredicateBuilder.from(changeId, actionId, filter);
 
         assertThat(predicate).isNotNull();
         assertThat(predicate.toString())
@@ -63,7 +62,8 @@ class ReviewAssignmentPredicateBuilderTest {
                 .decision(ReviewDecision.REJECTED)
                 .build();
 
-        Predicate predicate = ReviewAssignmentPredicateBuilder.from(filter);
+        Predicate predicate = ReviewAssignmentPredicateBuilder.from(
+                UUID.randomUUID(), UUID.randomUUID(), filter);
 
         assertThat(predicate).isNotNull();
         assertThat(predicate.toString())
@@ -77,7 +77,8 @@ class ReviewAssignmentPredicateBuilderTest {
                 .isPending(false)
                 .build();
 
-        Predicate predicate = ReviewAssignmentPredicateBuilder.from(filter);
+        Predicate predicate = ReviewAssignmentPredicateBuilder.from(
+                UUID.randomUUID(), UUID.randomUUID(), filter);
 
         assertThat(predicate).isNotNull();
         assertThat(predicate.toString())

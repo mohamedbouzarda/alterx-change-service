@@ -10,42 +10,21 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
-/**
- * Contract for outbox event jpa repository adapter.
- */
-
 @Repository
 @Transactional
 public class OutboxEventJpaRepositoryAdapter implements IOutboxEventRepository {
 
     private final IOutboxJpaRepository jpaRepository;
-    /**
-     * Initializes OutboxEventJpaRepositoryAdapter with its required collaborators.
-     *
-     * @param jpaRepository jpa repository
-     */
 
     public OutboxEventJpaRepositoryAdapter(IOutboxJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
-    /**
-     * Finds an aggregate by its identifier.
-     *
-     * @param eventId event id
-     * @return result
-     */
+
     @Override
     @Transactional(readOnly = true)
     public Optional<OutboxEvent> findById(UUID eventId) {
-        return jpaRepository.findById(eventId)
-                .map(OutboxEventMapper::toDomain);
+        return jpaRepository.findById(eventId).map(OutboxEventMapper::toDomain);
     }
-    /**
-     * Persists the aggregate state.
-     *
-     * @param outboxEvent outbox event
-     * @return result
-     */
 
     @Override
     public OutboxEvent save(OutboxEvent outboxEvent) {

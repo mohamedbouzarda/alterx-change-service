@@ -11,17 +11,10 @@ import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 /**
  * Application handler for the cancel change use case.
  *
- * @author SAADEN Yassin
  */
 public class CancelChangeHandler implements ICancelChangeHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes CancelChangeHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public CancelChangeHandler(IChangeRepository changeRepository,
                                IEventPublisher eventPublisher) {
@@ -33,7 +26,6 @@ public class CancelChangeHandler implements ICancelChangeHandler {
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(CancelChangeCommand command) {
         Change change = changeRepository.findById(command.changeId())

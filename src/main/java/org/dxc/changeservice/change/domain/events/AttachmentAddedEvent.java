@@ -8,7 +8,6 @@ import java.util.UUID;
 /**
  * Domain event raised when an attachment is added to a change.
  *
- * @author SAADEN Yassin
  */
 public final class AttachmentAddedEvent extends AbstractDomainEvent {
     private final UUID attachmentId;

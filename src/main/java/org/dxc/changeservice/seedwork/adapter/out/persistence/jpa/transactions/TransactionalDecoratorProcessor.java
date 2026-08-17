@@ -11,31 +11,20 @@ import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.context.annotation.Role;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
-/**
- * Contract for transactional decorator processor.
- */
 
+/**
+ * Applies transaction boundaries to command-handler adapter beans without introducing framework
+ * annotations into the application layer.
+ */
 @Component
 @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
 public class TransactionalDecoratorProcessor implements BeanPostProcessor {
 
     private final ObjectProvider<TransactionTemplate> transactionTemplateProvider;
-    /**
-     * Initializes TransactionalDecoratorProcessor with its required collaborators.
-     *
-     * @param transactionTemplateProvider transaction template provider
-     */
 
     public TransactionalDecoratorProcessor(ObjectProvider<TransactionTemplate> transactionTemplateProvider) {
         this.transactionTemplateProvider = transactionTemplateProvider;
     }
-    /**
-     * Wraps eligible application handlers with transaction-aware decorators after bean initialization.
-     *
-     * @param bean bean
-     * @param beanName bean name
-     * @return result
-     */
 
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {

@@ -11,25 +11,15 @@ import java.util.UUID;
  * @param eventId integration event identifier
  * @param changeId change aggregate identifier
  * @param occurredOn event occurrence timestamp
- * @author SAADEN Yassin
  */
-
-@PublishToOutbox(domainEvent = ChangeSubmittedToReviewEvent.class, eventType = "CHANGE_SUBMITTED_FOR_OUTSOURCING_REVIEW")
+@PublishToOutbox(
+        domainEvent = ChangeSubmittedToReviewEvent.class,
+        eventType = "CHANGE_SUBMITTED_FOR_OUTSOURCING_REVIEW",
+        mapper = ChangeSubmittedToReviewIntegrationEventMapper.class
+)
 public record ChangeSubmittedToReviewIntegrationEvent(
         UUID eventId,
         UUID changeId,
         Instant occurredOn
 ) {
-    /**
-     * Creates the integration event from the domain event.
-     *
-     * @param changeSubmittedToReviewEvent change submitted to review event
-     * @return predicate built from the filter
-     */
-    public static ChangeSubmittedToReviewIntegrationEvent fromDomainEvent(ChangeSubmittedToReviewEvent changeSubmittedToReviewEvent) {
-        return new ChangeSubmittedToReviewIntegrationEvent(
-                changeSubmittedToReviewEvent.getEventId(),
-                UUID.fromString(changeSubmittedToReviewEvent.getAggregateRootId().toString()),
-                changeSubmittedToReviewEvent.getOccurredOn());
-    }
 }

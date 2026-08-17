@@ -11,7 +11,6 @@ import java.util.UUID;
 /**
  * Domain event raised when a Team Lead is assigned to an Action.
  *
- * @author SAADEN Yassin
  */
 public class TeamLeadAssignedToActionEvent extends AbstractDomainEvent {
     private final ChangeKey changeKey;

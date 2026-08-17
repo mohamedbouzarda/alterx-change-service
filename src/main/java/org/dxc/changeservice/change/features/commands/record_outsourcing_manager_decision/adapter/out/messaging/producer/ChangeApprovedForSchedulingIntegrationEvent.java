@@ -9,18 +9,11 @@ import java.util.UUID;
 /** Minimal contract consumed by scheduler-service to create a schedule record. */
 @PublishToOutbox(
         domainEvent = ChangeApprovedForSchedulingEvent.class,
-        eventType = "CHANGE_APPROVED_FOR_SCHEDULING")
+        eventType = "CHANGE_APPROVED_FOR_SCHEDULING",
+        mapper = ChangeApprovedForSchedulingIntegrationEventMapper.class)
 public record ChangeApprovedForSchedulingIntegrationEvent(
         UUID eventId,
         UUID changeId,
         Instant occurredOn
 ) {
-    public static ChangeApprovedForSchedulingIntegrationEvent fromDomainEvent(
-            ChangeApprovedForSchedulingEvent event
-    ) {
-        return new ChangeApprovedForSchedulingIntegrationEvent(
-                event.getEventId(),
-                UUID.fromString(event.getAggregateRootId().toString()),
-                event.getOccurredOn());
-    }
 }

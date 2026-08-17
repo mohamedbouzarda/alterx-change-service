@@ -9,7 +9,6 @@ import org.dxc.changeservice.change.domain.policy.DomainConstraints;
  * @param title title text
  * @param description description text
  * @param rollbackPlan rollback plan text
- * @author SAADEN Yassin
  *
  */
 public record UpdateActionRequest(

@@ -13,17 +13,10 @@ import java.util.UUID;
 /**
  * Application handler for the restore change use case.
  *
- * @author SAADEN Yassin
  */
 public class RestoreChangeHandler implements IRestoreChangeHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes RestoreChangeHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public RestoreChangeHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
@@ -35,7 +28,6 @@ public class RestoreChangeHandler implements IRestoreChangeHandler {
      * @param command command to handle
      * @return handler result
      */
-
     @Override
     public UUID handle(RestoreChangeCommand command) {
         Change change = changeRepository.findRestorableById(command.changeId())

@@ -4,25 +4,21 @@ package org.dxc.changeservice.change.features.queries.filter_actions.application
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 
 import java.time.Instant;
-import java.util.UUID;
 
 /**
  * hasPendingAssignment: true = has at least one pending review.
  * false = all reviews are decided.
  * null = not applied.
  *
- * @param changeId change aggregate identifier
  * @param status lifecycle status
  * @param titleContains case-insensitive title search term
  * @param descriptionContains case-insensitive description search term
  * @param hasPendingAssignment whether a pending assignment must exist
  * @param createdAfter inclusive lower creation timestamp filter
  * @param createdBefore inclusive upper creation timestamp filter
- * @author SAADEN Yassin
  *
  */
 public record ActionFilter(
-        UUID changeId,
         ActionStatus status,
         String titleContains,
         String descriptionContains,
@@ -37,7 +33,6 @@ public record ActionFilter(
      */
     public static ActionFilter empty() {
         return new ActionFilter(
-                null,
                 null,
                 null,
                 null,
@@ -59,24 +54,12 @@ public record ActionFilter(
      * Builder for optional action filter criteria.
      */
     public static final class Builder {
-        private UUID changeId;
         private ActionStatus status;
         private String titleContains;
         private String descriptionContains;
         private Boolean hasPendingAssignment;
         private Instant createdAfter;
         private Instant createdBefore;
-
-        /**
-         * Filters actions by parent change identifier.
-         *
-         * @param v change identifier
-         * @return this builder
-         */
-        public Builder changeId(UUID v) {
-            this.changeId = v;
-            return this;
-        }
 
         /**
          * Filters actions by lifecycle status.
@@ -151,7 +134,6 @@ public record ActionFilter(
          */
         public ActionFilter build() {
             return new ActionFilter(
-                    changeId,
                     status,
                     titleContains,
                     descriptionContains,

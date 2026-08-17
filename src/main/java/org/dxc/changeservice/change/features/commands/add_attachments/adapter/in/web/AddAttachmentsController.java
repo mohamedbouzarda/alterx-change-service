@@ -29,9 +29,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the add attachments use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Attachments", description = "Operations for creating and managing change attachments.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
@@ -39,11 +37,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class AddAttachmentsController {
     private final IAddAttachmentsHandler handler;
-    /**
-     * Initializes AddAttachmentsController with its required collaborators.
-     *
-     * @param handler handler
-     */
 
     public AddAttachmentsController(IAddAttachmentsHandler handler) {
         this.handler = handler;
@@ -56,7 +49,6 @@ public class AddAttachmentsController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Upload multiple change attachments",
             operationId = "addAttachments"
@@ -67,15 +59,6 @@ public class AddAttachmentsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the add attachments operation.
-     *
-     * @param changeId change id
-     * @param files files
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PostMapping(path = "/{changeId}/attachments/bulk", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<List<UUID>> addAttachments(@PathVariable UUID changeId,
                                                      @ValidFiles @RequestPart("files") MultipartFile[] files,

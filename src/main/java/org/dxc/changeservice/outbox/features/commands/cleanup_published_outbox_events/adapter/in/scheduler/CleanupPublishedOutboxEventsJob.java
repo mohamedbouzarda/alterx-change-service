@@ -9,12 +9,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-/**
- * Inbound adapter that triggers the cleanup published outbox events job use case.
- *
- * @author SAADEN Yassin
- */
 
+/**
+ * Schedules deletion of published outbox events after their retention period.
+ *
+ * <p>ShedLock ensures that at most one service instance performs a cleanup run at a time.</p>
+ */
 @Component
 @ConditionalOnProperty(
         prefix = "outbox.retention",
@@ -27,27 +27,17 @@ public class CleanupPublishedOutboxEventsJob {
 
     private final ICleanupPublishedOutboxEventsHandler handler;
     private final int retentionDays;
-    /**
-     * Initializes CleanupPublishedOutboxEventsJob with its required collaborators.
-     *
-     * @param handler handler
-     * @param retentionDays retention days
-     */
-
     public CleanupPublishedOutboxEventsJob(ICleanupPublishedOutboxEventsHandler handler,
-    /**
-     * Removes published outbox events older than the retention cutoff.
-     */
                                            @Value("${outbox.retention.days:14}") int retentionDays) {
         this.handler = handler;
         this.retentionDays = retentionDays;
     }
 
+    /**
+     * Deletes published events older than the configured retention period.
+     */
     @Scheduled(cron = "${outbox.retention.cron:0 30 2 * * ?}",
             zone = "${outbox.retention.zone:UTC}")
-    /**
-     * Runs the scheduled cleanup for published outbox events.
-     */
     @SchedulerLock(name = "CleanupPublishedOutboxEventsJob", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void cleanupPublishedOutboxEvents() {
         long startedAt = System.nanoTime();

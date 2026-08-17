@@ -6,7 +6,6 @@ import org.dxc.changeservice.seedwork.application.ports.in.IVoidCommandHandler;
 /**
  * Application handler for the delete change use case.
  *
- * @author SAADEN Yassin
  */
 public interface IDeleteChangeHandler extends IVoidCommandHandler<DeleteChangeCommand> {
 }

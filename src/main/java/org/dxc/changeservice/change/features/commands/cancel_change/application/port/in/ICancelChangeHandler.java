@@ -6,7 +6,6 @@ import org.dxc.changeservice.seedwork.application.ports.in.IVoidCommandHandler;
 /**
  * Application handler for the cancel change use case.
  *
- * @author SAADEN Yassin
  */
 public interface ICancelChangeHandler extends IVoidCommandHandler<CancelChangeCommand> {
 }

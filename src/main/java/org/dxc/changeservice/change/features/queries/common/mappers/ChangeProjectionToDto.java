@@ -2,11 +2,11 @@ package org.dxc.changeservice.change.features.queries.common.mappers;
 
 import org.dxc.changeservice.change.features.queries.common.dtos.*;
 import org.dxc.changeservice.change.features.queries.common.projections.ChangeSummaryProjection;
+import org.dxc.changeservice.change.features.queries.common.projections.ChangeDetailProjection;
 
 /**
  * Pure static utility — no framework, no MapStruct needed for projections.
  *
- * @author SAADEN Yassin
  */
 public final class ChangeProjectionToDto {
 
@@ -27,10 +27,37 @@ public final class ChangeProjectionToDto {
                 projection.getId(),
                 projection.getChangeKey(),
                 projection.getTitle(),
-                projection.getChangeClientCampusId(),
+                projection.getClientCampusId(),
+                projection.getOwnerCampusId(),
                 projection.getStatus().name(),
                 projection.getRiskLevel().name(),
                 projection.getRiskScore(),
+                projection.getChangeLeadId(),
+                projection.getCreatedAt(),
+                projection.getActionCount(),
+                projection.getAttachmentCount()
+        );
+    }
+
+    /**
+     * Maps the flat one-Change read model to the detail response.
+     *
+     * @param projection database read model
+     * @return detail response without nested collections
+     */
+    public static ChangeDetailResponse toDetailResponse(ChangeDetailProjection projection) {
+        return new ChangeDetailResponse(
+                projection.getId(),
+                projection.getChangeKey(),
+                projection.getTitle(),
+                projection.getDescription(),
+                projection.getClientCampusId(),
+                projection.getOwnerCampusId(),
+                projection.getStatus().name(),
+                projection.getProbability().name(),
+                projection.getImpactLevel().name(),
+                projection.getRiskScore(),
+                projection.getRiskLevel().name(),
                 projection.getChangeLeadId(),
                 projection.getCreatedAt(),
                 projection.getActionCount(),

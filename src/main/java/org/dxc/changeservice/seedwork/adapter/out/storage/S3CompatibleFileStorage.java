@@ -20,7 +20,6 @@ import java.util.UUID;
 /**
  * S3-compatible object-storage adapter backed by the MinIO Java client.
  */
-
 @Component
 public class S3CompatibleFileStorage implements IFileStorage {
 
@@ -30,10 +29,6 @@ public class S3CompatibleFileStorage implements IFileStorage {
 
     private final MinioClient minioClient;
     private final String bucketName;
-    /**
-     * Initializes S3CompatibleFileStorage with its required collaborators.
-     */
-
     @Autowired
     public S3CompatibleFileStorage(
             @Value("${object-storage.endpoint}") String endpoint,
@@ -86,7 +81,6 @@ public class S3CompatibleFileStorage implements IFileStorage {
      *
      * @param storagePath storage path
      */
-
     @Override
     public void delete(String storagePath) {
         try {

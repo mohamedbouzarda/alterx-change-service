@@ -2,9 +2,6 @@ package org.dxc.changeservice.seedwork.utils;
 
 import java.util.regex.Pattern;
 
-/**
- * Contract for string utils.
- */
 public class StringUtils {
 
     private StringUtils() { /* utility class */ }

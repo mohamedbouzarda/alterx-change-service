@@ -7,9 +7,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Set;
 
-/**
- * Contract for multipart file array validator.
- */
 public class MultipartFileArrayValidator implements ConstraintValidator<ValidFiles, MultipartFile[]> {
 
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
@@ -23,7 +20,6 @@ public class MultipartFileArrayValidator implements ConstraintValidator<ValidFil
      * @param context context
      * @return result
      */
-
     @Override
     public boolean isValid(MultipartFile[] files, ConstraintValidatorContext context) {
         if (files == null || files.length == 0) {

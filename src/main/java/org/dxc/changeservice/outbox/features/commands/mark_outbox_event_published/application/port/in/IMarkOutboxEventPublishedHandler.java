@@ -6,7 +6,6 @@ import org.dxc.changeservice.seedwork.application.ports.in.IVoidCommandHandler;
 /**
  * Application handler for the mark outbox event published use case.
  *
- * @author SAADEN Yassin
  */
 public interface IMarkOutboxEventPublishedHandler extends IVoidCommandHandler<MarkOutboxEventPublishedCommand> {
 }

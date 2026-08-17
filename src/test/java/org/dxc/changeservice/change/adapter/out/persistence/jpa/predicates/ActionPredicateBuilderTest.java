@@ -19,12 +19,12 @@ class ActionPredicateBuilderTest {
 
     @Test
     void given_null_filter_when_predicate_is_built_then_no_predicate_is_returned() {
-        assertThat(ActionPredicateBuilder.from(null)).isNull();
+        assertThat(ActionPredicateBuilder.from(UUID.randomUUID(), null)).isNull();
     }
 
     @Test
     void given_empty_filter_when_predicate_is_built_then_soft_deleted_changes_are_excluded() {
-        Predicate predicate = ActionPredicateBuilder.from(ActionFilter.empty());
+        Predicate predicate = ActionPredicateBuilder.from(UUID.randomUUID(), ActionFilter.empty());
 
         assertThat(predicate).isNotNull();
         assertThat(predicate.toString())
@@ -35,7 +35,6 @@ class ActionPredicateBuilderTest {
     void given_all_action_filters_when_predicate_is_built_then_all_conditions_are_applied() {
         UUID changeId = UUID.fromString("11111111-1111-1111-1111-111111111111");
         ActionFilter filter = ActionFilter.builder()
-                .changeId(changeId)
                 .status(ActionStatus.IN_REVIEW)
                 .titleContains(" network ")
                 .descriptionContains(" switch ")
@@ -44,7 +43,7 @@ class ActionPredicateBuilderTest {
                 .createdBefore(END)
                 .build();
 
-        Predicate predicate = ActionPredicateBuilder.from(filter);
+        Predicate predicate = ActionPredicateBuilder.from(changeId, filter);
 
         assertThat(predicate).isNotNull();
         assertThat(predicate.toString())
@@ -61,7 +60,7 @@ class ActionPredicateBuilderTest {
                 .hasPendingAssignment(false)
                 .build();
 
-        Predicate predicate = ActionPredicateBuilder.from(filter);
+        Predicate predicate = ActionPredicateBuilder.from(UUID.randomUUID(), filter);
 
         assertThat(predicate).isNotNull();
         assertThat(predicate.toString())

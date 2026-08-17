@@ -5,7 +5,6 @@ import org.dxc.changeservice.seedwork.application.ports.in.IVoidCommandHandler;
 /**
  * Application handler for the auto reject assignment timeout use case.
  *
- * @author SAADEN Yassin
  */
 public interface IAutoRejectAssignmentTimeoutHandler extends IVoidCommandHandler<Void> {
 }

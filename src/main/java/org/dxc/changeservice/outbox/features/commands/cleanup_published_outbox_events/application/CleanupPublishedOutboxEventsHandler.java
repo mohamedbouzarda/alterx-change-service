@@ -9,16 +9,10 @@ import java.time.temporal.ChronoUnit;
 /**
  * Application handler for the cleanup published outbox events use case.
  *
- * @author SAADEN Yassin
  */
 public class CleanupPublishedOutboxEventsHandler implements ICleanupPublishedOutboxEventsHandler {
 
     ICleanupPublishedOutboxEvents cleanupPublishedOutboxEvents;
-    /**
-     * Initializes CleanupPublishedOutboxEventsHandler with its required collaborators.
-     *
-     * @param cleanupPublishedOutboxEvents cleanup published outbox events
-     */
 
     public CleanupPublishedOutboxEventsHandler(ICleanupPublishedOutboxEvents cleanupPublishedOutboxEvents) {
         this.cleanupPublishedOutboxEvents = cleanupPublishedOutboxEvents;
@@ -28,7 +22,6 @@ public class CleanupPublishedOutboxEventsHandler implements ICleanupPublishedOut
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(CleanupPublishedOutboxEventsCommand command) {
         int retentionDays = command.retentionDays();

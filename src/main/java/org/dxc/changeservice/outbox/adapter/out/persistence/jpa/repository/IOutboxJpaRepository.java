@@ -8,9 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Contract for outbox jpa repository.
- */
 public interface IOutboxJpaRepository extends JpaRepository<OutboxEventJpaEntity, UUID> {
     @Query("SELECT e FROM OutboxEventJpaEntity e WHERE e.published = false ORDER BY e.occurredOn ASC")
     List<OutboxEventJpaEntity> findUnpublished(Pageable pageable);

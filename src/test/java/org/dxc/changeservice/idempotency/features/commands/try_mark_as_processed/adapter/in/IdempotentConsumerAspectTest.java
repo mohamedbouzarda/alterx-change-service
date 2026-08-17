@@ -14,6 +14,7 @@ import org.springframework.transaction.support.TransactionOperations;
 import java.lang.reflect.Method;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -29,7 +30,7 @@ class IdempotentConsumerAspectTest {
         IdempotentConsumerAspect aspect = new IdempotentConsumerAspect(handler, directTransactionOperations());
         SampleConsumer target = new SampleConsumer();
         ProceedingJoinPoint joinPoint = joinPoint(target, message("change-1"), "processed");
-        when(handler.handle(org.mockito.ArgumentMatchers.any(TryMarkAsProcessedCommand.class))).thenReturn(false);
+        when(handler.handle(any(TryMarkAsProcessedCommand.class))).thenReturn(false);
 
         Object result = aspect.deduplicate(joinPoint, annotation("'sample-' + #p0.changeId()"));
 
@@ -46,7 +47,7 @@ class IdempotentConsumerAspectTest {
         ITryMarkAsProcessedHandler handler = mock(ITryMarkAsProcessedHandler.class);
         IdempotentConsumerAspect aspect = new IdempotentConsumerAspect(handler, directTransactionOperations());
         ProceedingJoinPoint joinPoint = joinPoint(new SampleConsumer(), message("change-1"), "processed");
-        when(handler.handle(org.mockito.ArgumentMatchers.any(TryMarkAsProcessedCommand.class))).thenReturn(true);
+        when(handler.handle(any(TryMarkAsProcessedCommand.class))).thenReturn(true);
 
         Object result = aspect.deduplicate(joinPoint, annotation("'sample-' + #p0.changeId()"));
 
@@ -71,7 +72,7 @@ class IdempotentConsumerAspectTest {
         IdempotentConsumerAspect aspect = new IdempotentConsumerAspect(handler, directTransactionOperations());
         ProceedingJoinPoint joinPoint = joinPoint(new SampleConsumer(), message("change-1"), "processed");
         Exception failure = new Exception("consumer failed");
-        when(handler.handle(org.mockito.ArgumentMatchers.any(TryMarkAsProcessedCommand.class))).thenReturn(false);
+        when(handler.handle(any(TryMarkAsProcessedCommand.class))).thenReturn(false);
         when(joinPoint.proceed()).thenThrow(failure);
 
         assertThatThrownBy(() -> aspect.deduplicate(joinPoint, annotation("'sample-' + #p0.changeId()")))

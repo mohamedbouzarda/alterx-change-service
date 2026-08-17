@@ -14,7 +14,6 @@ import java.time.Instant;
 /**
  * JPA entity mapping for base persistence.
  */
-
 @Getter
 @Setter
 @NoArgsConstructor

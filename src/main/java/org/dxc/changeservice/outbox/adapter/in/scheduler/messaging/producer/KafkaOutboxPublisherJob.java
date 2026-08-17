@@ -36,7 +36,6 @@ import java.nio.charset.StandardCharsets;
  * Topic names are externalized under
  * {@code app.kafka.topics.outbox-event-types}.
  */
-
 @Component
 @ConditionalOnProperty(
         prefix = "outbox.relay",
@@ -69,7 +68,6 @@ public class KafkaOutboxPublisherJob {
     /**
      * Relays unpublished outbox events to Kafka.
      */
-
     @Scheduled(fixedDelayString = "${outbox.relay.delay-ms:5000}")
     @SchedulerLock(name = "KafkaOutboxPublisher",
             lockAtMostFor = "PT25S",

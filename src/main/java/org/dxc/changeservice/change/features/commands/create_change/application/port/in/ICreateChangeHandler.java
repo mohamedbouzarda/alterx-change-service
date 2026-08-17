@@ -8,6 +8,5 @@ import java.util.UUID;
 /**
  * Application handler for the create change use case.
  *
- * @author SAADEN Yassin
  */
 public interface ICreateChangeHandler extends IReturnCommandHandler<UUID, CreateChangeCommand> {}

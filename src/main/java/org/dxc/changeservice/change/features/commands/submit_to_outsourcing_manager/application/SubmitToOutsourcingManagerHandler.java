@@ -12,17 +12,10 @@ import org.dxc.changeservice.change.features.commands.submit_to_outsourcing_mana
 /**
  * Application handler for the submit to outsourcing manager use case.
  *
- * @author SAADEN Yassin
  */
 public class SubmitToOutsourcingManagerHandler implements ISubmitToOutsourcingManagerHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes SubmitToOutsourcingManagerHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public SubmitToOutsourcingManagerHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
@@ -33,7 +26,6 @@ public class SubmitToOutsourcingManagerHandler implements ISubmitToOutsourcingMa
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(SubmitToOutsourcingManagerCommand command) {
         Change change = changeRepository.findById(command.changeId())

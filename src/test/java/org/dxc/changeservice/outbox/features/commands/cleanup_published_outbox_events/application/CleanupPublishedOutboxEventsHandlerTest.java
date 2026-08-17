@@ -12,6 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -28,7 +29,7 @@ class CleanupPublishedOutboxEventsHandlerTest {
     @Test
     void given_retention_days_when_cleanup_runs_then_write_model_receives_cutoff() {
         Instant beforeHandle = Instant.now().minusSeconds(7 * 24 * 60 * 60);
-        when(cleanupPublishedOutboxEvents.cleanupPublishedOutboxEvents(org.mockito.ArgumentMatchers.any(Instant.class))).thenReturn(2);
+        when(cleanupPublishedOutboxEvents.cleanupPublishedOutboxEvents(any(Instant.class))).thenReturn(2);
 
         handler.handle(new CleanupPublishedOutboxEventsCommand(7));
 

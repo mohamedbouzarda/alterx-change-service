@@ -4,7 +4,6 @@ import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 
 /** Output port: generates the next unique CHG-YYYYMM-NNNN key.
  *
- * @author SAADEN Yassin
  */
 public interface ISequenceChangeKeyGenerator {
     ChangeKey nextKey();

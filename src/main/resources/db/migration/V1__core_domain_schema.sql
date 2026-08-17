@@ -37,7 +37,8 @@ CREATE TABLE changes
     risk_score     INTEGER      NOT NULL,
     risk_level     VARCHAR(50)  NOT NULL,
     change_lead_id VARCHAR(255) NOT NULL,
-    change_client_campus_id VARCHAR(255) NOT NULL,
+    client_campus_id VARCHAR(255) NOT NULL,
+    owner_campus_id VARCHAR(255) NOT NULL,
     CONSTRAINT pk_changes PRIMARY KEY (id),
     CONSTRAINT uc_changes_change_key UNIQUE (change_key)
 );

@@ -11,7 +11,6 @@ import java.util.UUID;
 /**
  * JPA entity mapping for review assignment persistence.
  */
-
 @Entity
 @Table(name = "review_assignments")
 @Getter

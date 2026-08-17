@@ -21,9 +21,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the remove action use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
@@ -31,11 +29,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class RemoveActionController {
     private final IRemoveActionHandler removeActionHandler;
-    /**
-     * Initializes RemoveActionController with its required collaborators.
-     *
-     * @param removeActionHandler remove action handler
-     */
 
     public RemoveActionController(IRemoveActionHandler removeActionHandler) {
         this.removeActionHandler = removeActionHandler;
@@ -48,7 +41,6 @@ public class RemoveActionController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Remove an action from a change",
             operationId = "removeAction"
@@ -59,15 +51,6 @@ public class RemoveActionController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the remove action operation.
-     *
-     * @param changeId change id
-     * @param actionId action id
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @DeleteMapping("/{changeId}/actions/{actionId}")
     public ResponseEntity<Void> removeAction(@PathVariable UUID changeId,
                                              @PathVariable UUID actionId,

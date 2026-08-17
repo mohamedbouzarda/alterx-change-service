@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.domain.entities;
 import org.dxc.changeservice.change.domain.enums.*;
 import org.dxc.changeservice.change.domain.events.*;
 import org.dxc.changeservice.change.domain.valueobjects.*;
-import org.dxc.changeservice.seedwork.domain.entities.AggregateRoot;
+import org.dxc.changeservice.seedwork.domain.entities.AbstractAggregateRoot;
 import org.dxc.changeservice.seedwork.domain.exceptions.EntityNotFoundException;
 import org.dxc.changeservice.seedwork.domain.exceptions.InvalidEntityStateTransitionException;
 
@@ -23,15 +23,15 @@ import java.util.*;
  *   <li>Domain events are accumulated internally and pulled atomically via {@link #pullDomainEvents()}.</li>
  * </ul>
  *
- * @author SAADEN Yassin
  */
-public final class Change extends AggregateRoot<UUID> {
+public final class Change extends AbstractAggregateRoot<UUID> {
 
     // -------------------------------------------------------------------------
     // Identity — immutable
     // -------------------------------------------------------------------------
     private final ChangeKey key;
     private final ChangeLeadId changeLeadId;
+    private final CampusId ownerCampusId;
     private final Instant createdAt;
 
     // -------------------------------------------------------------------------
@@ -39,7 +39,7 @@ public final class Change extends AggregateRoot<UUID> {
     // -------------------------------------------------------------------------
     private Title title;
     private Description description;
-    private ChangeClientCampusId changeClientCampusId;
+    private CampusId clientCampusId;
     private ChangeStatus status;
     private Probability probability;
     private ImpactLevel impactLevel;
@@ -58,7 +58,8 @@ public final class Change extends AggregateRoot<UUID> {
     private Change(ChangeKey key,
                    Title title,
                    Description description,
-                   ChangeClientCampusId changeClientCampusId,
+                   CampusId clientCampusId,
+                   CampusId ownerCampusId,
                    Probability probability,
                    ImpactLevel impactLevel,
                    ChangeLeadId changeLeadId) {
@@ -66,7 +67,8 @@ public final class Change extends AggregateRoot<UUID> {
         this.key = key;
         this.title = title;
         this.description = description;
-        this.changeClientCampusId = changeClientCampusId;
+        this.clientCampusId = clientCampusId;
+        this.ownerCampusId = ownerCampusId;
         this.probability = probability;
         this.impactLevel = impactLevel;
         this.riskAssessment = RiskAssessment.of(probability, impactLevel);
@@ -98,7 +100,8 @@ public final class Change extends AggregateRoot<UUID> {
                    ChangeKey key,
                    Title title,
                    Description description,
-                   ChangeClientCampusId changeClientCampusId,
+                   CampusId clientCampusId,
+                   CampusId ownerCampusId,
                    ChangeStatus status,
                    Probability probability,
                    ImpactLevel impactLevel,
@@ -111,7 +114,8 @@ public final class Change extends AggregateRoot<UUID> {
         this.key = key;
         this.title = title;
         this.description = description;
-        this.changeClientCampusId = changeClientCampusId;
+        this.clientCampusId = clientCampusId;
+        this.ownerCampusId = ownerCampusId;
         this.status = status;
         this.probability = probability;
         this.impactLevel = impactLevel;
@@ -136,24 +140,25 @@ public final class Change extends AggregateRoot<UUID> {
      * Entry point for reconstituting a Change from persistence.
      * Called exclusively by the infrastructure mapper — never by domain or application code.
      *
-     * @param id persisted change identifier
-     * @param key persisted business key
-     * @param title persisted title
-     * @param description persisted description
-     * @param status persisted lifecycle status
-     * @param probability persisted probability input
-     * @param impactLevel persisted impact input
+     * @param id           persisted change identifier
+     * @param key          persisted business key
+     * @param title        persisted title
+     * @param description  persisted description
+     * @param status       persisted lifecycle status
+     * @param probability  persisted probability input
+     * @param impactLevel  persisted impact input
      * @param changeLeadId owning Change Lead identifier
-     * @param createdAt creation timestamp
-     * @param actions persisted action collection
-     * @param attachments persisted attachment collection
+     * @param createdAt    creation timestamp
+     * @param actions      persisted action collection
+     * @param attachments  persisted attachment collection
      * @return reconstituted change aggregate
      */
     public static Change reconstitute(UUID id,
                                       ChangeKey key,
                                       Title title,
                                       Description description,
-                                      ChangeClientCampusId changeClientCampusId,
+                                      CampusId clientCampusId,
+                                      CampusId ownerCampusId,
                                       ChangeStatus status,
                                       Probability probability,
                                       ImpactLevel impactLevel,
@@ -161,7 +166,7 @@ public final class Change extends AggregateRoot<UUID> {
                                       Instant createdAt,
                                       ActionCollection actions,
                                       AttachmentCollection attachments) {
-        return new Change(id, key, title, description, changeClientCampusId,
+        return new Change(id, key, title, description, clientCampusId, ownerCampusId,
                 status, probability, impactLevel,
                 RiskAssessment.of(probability, impactLevel), changeLeadId,
                 createdAt, actions, attachments);
@@ -191,7 +196,7 @@ public final class Change extends AggregateRoot<UUID> {
                 .distinct()
                 .toList();
         raiseDomainEvents(new ChangeCancelledEvent(
-                id, key, changeClientCampusId, title,
+                id, key, clientCampusId, ownerCampusId, title,
                 cancelledByChangeLeadId, teamLeadIds, Instant.now()));
     }
 
@@ -266,7 +271,7 @@ public final class Change extends AggregateRoot<UUID> {
         applyOutsourcingDecision(decision);
         Instant occurredOn = Instant.now();
         raiseDomainEvents(new OutsourcingManagerDecisionRecordedEvent(
-                id, key, title, changeClientCampusId, changeLeadId,
+                id, key, title, clientCampusId, ownerCampusId, changeLeadId,
                 decision, justification, occurredOn));
         if (decision == ReviewDecision.APPROVED) {
             raiseDomainEvents(new ChangeApprovedForSchedulingEvent(id, occurredOn));
@@ -283,7 +288,7 @@ public final class Change extends AggregateRoot<UUID> {
         requireOneOf("markAsScheduled", ChangeStatus.AWAITING_SCHEDULING);
         this.status = ChangeStatus.READY_FOR_IMPLEMENTATION;
         raiseDomainEvents(new ChangeScheduledEvent(
-                id, key, title, changeClientCampusId, changeLeadId,
+                id, key, title, clientCampusId, ownerCampusId, changeLeadId,
                 externalScheduleId, Instant.now()));
     }
 
@@ -300,7 +305,7 @@ public final class Change extends AggregateRoot<UUID> {
                 .distinct()
                 .toList();
         raiseDomainEvents(new ChangeStartedEvent(
-                id, key, title, changeClientCampusId, changeLeadId, teamLeadIds, Instant.now()));
+                id, key, title, clientCampusId, ownerCampusId, changeLeadId, teamLeadIds, Instant.now()));
     }
 
     /**
@@ -317,7 +322,7 @@ public final class Change extends AggregateRoot<UUID> {
                 .distinct()
                 .toList();
         raiseDomainEvents(new ChangeCompletedEvent(
-                id, key, title, changeClientCampusId, changeLeadId, teamLeadIds, Instant.now()));
+                id, key, title, clientCampusId, ownerCampusId, changeLeadId, teamLeadIds, Instant.now()));
     }
 
     // =========================================================================
@@ -344,10 +349,12 @@ public final class Change extends AggregateRoot<UUID> {
         this.description = newDescription;
     }
 
-    /** Updates the client campus association while the Change is editable. */
-    public void updateChangeClientCampusId(ChangeClientCampusId newChangeClientCampusId) {
+    /**
+     * Updates the client campus association while the Change is editable.
+     */
+    public void updateClientCampusId(CampusId newCampusId) {
         requireEditable();
-        this.changeClientCampusId = newChangeClientCampusId;
+        this.clientCampusId = newCampusId;
     }
 
     /**
@@ -401,9 +408,9 @@ public final class Change extends AggregateRoot<UUID> {
      * Atomically updates supplied Action fields. Editing reviewed content opens
      * a new review attempt for every non-rejected active reviewer.
      *
-     * @param actionId action identifier
-     * @param newTitle replacement title, or {@code null}
-     * @param newDescription replacement description, or {@code null}
+     * @param actionId        action identifier
+     * @param newTitle        replacement title, or {@code null}
+     * @param newDescription  replacement description, or {@code null}
      * @param newRollbackPlan replacement rollback plan, or {@code null}
      */
     public void updateAction(UUID actionId,
@@ -428,7 +435,7 @@ public final class Change extends AggregateRoot<UUID> {
      * Assigns a team lead to an Action for review.
      * Only permitted while the Change is in TEAM_REVIEW.
      *
-     * @param actionId action identifier
+     * @param actionId   action identifier
      * @param teamLeadId assigned Team Lead identifier
      */
     public void assignTeamLeadToAction(UUID actionId, TeamLeadId teamLeadId) {
@@ -444,8 +451,8 @@ public final class Change extends AggregateRoot<UUID> {
      * Replaces a rejected team-lead assignment and preserves its lineage.
      * The assignment event targets only the replacement Team Lead.
      *
-     * @param actionId action identifier
-     * @param previousAssignmentId rejected assignment being replaced
+     * @param actionId              action identifier
+     * @param previousAssignmentId  rejected assignment being replaced
      * @param replacementTeamLeadId Team Lead responsible for the replacement review
      */
     public void replaceRejectedTeamLeadOnAction(UUID actionId,
@@ -486,9 +493,9 @@ public final class Change extends AggregateRoot<UUID> {
      * Records a team lead's review decision on an Action.
      * Only permitted while the Change is in TEAM_REVIEW.
      *
-     * @param actionId reviewed action identifier
-     * @param teamLeadId Team Lead recording the decision
-     * @param decision recorded review decision
+     * @param actionId      reviewed action identifier
+     * @param teamLeadId    Team Lead recording the decision
+     * @param decision      recorded review decision
      * @param justification decision justification
      */
     public void recordTeamLeadDecisionOnAction(UUID actionId,
@@ -502,7 +509,8 @@ public final class Change extends AggregateRoot<UUID> {
                 id,
                 key,
                 title,
-                changeClientCampusId,
+                clientCampusId,
+                ownerCampusId,
                 changeLeadId,
                 action.getId(),
                 action.getTitle(),
@@ -518,7 +526,7 @@ public final class Change extends AggregateRoot<UUID> {
      * Auto-rejects an Action's pending team lead assignment after the 48-hour SLA timeout.
      * Only permitted while the Change is in TEAM_REVIEW.
      *
-     * @param actionId action identifier
+     * @param actionId   action identifier
      * @param teamLeadId Team Lead whose pending assignment timed out
      */
     public void autoRejectAssignmentTimeout(UUID actionId, TeamLeadId teamLeadId) {
@@ -529,7 +537,8 @@ public final class Change extends AggregateRoot<UUID> {
                 id,
                 key,
                 title,
-                changeClientCampusId,
+                clientCampusId,
+                ownerCampusId,
                 changeLeadId,
                 action.getId(),
                 action.getTitle(),
@@ -547,7 +556,7 @@ public final class Change extends AggregateRoot<UUID> {
      * Only permitted while the Change is IN_PROGRESS.
      * Once all Actions are DONE, the Change Lead may call {@link #complete()}.
      *
-     * @param actionId action identifier
+     * @param actionId             action identifier
      * @param requestingTeamLeadId Team Lead requesting completion
      */
     public void markActionAsDone(UUID actionId, TeamLeadId requestingTeamLeadId) {
@@ -558,7 +567,8 @@ public final class Change extends AggregateRoot<UUID> {
                 id,
                 key,
                 title,
-                changeClientCampusId,
+                clientCampusId,
+                ownerCampusId,
                 changeLeadId,
                 action.getId(),
                 action.getTitle(),
@@ -602,6 +612,7 @@ public final class Change extends AggregateRoot<UUID> {
     // =========================================================================
 
     //region Getters
+
     /**
      * Returns the immutable business key.
      *
@@ -629,8 +640,12 @@ public final class Change extends AggregateRoot<UUID> {
         return description;
     }
 
-    public ChangeClientCampusId getChangeClientCampusId() {
-        return changeClientCampusId;
+    public CampusId getClientCampusId() {
+        return clientCampusId;
+    }
+
+    public CampusId getOwnerCampusId() {
+        return ownerCampusId;
     }
 
     /**
@@ -757,7 +772,7 @@ public final class Change extends AggregateRoot<UUID> {
             throw new InvalidEntityStateTransitionException(
                     "Cannot send reminders: no pending Team Lead assignments exist.");
         raiseDomainEvents(new PendingTeamLeadsReminderRequestedEvent(
-                id, key, title, changeClientCampusId, pending, Instant.now()));
+                id, key, title, clientCampusId, ownerCampusId, pending, Instant.now()));
     }
 
 
@@ -879,12 +894,33 @@ public final class Change extends AggregateRoot<UUID> {
          * @param impactLevel impact input
          * @return next builder step
          */
-        ChangeClientCampusIdStep impactLevel(ImpactLevel impactLevel);
+        ClientCampusIdStep impactLevel(ImpactLevel impactLevel);
     }
 
-    /** Builder step that captures the client campus identifier. */
-    public interface ChangeClientCampusIdStep {
-        ChangeLeadIdStep changeClientCampusId(ChangeClientCampusId changeClientCampusId);
+    /**
+     * Builder step that captures the client campus identifier.
+     */
+    public interface ClientCampusIdStep {
+        /**
+         * Sets the campus of the client that requested the Change.
+         *
+         * @param clientCampusId client campus identifier
+         * @return next builder step
+         */
+        OwnerCampusIdStep clientCampusId(CampusId clientCampusId);
+    }
+
+    /**
+     * Builder step that captures the immutable owner-campus snapshot.
+     */
+    public interface OwnerCampusIdStep {
+        /**
+         * Sets the campus snapshot of the Change Lead that owns the Change.
+         *
+         * @param ownerCampusId owner campus identifier
+         * @return next builder step
+         */
+        ChangeLeadIdStep ownerCampusId(CampusId ownerCampusId);
     }
 
     /**
@@ -914,15 +950,17 @@ public final class Change extends AggregateRoot<UUID> {
 
     private static final class CreateChangeSteps
             implements KeyStep, TitleStep, DescriptionStep, ProbabilityStep,
-            ImpactLevelStep, ChangeClientCampusIdStep, ChangeLeadIdStep, TerminalStep {
+            ImpactLevelStep, ClientCampusIdStep, OwnerCampusIdStep, ChangeLeadIdStep, TerminalStep {
 
         private ChangeKey key;
         private Title title;
         private Description description;
         private Probability probability;
         private ImpactLevel impactLevel;
-        private ChangeClientCampusId changeClientCampusId;
+        private CampusId clientCampusId;
+        private CampusId ownerCampusId;
         private ChangeLeadId changeLeadId;
+
         /**
          * Sets the business key.
          *
@@ -934,81 +972,87 @@ public final class Change extends AggregateRoot<UUID> {
             this.key = key;
             return this;
         }
+
         /**
          * Sets the title.
          *
          * @param title title
          * @return result
          */
-
         @Override
         public DescriptionStep title(Title title) {
             this.title = title;
             return this;
         }
+
         /**
          * Sets the description.
          *
          * @param d d
          * @return result
          */
-
         @Override
         public ProbabilityStep description(Description d) {
             this.description = d;
             return this;
         }
+
         /**
          * Sets the risk probability.
          *
          * @param p p
          * @return result
          */
-
         @Override
         public ImpactLevelStep probability(Probability p) {
             this.probability = p;
             return this;
         }
+
         /**
          * Sets the risk impact level.
          *
          * @param il il
          * @return result
          */
-
         @Override
-        public ChangeClientCampusIdStep impactLevel(ImpactLevel il) {
+        public ClientCampusIdStep impactLevel(ImpactLevel il) {
             this.impactLevel = il;
             return this;
         }
 
         @Override
-        public ChangeLeadIdStep changeClientCampusId(ChangeClientCampusId changeClientCampusId) {
-            this.changeClientCampusId = changeClientCampusId;
+        public OwnerCampusIdStep clientCampusId(CampusId clientCampusId) {
+            this.clientCampusId = clientCampusId;
             return this;
         }
+
+        @Override
+        public ChangeLeadIdStep ownerCampusId(CampusId ownerCampusId) {
+            this.ownerCampusId = ownerCampusId;
+            return this;
+        }
+
         /**
          * Sets the Change Lead identifier.
          *
          * @param changeLeadId Change Lead identifier
          * @return result
          */
-
         @Override
         public TerminalStep changeLeadId(ChangeLeadId changeLeadId) {
             this.changeLeadId = changeLeadId;
             return this;
         }
+
         /**
          * Builds the aggregate instance.
          *
          * @return result
          */
-
         @Override
         public Change build() {
-            return new Change(key, title, description, changeClientCampusId,
+            return new Change(key, title, description, clientCampusId, ownerCampusId,
                     probability, impactLevel, changeLeadId);
         }
     }

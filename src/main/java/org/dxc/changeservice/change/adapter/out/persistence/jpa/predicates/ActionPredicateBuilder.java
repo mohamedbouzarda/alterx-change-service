@@ -7,6 +7,8 @@ import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.QAction
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.QReviewAssignmentJpaEntity;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.ActionFilter;
 
+import java.util.UUID;
+
 /**
  * Builds QueryDSL predicates for action queries.
  */
@@ -21,14 +23,13 @@ public final class ActionPredicateBuilder {
      * @param filter filter criteria
      * @return predicate built from the filter
      */
-    public static Predicate from(ActionFilter filter) {
+    public static Predicate from(UUID changeId, ActionFilter filter) {
         if (filter == null) return null;
 
         BooleanBuilder booleanBuilder = new BooleanBuilder();
         QActionJpaEntity qActionJpaEntity = QActionJpaEntity.actionJpaEntity;
 
-        if (filter.changeId() != null)
-            booleanBuilder.and(qActionJpaEntity.change.id.eq(filter.changeId()));
+        booleanBuilder.and(qActionJpaEntity.change.id.eq(changeId));
 
         if (filter.status() != null)
             booleanBuilder.and(qActionJpaEntity.status.eq(filter.status()));

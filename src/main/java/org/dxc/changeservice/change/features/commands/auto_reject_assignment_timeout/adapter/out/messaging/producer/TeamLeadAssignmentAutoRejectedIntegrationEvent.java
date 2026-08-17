@@ -20,16 +20,20 @@ import java.util.UUID;
  * @param teamLeadId Team Lead identifier
  * @param reason auto-rejection reason
  * @param occurredOn event occurrence timestamp
- * @author SAADEN Yassin
  */
 @Builder
-@PublishToOutbox(domainEvent = TeamLeadAssignmentAutoRejectedEvent.class, eventType = "TEAM_LEAD_ASSIGNMENT_AUTO_REJECTED")
+@PublishToOutbox(
+        domainEvent = TeamLeadAssignmentAutoRejectedEvent.class,
+        eventType = "TEAM_LEAD_ASSIGNMENT_AUTO_REJECTED",
+        mapper = TeamLeadAssignmentAutoRejectedIntegrationEventMapper.class
+)
 public record TeamLeadAssignmentAutoRejectedIntegrationEvent(
         UUID eventId,
         UUID changeId,
         String changeKey,
         String changeTitle,
-        String changeClientCampusId,
+        String clientCampusId,
+        String ownerCampusId,
         String changeLeadId,
         UUID actionId,
         String actionTitle,
@@ -37,25 +41,4 @@ public record TeamLeadAssignmentAutoRejectedIntegrationEvent(
         String reason,
         Instant occurredOn
 ) {
-    /**
-     * Maps the domain event to the public Kafka contract.
-     *
-     * @param event source domain event
-     * @return integration event payload written to the outbox
-     */
-    public static TeamLeadAssignmentAutoRejectedIntegrationEvent fromDomainEvent(TeamLeadAssignmentAutoRejectedEvent event) {
-        return TeamLeadAssignmentAutoRejectedIntegrationEvent.builder()
-                .eventId(event.getEventId())
-                .changeId(UUID.fromString(event.getAggregateRootId().toString()))
-                .changeKey(event.getChangeKey().value())
-                .changeTitle(event.getChangeTitle().value())
-                .changeClientCampusId(event.getChangeClientCampusId().value())
-                .changeLeadId(event.getChangeLeadId().value())
-                .actionId(event.getActionId())
-                .actionTitle(event.getActionTitle().value())
-                .teamLeadId(event.getTeamLeadId().value())
-                .reason(event.getReason())
-                .occurredOn(event.getOccurredOn())
-                .build();
-    }
 }

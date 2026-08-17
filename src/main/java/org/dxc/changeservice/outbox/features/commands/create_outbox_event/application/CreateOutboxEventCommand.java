@@ -11,7 +11,6 @@ import java.util.UUID;
  * @param aggregateId source aggregate identifier
  * @param payload serialized event payload
  * @param occurredOn event occurrence timestamp
- * @author SAADEN Yassin
  *
  */
 public record CreateOutboxEventCommand(

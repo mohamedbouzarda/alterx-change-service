@@ -11,20 +11,13 @@ import java.time.Instant;
 /**
  * Outbound adapter supporting the cleanup processed messages feature.
  *
- * @author SAADEN Yassin
  */
-
 @Repository
 public class CleanupProcessedMessagesJdbc implements ICleanupProcessedMessages {
 
     private static final Logger log = LoggerFactory.getLogger(CleanupProcessedMessagesJdbc.class);
 
     private final JdbcTemplate jdbcTemplate;
-    /**
-     * Initializes CleanupProcessedMessagesJdbc with its required collaborators.
-     *
-     * @param jdbcTemplate jdbc template
-     */
 
     public CleanupProcessedMessagesJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -35,7 +28,6 @@ public class CleanupProcessedMessagesJdbc implements ICleanupProcessedMessages {
      * @param cutoff cutoff
      * @return result
      */
-
     @Override
     public int cleanupProcessedMessagesBefore(Instant cutoff) {
         int deleted = jdbcTemplate.update("""

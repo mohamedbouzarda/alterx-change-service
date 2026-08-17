@@ -6,6 +6,8 @@ import com.querydsl.jpa.JPAExpressions;
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.QReviewAssignmentJpaEntity;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.ReviewAssignmentFilter;
 
+import java.util.UUID;
+
 /**
  * Builds QueryDSL predicates for review assignment queries.
  */
@@ -20,7 +22,7 @@ public final class ReviewAssignmentPredicateBuilder {
      * @param filter filter criteria
      * @return predicate built from the filter
      */
-    public static Predicate from(ReviewAssignmentFilter filter) {
+    public static Predicate from(UUID changeId, UUID actionId, ReviewAssignmentFilter filter) {
         if (filter == null) return null;
 
         BooleanBuilder booleanBuilder = new BooleanBuilder();
@@ -33,12 +35,8 @@ public final class ReviewAssignmentPredicateBuilder {
                 .where(qSuccessor.previousAssignmentId.eq(qReviewAssignmentJpaEntity.id))
                 .exists();
 
-        if (filter.actionId() != null)
-            booleanBuilder.and(qReviewAssignmentJpaEntity.action.id.eq(filter.actionId()));
-
-        // Traverse the JPA join path: qReviewAssignmentJpaEntity → action → change
-        if (filter.changeId() != null)
-            booleanBuilder.and(qReviewAssignmentJpaEntity.action.change.id.eq(filter.changeId()));
+        booleanBuilder.and(qReviewAssignmentJpaEntity.action.id.eq(actionId));
+        booleanBuilder.and(qReviewAssignmentJpaEntity.action.change.id.eq(changeId));
 
         if (filter.teamLeadId() != null && !filter.teamLeadId().isBlank())
             booleanBuilder.and(qReviewAssignmentJpaEntity.teamLeadId.eq(filter.teamLeadId()));

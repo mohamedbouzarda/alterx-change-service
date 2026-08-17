@@ -11,7 +11,6 @@ import java.util.UUID;
 /**
  * Domain event raised when the Change Lead sends a Change into the TEAM_REVIEW phase.
  *
- * @author SAADEN Yassin
  */
 public final class TeamReviewStartedEvent extends AbstractDomainEvent {
 

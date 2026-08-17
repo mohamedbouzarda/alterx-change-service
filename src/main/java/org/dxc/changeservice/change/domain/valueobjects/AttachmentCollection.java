@@ -17,7 +17,6 @@ import java.util.*;
  * - remove()   : O(1) remove by key
  * - findById() : O(1) get
  *
- * @author SAADEN Yassin
  */
 public final class AttachmentCollection {
 

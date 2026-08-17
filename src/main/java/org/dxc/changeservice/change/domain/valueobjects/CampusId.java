@@ -5,29 +5,29 @@ import org.dxc.changeservice.seedwork.domain.exceptions.InvalidValueObjectExcept
 
 import java.util.Objects;
 
-/** Opaque identifier of the client campus associated with a Change. */
-public final class ChangeClientCampusId {
+/** Opaque campus identifier used by a Change. */
+public final class CampusId {
     private final String value;
 
-    private ChangeClientCampusId(String value) {
+    private CampusId(String value) {
         this.value = value;
     }
 
-    public static ChangeClientCampusId of(String value) {
+    public static CampusId of(String value) {
         if (value == null) {
             throw new InvalidValueObjectException(
-                    DomainConstraints.CHANGE_CLIENT_CAMPUS_ID_NOT_NULL_MESSAGE);
+                    DomainConstraints.CAMPUS_ID_NOT_NULL_MESSAGE);
         }
         if (value.isBlank()) {
             throw new InvalidValueObjectException(
-                    DomainConstraints.CHANGE_CLIENT_CAMPUS_ID_NOT_BLANK_MESSAGE);
+                    DomainConstraints.CAMPUS_ID_NOT_BLANK_MESSAGE);
         }
         String normalized = value.strip();
-        if (normalized.length() > DomainConstraints.CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH) {
+        if (normalized.length() > DomainConstraints.CAMPUS_ID_MAX_LENGTH) {
             throw new InvalidValueObjectException(
-                    DomainConstraints.CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH_EXCEEDED_MESSAGE);
+                    DomainConstraints.CAMPUS_ID_MAX_LENGTH_EXCEEDED_MESSAGE);
         }
-        return new ChangeClientCampusId(normalized);
+        return new CampusId(normalized);
     }
 
     public String value() {
@@ -37,7 +37,7 @@ public final class ChangeClientCampusId {
     @Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        if (!(other instanceof ChangeClientCampusId that)) return false;
+        if (!(other instanceof CampusId that)) return false;
         return Objects.equals(value, that.value);
     }
 

@@ -52,7 +52,6 @@ public final class OccurredOn {
      *
      * @return result
      */
-
     @Override
     public int hashCode() {
         return Objects.hashCode(value);
@@ -62,7 +61,6 @@ public final class OccurredOn {
      *
      * @return the converted
      */
-
     @Override
     public String toString() {
         return "OccurredOn{" +

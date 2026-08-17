@@ -13,6 +13,9 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
@@ -22,10 +25,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
-/**
- * Configuration for security.
- */
 
+/**
+ * Configures stateless JWT resource-server authentication, endpoint authorization,
+ * security headers, and Keycloak role mapping.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(jsr250Enabled = true)
@@ -36,23 +40,14 @@ public class SecurityConfig {
     private final SecurityAccessDeniedHandler accessDeniedHandler;
     private final boolean publicApiDocs;
     private final boolean publicMetrics;
-    /**
-     * Initializes SecurityConfig with its required collaborators.
-     *
-     * @param keycloakRoleConverter keycloak role converter
-     * @param authenticationEntryPoint authentication entry point
-     * @param accessDeniedHandler access denied handler
-     */
+    @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
+    private String issuerUri;
+    @Value("${app.security.expected-audience}")
+    private String expectedAudience;
 
     public SecurityConfig(KeycloakRoleConverter keycloakRoleConverter,
                           SecurityAuthenticationEntryPoint authenticationEntryPoint,
                           SecurityAccessDeniedHandler accessDeniedHandler,
-    /**
-     * Configures the Spring Security filter chain.
-     *
-     * @param http http
-     * @return result
-     */
                           @Value("${app.security.public-api-docs:false}") boolean publicApiDocs,
                           @Value("${app.security.public-metrics:false}") boolean publicMetrics) {
         this.keycloakRoleConverter = keycloakRoleConverter;
@@ -61,14 +56,17 @@ public class SecurityConfig {
         this.publicApiDocs = publicApiDocs;
         this.publicMetrics = publicMetrics;
     }
-    /**
-     * Performs the security filter chain operation.
-     *
-     * @param http http
-     *
-     * @return the operation result
-     */
 
+    /**
+     * Builds the stateless filter chain for this resource server.
+     *
+     * <p>Health and error endpoints are public. Metrics and OpenAPI endpoints are public only
+     * when their explicit configuration flags are enabled.</p>
+     *
+     * @param http Spring Security's HTTP configuration builder
+     * @return configured security filter chain
+     * @throws Exception if Spring Security cannot build the filter chain
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -143,12 +141,31 @@ public class SecurityConfig {
 
         return http.build();
     }
-    /**
-     * Creates the converter that maps Keycloak JWT roles to Spring Security authorities.
-     *
-     * @return result
-     */
 
+    /**
+     * Creates a decoder that validates the Keycloak issuer and requires this service's audience.
+     *
+     * @return configured JWT decoder
+     */
+    @Bean
+    public JwtDecoder jwtDecoder() {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withIssuerLocation(issuerUri).build();
+
+        OAuth2TokenValidator<Jwt> withAudience =
+                new DelegatingOAuth2TokenValidator<>(
+                        JwtValidators.createDefaultWithIssuer(issuerUri),
+                        new JwtClaimValidator<List<String>>("aud",
+                                aud -> aud != null && aud.contains(expectedAudience)));
+
+        decoder.setJwtValidator(withAudience);
+        return decoder;
+    }
+
+    /**
+     * Maps Keycloak {@code realm_access.roles} values to Spring Security {@code ROLE_*} authorities.
+     *
+     * @return configured JWT authentication converter
+     */
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();

@@ -9,7 +9,7 @@ import java.util.*;
  *
  * @param <ID> aggregate identifier type
  */
-public abstract class AggregateRoot<ID> {
+public abstract class AbstractAggregateRoot<ID> {
     /**
      * Aggregate identifier.
      */
@@ -21,7 +21,7 @@ public abstract class AggregateRoot<ID> {
      *
      * @param id aggregate identifier
      */
-    public AggregateRoot(ID id) {
+    public AbstractAggregateRoot(ID id) {
         this.id = id;
         this.domainEvents = new LinkedHashMap<>();
     }

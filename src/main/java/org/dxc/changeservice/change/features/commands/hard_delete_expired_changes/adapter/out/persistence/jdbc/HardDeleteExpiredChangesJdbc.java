@@ -8,9 +8,7 @@ import org.springframework.stereotype.Repository;
 /**
  * Outbound adapter supporting the hard delete expired changes jdbc feature.
  *
- * @author SAADEN Yassin
  */
-
 @Repository
 public class HardDeleteExpiredChangesJdbc
         implements IHardDeleteExpiredChanges {
@@ -18,11 +16,6 @@ public class HardDeleteExpiredChangesJdbc
     private static final Logger log = LoggerFactory.getLogger(HardDeleteExpiredChangesJdbc.class);
 
     private final JdbcTemplate jdbcTemplate;
-    /**
-     * Initializes HardDeleteExpiredChangesJdbc with its required collaborators.
-     *
-     * @param jdbcTemplate jdbc template
-     */
 
     public HardDeleteExpiredChangesJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -33,7 +26,6 @@ public class HardDeleteExpiredChangesJdbc
      * @param retentionDays retention days
      * @return result
      */
-
     @Override
     public int hardDelete(int retentionDays) {
         int deleted = jdbcTemplate.update("""

@@ -12,19 +12,11 @@ import org.dxc.changeservice.change.features.commands.remove_attachment.applicat
 /**
  * Application handler for the remove attachment use case.
  *
- * @author SAADEN Yassin
  */
 public class RemoveAttachmentHandler implements IRemoveAttachmentHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
     private final IFileStorage fileStorage;
-    /**
-     * Initializes RemoveAttachmentHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     * @param fileStorage file storage
-     */
 
     public RemoveAttachmentHandler(IChangeRepository changeRepository,
                                    IEventPublisher eventPublisher,
@@ -38,7 +30,6 @@ public class RemoveAttachmentHandler implements IRemoveAttachmentHandler {
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(RemoveAttachmentCommand command) {
         Change change = changeRepository.findById(command.changeId())

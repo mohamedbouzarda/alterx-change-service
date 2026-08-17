@@ -22,7 +22,6 @@ import java.util.stream.Collectors;
 /**
  * Application handler for the global exception use case.
  */
-
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -58,8 +57,9 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.valueOf(ex.getHttpStatus());
         log.warn("Application exception [{}] path={}: {}",
                 ex.getClass().getSimpleName(), request.getRequestURI(), ex.getMessage());
+        String code = ex.getErrorCode() == null ? applicationCode(status) : ex.getErrorCode();
         return ResponseEntity.status(status)
-                .body(error(status, applicationCode(status), ex.getMessage(), request));
+                .body(error(status, code, ex.getMessage(), request));
     }
 
     // ── @Valid failures on @RequestBody ──────────────────────────────── 400

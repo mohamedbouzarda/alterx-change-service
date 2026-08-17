@@ -19,7 +19,8 @@ import java.util.List;
  * @param probability risk probability input
  * @param impactLevel risk impact input
  * @param changeLeadId Change Lead identifier
- * @param changeClientCampusId client campus identifier
+ * @param clientCampusId client campus identifier
+ * @param ownerCampusId owner campus identifier
  * @param titleContains case-insensitive title search term
  * @param descriptionContains case-insensitive description search term
  * @param createdAfter inclusive lower creation timestamp filter
@@ -27,7 +28,6 @@ import java.util.List;
  * @param page page
  * @param size size
  * @param sort applied sort metadata
- * @author SAADEN Yassin
  *
  */
 public record ChangeFilterRequest(
@@ -38,9 +38,12 @@ public record ChangeFilterRequest(
         String probability,
         String impactLevel,
         String changeLeadId,
-        @Size(max = DomainConstraints.CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH,
-                message = DomainConstraints.CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH_EXCEEDED_MESSAGE)
-        String changeClientCampusId,
+        @Size(max = DomainConstraints.CAMPUS_ID_MAX_LENGTH,
+                message = DomainConstraints.CAMPUS_ID_MAX_LENGTH_EXCEEDED_MESSAGE)
+        String clientCampusId,
+        @Size(max = DomainConstraints.CAMPUS_ID_MAX_LENGTH,
+                message = DomainConstraints.CAMPUS_ID_MAX_LENGTH_EXCEEDED_MESSAGE)
+        String ownerCampusId,
         @Size(max = DomainConstraints.TITLE_MAX_LENGTH, message = DomainConstraints.TITLE_MAX_LENGTH_EXCEEDED_MESSAGE)
         String titleContains,
         @Size(max = DomainConstraints.DESCRIPTION_MAX_LENGTH, message = DomainConstraints.DESCRIPTION_MAX_LENGTH_EXCEEDED_MESSAGE)

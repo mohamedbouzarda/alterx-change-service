@@ -7,7 +7,6 @@ import java.util.UUID;
  *
  * @param changeId change aggregate identifier
  * @param deletedByChangeLeadId Change Lead identifier that deleted the change
- * @author SAADEN Yassin
  *
  */
 public record DeleteChangeCommand(UUID changeId,

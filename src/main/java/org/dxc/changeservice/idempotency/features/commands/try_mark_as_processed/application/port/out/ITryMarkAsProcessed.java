@@ -6,7 +6,6 @@ package org.dxc.changeservice.idempotency.features.commands.try_mark_as_processe
  * Guarantees that each unique messageId is processed exactly once,
  * even when Kafka delivers the same message multiple times (at-least-once delivery).
  *
- * @author SAADEN Yassin
  */
 public interface ITryMarkAsProcessed {
 

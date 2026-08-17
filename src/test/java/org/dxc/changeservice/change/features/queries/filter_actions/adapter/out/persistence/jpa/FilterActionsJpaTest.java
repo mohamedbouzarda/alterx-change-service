@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.features.queries.filter_actions.adapter.out
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
-import org.dxc.changeservice.change.features.queries.common.projections.ActionSummaryProjection;
+import org.dxc.changeservice.change.features.queries.filter_actions.application.projections.ActionSummaryProjection;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.ActionFilter;
 import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
 import org.dxc.changeservice.seedwork.query.pagination.PageResult;
@@ -52,19 +52,17 @@ class FilterActionsJpaTest extends PostgresJpaAdapterTestSupport {
                 Instant.parse("2026-05-25T10:40:00Z"));
 
         ActionFilter filter = ActionFilter.builder()
-                .changeId(changeId)
                 .status(ActionStatus.IN_REVIEW)
                 .titleContains("gateway")
                 .hasPendingAssignment(true)
                 .build();
 
-        PageResult<ActionSummaryProjection> result = adapter.filter(filter, PageQuery.of(0, 20));
+        PageResult<ActionSummaryProjection> result = adapter.filter(changeId, filter, PageQuery.of(0, 20));
 
         assertThat(result.totalElements()).isEqualTo(1);
         assertThat(result.content()).singleElement()
                 .satisfies(summary -> {
                     assertThat(summary.getId()).isEqualTo(matchingActionId);
-                    assertThat(summary.getChangeId()).isEqualTo(changeId);
                     assertThat(summary.getAssignmentCount()).isEqualTo(2);
                     assertThat(summary.getPendingAssignmentCount()).isEqualTo(1);
                 });

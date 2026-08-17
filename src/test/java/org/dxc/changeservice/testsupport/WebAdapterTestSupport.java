@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -35,6 +36,10 @@ public abstract class WebAdapterTestSupport {
     @MockitoBean(name = "auditorAware")
     @SuppressWarnings("unused")
     private AuditorAware<String> auditorAware;
+
+    @MockitoBean
+    @SuppressWarnings("unused")
+    private JwtDecoder jwtDecoder;
 
     protected static JwtRequestPostProcessor jwtWithRole(String subject, String role) {
         return jwt()

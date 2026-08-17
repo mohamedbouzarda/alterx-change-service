@@ -7,7 +7,6 @@ import java.util.UUID;
  *
  * @param changeId change aggregate identifier
  * @param changeLeadId Change Lead identifier
- * @author SAADEN Yassin
  *
  */
 public record RemindPendingTeamLeadsCommand(

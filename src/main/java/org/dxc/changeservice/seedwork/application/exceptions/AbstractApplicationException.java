@@ -30,4 +30,14 @@ public abstract class AbstractApplicationException extends RuntimeException {
      * @return HTTP status code
      */
     public abstract int getHttpStatus();
+
+    /**
+     * Returns a stable, machine-readable error code when this exception needs
+     * a code more specific than its HTTP status.
+     *
+     * @return explicit error code, or {@code null} to use the status default
+     */
+    public String getErrorCode() {
+        return null;
+    }
 }

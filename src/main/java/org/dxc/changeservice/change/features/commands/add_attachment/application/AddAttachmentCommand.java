@@ -12,7 +12,6 @@ import java.util.UUID;
  * @param name attachment display name
  * @param extension attachment file extension
  * @param fileContent attachment binary content
- * @author SAADEN Yassin
  *
  */
 public record AddAttachmentCommand(
@@ -43,7 +42,6 @@ public record AddAttachmentCommand(
      * @param object object
      * @return result
      */
-
     @Override
     public boolean equals(Object object) {
         if (this == object) {
@@ -68,7 +66,6 @@ public record AddAttachmentCommand(
      *
      * @return result
      */
-
     @Override
     public int hashCode() {
         int result = Objects.hash(changeId, changeLeadId, name, extension);
@@ -80,7 +77,6 @@ public record AddAttachmentCommand(
      *
      * @return the converted
      */
-
     @Override
     public String toString() {
         return "AddAttachmentCommand[changeId=" + changeId

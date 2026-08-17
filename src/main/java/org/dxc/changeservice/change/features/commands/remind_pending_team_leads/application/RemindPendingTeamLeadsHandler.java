@@ -12,17 +12,10 @@ import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
 /**
  * Application handler for reminding pending Team Leads on one Change.
  *
- * @author SAADEN Yassin
  */
 public class RemindPendingTeamLeadsHandler implements IRemindPendingTeamLeadsHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes RemindPendingTeamLeadsHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public RemindPendingTeamLeadsHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
@@ -33,7 +26,6 @@ public class RemindPendingTeamLeadsHandler implements IRemindPendingTeamLeadsHan
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(RemindPendingTeamLeadsCommand command) {
         Change change = changeRepository.findById(command.changeId())

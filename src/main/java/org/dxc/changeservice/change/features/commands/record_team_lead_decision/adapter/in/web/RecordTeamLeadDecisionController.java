@@ -22,9 +22,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the record team lead decision use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Review Assignments", description = "Operations for assigning team leads and recording review decisions.")
 @RequestMapping("/changes")
 @RolesAllowed("TEAM_LEAD")
@@ -32,12 +30,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class RecordTeamLeadDecisionController {
     private final IRecordTeamLeadDecisionHandler recordTeamLeadDecisionHandler;
-    /**
-     * Performs the record team lead decision controller operation.
-     *
-     * @param recordTeamLeadDecisionHandler record team lead decision handler
-     *
-     */
 
     public RecordTeamLeadDecisionController(IRecordTeamLeadDecisionHandler recordTeamLeadDecisionHandler) {
         this.recordTeamLeadDecisionHandler = recordTeamLeadDecisionHandler;
@@ -51,7 +43,6 @@ public class RecordTeamLeadDecisionController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Record a team lead review decision",
             operationId = "recordTeamLeadDecision"
@@ -62,16 +53,6 @@ public class RecordTeamLeadDecisionController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the record decision operation.
-     *
-     * @param changeId change id
-     * @param actionId action id
-     * @param request request
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PostMapping("/{changeId}/actions/{actionId}/team-lead-decision")
     public ResponseEntity<Void> recordDecision(@PathVariable UUID changeId,
                                                @PathVariable UUID actionId,

@@ -12,7 +12,6 @@ import java.util.regex.Pattern;
  *
  * <p>The value is normalized and restricted to user-safe filename characters.</p>
  *
- * @author SAADEN Yassin
  */
 public final class AttachmentName {
 
@@ -66,7 +65,6 @@ public final class AttachmentName {
      *
      * @return result
      */
-
     @Override
     public int hashCode() {
         return Objects.hash(value);
@@ -76,7 +74,6 @@ public final class AttachmentName {
      *
      * @return the converted
      */
-
     @Override
     public String toString() {
         return value;

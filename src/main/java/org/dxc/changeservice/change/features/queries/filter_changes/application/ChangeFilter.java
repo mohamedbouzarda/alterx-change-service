@@ -19,12 +19,12 @@ import java.time.Instant;
  * @param probability risk probability input
  * @param impactLevel risk impact input
  * @param changeLeadId Change Lead identifier
- * @param changeClientCampusId client campus identifier
+ * @param clientCampusId client campus identifier
+ * @param ownerCampusId owner campus identifier
  * @param titleContains case-insensitive title search term
  * @param descriptionContains case-insensitive description search term
  * @param createdAfter inclusive lower creation timestamp filter
  * @param createdBefore inclusive upper creation timestamp filter
- * @author SAADEN Yassin
  *
  */
 public record ChangeFilter(
@@ -35,7 +35,8 @@ public record ChangeFilter(
         Probability probability,
         ImpactLevel impactLevel,
         String changeLeadId,
-        String changeClientCampusId,
+        String clientCampusId,
+        String ownerCampusId,
         String titleContains,
         String descriptionContains,
         Instant createdAfter,
@@ -48,6 +49,7 @@ public record ChangeFilter(
      */
     public static ChangeFilter empty() {
         return new ChangeFilter(
+                null,
                 null,
                 null,
                 null,
@@ -82,7 +84,8 @@ public record ChangeFilter(
         private Probability probability;
         private ImpactLevel impactLevel;
         private String changeLeadId;
-        private String changeClientCampusId;
+        private String clientCampusId;
+        private String ownerCampusId;
         private String titleContains;
         private String descriptionContains;
         private Instant createdAfter;
@@ -165,8 +168,13 @@ public record ChangeFilter(
             return this;
         }
 
-        public Builder changeClientCampusId(String value) {
-            this.changeClientCampusId = value;
+        public Builder clientCampusId(String value) {
+            this.clientCampusId = value;
+            return this;
+        }
+
+        public Builder ownerCampusId(String value) {
+            this.ownerCampusId = value;
             return this;
         }
 
@@ -228,7 +236,8 @@ public record ChangeFilter(
                     probability,
                     impactLevel,
                     changeLeadId,
-                    changeClientCampusId,
+                    clientCampusId,
+                    ownerCampusId,
                     titleContains,
                     descriptionContains,
                     createdAfter,

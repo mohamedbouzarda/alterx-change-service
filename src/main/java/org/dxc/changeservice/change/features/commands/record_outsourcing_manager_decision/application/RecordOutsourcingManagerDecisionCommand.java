@@ -10,7 +10,6 @@ import java.util.UUID;
  * @param changeId change aggregate identifier
  * @param decision recorded review decision
  * @param justification decision justification text
- * @author SAADEN Yassin
  *
  */
 public record RecordOutsourcingManagerDecisionCommand(

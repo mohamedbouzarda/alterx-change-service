@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.features.commands.update_change.application
 
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeClientCampusId;
+import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Description;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
@@ -14,17 +14,10 @@ import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
 /**
  * Application handler for the update change use case.
  *
- * @author SAADEN Yassin
  */
 public class UpdateChangeHandler implements IUpdateChangeHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes UpdateChangeHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public UpdateChangeHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
@@ -35,7 +28,6 @@ public class UpdateChangeHandler implements IUpdateChangeHandler {
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(UpdateChangeCommand command) {
         Change change = changeRepository.findById(command.changeId())
@@ -50,9 +42,8 @@ public class UpdateChangeHandler implements IUpdateChangeHandler {
         if (command.description() != null)
             change.updateDescription(Description.required(command.description()));
 
-        if (command.changeClientCampusId() != null)
-            change.updateChangeClientCampusId(
-                    ChangeClientCampusId.of(command.changeClientCampusId()));
+        if (command.clientCampusId() != null)
+            change.updateClientCampusId(CampusId.of(command.clientCampusId()));
 
         if (command.probability() != null || command.impactLevel() != null)
             change.updateRisk(

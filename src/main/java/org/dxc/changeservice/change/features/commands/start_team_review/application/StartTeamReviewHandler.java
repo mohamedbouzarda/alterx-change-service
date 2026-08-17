@@ -12,17 +12,10 @@ import org.dxc.changeservice.change.features.commands.start_team_review.applicat
 /**
  * Application handler for the start team review use case.
  *
- * @author SAADEN Yassin
  */
 public class StartTeamReviewHandler implements IStartTeamReviewHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes StartTeamReviewHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public StartTeamReviewHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
@@ -33,7 +26,6 @@ public class StartTeamReviewHandler implements IStartTeamReviewHandler {
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(StartTeamReviewCommand command) {
         Change change = changeRepository.findById(command.changeId())

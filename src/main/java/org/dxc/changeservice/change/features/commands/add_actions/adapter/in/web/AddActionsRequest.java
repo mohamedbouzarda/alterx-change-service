@@ -10,7 +10,6 @@ import java.util.List;
  * Inbound adapter that triggers the add actions request use case.
  *
  * @param actions action items
- * @author SAADEN Yassin
  *
  */
 public record AddActionsRequest(
@@ -24,14 +23,6 @@ public record AddActionsRequest(
         @NotEmpty(message = "You must provide at least one action")
         List<@Valid ActionRequest> actions
 ) {
-/**
- * Performs the action request operation.
- *
- * @param title title
- * @param description description
- * @param rollbackPlan rollback plan
- *
- */
 public record ActionRequest(
             @NotNull(message = DomainConstraints.TITLE_NOT_NULL_MESSAGE)
             @NotBlank(message = DomainConstraints.TITLE_NOT_BLANK_MESSAGE)

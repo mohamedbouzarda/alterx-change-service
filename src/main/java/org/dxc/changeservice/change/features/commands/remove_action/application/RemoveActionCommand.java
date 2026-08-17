@@ -8,7 +8,6 @@ import java.util.UUID;
  * @param changeId change aggregate identifier
  * @param changeLeadId Change Lead identifier
  * @param actionId action identifier
- * @author SAADEN Yassin
  *
  */
 public record RemoveActionCommand(

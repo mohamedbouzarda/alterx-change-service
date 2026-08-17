@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -53,7 +54,7 @@ class MarkOutboxEventPublishedHandlerTest {
 
         assertThatThrownBy(() -> handler.handle(new MarkOutboxEventPublishedCommand(id)))
                 .isInstanceOf(ResourceNotFoundException.class);
-        verify(outboxEventRepository, never()).save(org.mockito.ArgumentMatchers.any(OutboxEvent.class));
+        verify(outboxEventRepository, never()).save(any(OutboxEvent.class));
     }
 
     private static OutboxEvent outboxEvent() {

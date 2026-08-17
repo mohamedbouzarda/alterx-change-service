@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.adapter.out.client.user;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import org.dxc.changeservice.change.features.queries.common.dtos.UserResponse;
+import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.out.UserAccessContext;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,9 +33,10 @@ import static org.assertj.core.api.Assertions.assertThat;
         properties = {
                 "eureka.client.enabled=false",
                 "spring.cloud.discovery.enabled=false",
+                "spring.cloud.openfeign.oauth2.enabled=false",
                 "springdoc.api-docs.enabled=false",
                 "springdoc.swagger-ui.enabled=false",
-                "management.endpoints.enabled-by-default=false",
+                "management.endpoints.access.default=none",
                 "management.health.circuitbreakers.enabled=false",
                 "management.health.ratelimiters.enabled=false"
         }
@@ -43,9 +45,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class UserServiceOpenfeignClientIT {
 
     private static HttpServer server;
-
-    @Autowired
-    private UserServiceOpenfeignClient client;
 
     @Autowired
     private UserServiceOpenfeign adapter;
@@ -64,19 +63,15 @@ class UserServiceOpenfeignClientIT {
     }
 
     @Test
-    void given_existing_user_when_feign_client_calls_user_service_then_user_response_is_decoded() {
-        Optional<UserResponse> response = client.findUserById("user-1");
+    void given_existing_user_when_access_context_is_requested_then_generic_access_facts_are_decoded() {
+        Optional<UserAccessContext> response = adapter.findAccessContextByUserId("user-1");
 
-        assertThat(response).isPresent();
-        assertThat(response.get().id()).isEqualTo("user-1");
-        assertThat(response.get().firstName()).isEqualTo("Saaden");
-        assertThat(response.get().lastName()).isEqualTo("Yassin");
-        assertThat(response.get().email()).isEqualTo("saaden@example.com");
+        assertThat(response).contains(new UserAccessContext("user-1", true, Set.of("TEAM_LEAD", "CHANGE_LEAD")));
     }
 
     @Test
-    void given_missing_user_when_adapter_calls_user_service_then_empty_optional_is_returned() {
-        Optional<UserResponse> response = adapter.findUserById("missing");
+    void given_missing_user_when_access_context_is_requested_then_empty_optional_is_returned() {
+        Optional<UserAccessContext> response = adapter.findAccessContextByUserId("missing");
 
         assertThat(response).isEmpty();
     }
@@ -87,27 +82,12 @@ class UserServiceOpenfeignClientIT {
         }
         try {
             server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-            server.createContext("/users/user-1", UserServiceOpenfeignClientIT::writeUserResponse);
-            server.createContext("/users/missing", UserServiceOpenfeignClientIT::writeNotFoundResponse);
+            server.createContext("/users/user-1/access-context", UserServiceOpenfeignClientIT::writeUserAccessContext);
+            server.createContext("/users/missing/access-context", UserServiceOpenfeignClientIT::writeNotFoundResponse);
             server.start();
         } catch (IOException e) {
             throw new IllegalStateException("Failed to start user-service test server", e);
         }
-    }
-
-    private static void writeUserResponse(HttpExchange exchange) throws IOException {
-        byte[] response = """
-                {
-                  "id": "user-1",
-                  "firstName": "Saaden",
-                  "lastName": "Yassin",
-                  "email": "saaden@example.com"
-                }
-                """.getBytes(StandardCharsets.UTF_8);
-        exchange.getResponseHeaders().add("Content-Type", "application/json");
-        exchange.sendResponseHeaders(200, response.length);
-        exchange.getResponseBody().write(response);
-        exchange.close();
     }
 
     private static void writeNotFoundResponse(HttpExchange exchange) throws IOException {
@@ -119,6 +99,20 @@ class UserServiceOpenfeignClientIT {
                 """.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().add("Content-Type", "application/json");
         exchange.sendResponseHeaders(404, response.length);
+        exchange.getResponseBody().write(response);
+        exchange.close();
+    }
+
+    private static void writeUserAccessContext(HttpExchange exchange) throws IOException {
+        byte[] response = """
+                {
+                  "id": "user-1",
+                  "active": true,
+                  "roles": ["TEAM_LEAD", "CHANGE_LEAD"]
+                }
+                """.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().add("Content-Type", "application/json");
+        exchange.sendResponseHeaders(200, response.length);
         exchange.getResponseBody().write(response);
         exchange.close();
     }

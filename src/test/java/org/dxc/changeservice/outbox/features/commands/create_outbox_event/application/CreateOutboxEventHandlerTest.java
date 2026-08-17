@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -37,7 +38,7 @@ class CreateOutboxEventHandlerTest {
         UUID id = UUID.randomUUID();
         UUID aggregateId = UUID.randomUUID();
         Instant occurredOn = Instant.parse("2026-05-25T08:00:00Z");
-        when(outboxEventRepository.save(org.mockito.ArgumentMatchers.any(OutboxEvent.class)))
+        when(outboxEventRepository.save(any(OutboxEvent.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         UUID savedId = handler.handle(new CreateOutboxEventCommand(

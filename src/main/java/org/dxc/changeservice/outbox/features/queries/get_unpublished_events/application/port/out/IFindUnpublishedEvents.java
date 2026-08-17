@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * Feature port for the find unpublished events use case.
  *
- * @author SAADEN Yassin
  */
 public interface IFindUnpublishedEvents {
     List<OutboxEvent> findUnpublished(int limit);

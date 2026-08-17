@@ -12,33 +12,32 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-/**
- * Application handler for the security access denied use case.
- */
 
+/**
+ * Converts authenticated-but-unauthorized requests into the service's standard 403 error response.
+ *
+ * <p>The handler preserves the correlation ID supplied by {@link MdcCorrelationIdFilter}, allowing a
+ * caller and the service logs to correlate the denied request without disclosing authorization details.</p>
+ */
 @Component
 public class SecurityAccessDeniedHandler implements AccessDeniedHandler {
 
     private static final Logger log = LoggerFactory.getLogger(SecurityAccessDeniedHandler.class);
 
     private final ObjectMapper objectMapper;
-    /**
-     * Initializes SecurityAccessDeniedHandler with its required collaborators.
-     *
-     * @param objectMapper object mapper
-     */
 
     public SecurityAccessDeniedHandler(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
-    /**
-     * Executes the application request.
-     *
-     * @param request request payload
-     * @param response HTTP servlet response
-     * @param accessDeniedException access denied exception
-     */
 
+    /**
+     * Handles an authorization failure after Spring Security has authenticated the caller.
+     *
+     * @param request the denied HTTP request
+     * @param response the HTTP response to populate
+     * @param accessDeniedException the authorization failure raised by Spring Security
+     * @throws IOException if the standardized error response cannot be written
+     */
     @Override
     public void handle(HttpServletRequest request,
                        HttpServletResponse response,

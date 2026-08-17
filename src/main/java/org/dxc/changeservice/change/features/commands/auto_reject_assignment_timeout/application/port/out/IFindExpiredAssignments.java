@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * Feature port for the find expired assignments use case.
  *
- * @author SAADEN Yassin
  */
 public interface IFindExpiredAssignments {
     List<ExpiredAssignment> findExpiredAssignments(Instant cutoff);

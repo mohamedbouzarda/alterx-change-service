@@ -9,7 +9,6 @@ import java.util.UUID;
 /**
  * JPA entity mapping for attachment persistence.
  */
-
 @Entity
 @Table(name = "attachments")
 @Getter

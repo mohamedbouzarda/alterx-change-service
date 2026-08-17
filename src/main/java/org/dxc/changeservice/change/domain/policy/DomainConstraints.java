@@ -6,7 +6,6 @@ package org.dxc.changeservice.change.domain.policy;
  * <p>Value objects use these constants so their invariants remain framework-free.
  * Web validation may reuse the messages, but it does not define the domain rules.</p>
  *
- * @author SAADEN Yassin
  */
 public final class DomainConstraints {
 
@@ -17,16 +16,18 @@ public final class DomainConstraints {
     // Change identity
     public static final String CHANGE_ID_NOT_BLANK_MESSAGE = "Change ID must not be blank.";
     public static final String CHANGE_ID_NOT_NULL_MESSAGE = "Change ID must not be null.";
-    public static final int CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH = 255;
-    public static final String CHANGE_CLIENT_CAMPUS_ID_NOT_BLANK_MESSAGE =
-            "Change client campus ID must not be blank.";
-    public static final String CHANGE_CLIENT_CAMPUS_ID_NOT_NULL_MESSAGE =
-            "Change client campus ID must not be null.";
-    public static final String CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH_EXCEEDED_MESSAGE =
-            "Change client campus ID exceeds maximum length of "
-                    + CHANGE_CLIENT_CAMPUS_ID_MAX_LENGTH + " characters.";
+    public static final int CAMPUS_ID_MAX_LENGTH = 255;
+    public static final String CAMPUS_ID_NOT_BLANK_MESSAGE =
+            "Campus ID must not be blank.";
+    public static final String CAMPUS_ID_NOT_NULL_MESSAGE =
+            "Campus ID must not be null.";
+    public static final String CAMPUS_ID_MAX_LENGTH_EXCEEDED_MESSAGE =
+            "Campus ID exceeds maximum length of "
+                    + CAMPUS_ID_MAX_LENGTH + " characters.";
 
-    /** Format: {@code CHG-YYYYMM-NNNN}. */
+    /**
+     * Format: {@code CHG-YYYYMM-NNNN}.
+     */
     public static final String CHANGE_KEY_PATTERN = "^CHG-\\d{6}-\\d{4}$";
     public static final String CHANGE_KEY_PATTERN_UNMATCHED_MESSAGE =
             "Invalid Change Key format. Expected CHG-YYYYMM-NNNN";
@@ -57,7 +58,9 @@ public final class DomainConstraints {
             "Title exceeds maximum length of " + TITLE_MAX_LENGTH + " characters.";
     public static final String TITLE_NOT_BLANK_MESSAGE = "Title must not be blank.";
     public static final String TITLE_NOT_NULL_MESSAGE = "Title must not be null.";
-    /** Excludes HTML delimiters, ampersands, and control characters. */
+    /**
+     * Excludes HTML delimiters, ampersands, and control characters.
+     */
     public static final String TITLE_PATTERN =
             "^[^<>&\\p{Cntrl}]{1," + TITLE_MAX_LENGTH + "}$";
     public static final String TITLE_PATTERN_UNMATCHED_MESSAGE =

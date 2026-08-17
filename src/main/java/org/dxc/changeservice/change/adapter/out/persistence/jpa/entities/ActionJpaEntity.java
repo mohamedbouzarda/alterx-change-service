@@ -10,7 +10,6 @@ import java.util.*;
 /**
  * JPA entity mapping for action persistence.
  */
-
 @Entity
 @Table(name = "actions")
 @Getter

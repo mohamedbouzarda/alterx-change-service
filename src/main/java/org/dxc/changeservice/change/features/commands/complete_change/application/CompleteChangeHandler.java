@@ -11,18 +11,11 @@ import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
 /**
  * Application handler for the complete change use case.
  *
- * @author SAADEN Yassin
  */
 public class CompleteChangeHandler implements ICompleteChangeHandler {
 
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes CompleteChangeHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public CompleteChangeHandler(IChangeRepository changeRepository,
                                  IEventPublisher eventPublisher) {
@@ -34,7 +27,6 @@ public class CompleteChangeHandler implements ICompleteChangeHandler {
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(CompleteChangeCommand command) {
         Change change = changeRepository.findById(command.changeId())

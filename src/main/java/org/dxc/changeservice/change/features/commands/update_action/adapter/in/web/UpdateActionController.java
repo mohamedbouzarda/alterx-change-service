@@ -24,9 +24,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the update action use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
@@ -63,16 +61,6 @@ public class UpdateActionController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the partial update action operation.
-     *
-     * @param changeId change id
-     * @param actionId action id
-     * @param request request
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PatchMapping("/{changeId}/actions/{actionId}")
     public ResponseEntity<Void> partialUpdateAction(@PathVariable UUID changeId,
                                                     @PathVariable UUID actionId,
@@ -109,16 +97,6 @@ public class UpdateActionController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the update action operation.
-     *
-     * @param changeId change id
-     * @param actionId action id
-     * @param request request
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PutMapping("/{changeId}/actions/{actionId}")
     public ResponseEntity<Void> updateAction(@PathVariable UUID changeId,
                                              @PathVariable UUID actionId,

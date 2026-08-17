@@ -1,4 +1,3 @@
-// features/queries/filter_changes/application/FilterChangesQuery.java
 package org.dxc.changeservice.change.features.queries.filter_changes.application;
 
 import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
@@ -8,11 +7,14 @@ import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
  *
  * @param filter filter criteria
  * @param pageRequest pagination and sorting request
- * @author SAADEN Yassin
  *
  */
 public record FilterChangesQuery(
         ChangeFilter filter,
-        PageQuery pageRequest
+        PageQuery pageRequest,
+        ChangeReadScope readScope
 ) {
+    public FilterChangesQuery(ChangeFilter filter, PageQuery pageRequest) {
+        this(filter, pageRequest, ChangeReadScope.fullAccess());
+    }
 }

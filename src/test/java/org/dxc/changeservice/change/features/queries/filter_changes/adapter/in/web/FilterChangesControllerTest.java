@@ -3,7 +3,9 @@ package org.dxc.changeservice.change.features.queries.filter_changes.adapter.in.
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
 import org.dxc.changeservice.change.features.queries.common.dtos.ChangeSummaryResponse;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.FilterChangesQuery;
+import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeReadScope;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.port.in.IFilterChangesHandler;
+import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuthorizer;
 import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
 import org.dxc.changeservice.seedwork.query.pagination.SortDirection;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
@@ -34,12 +36,16 @@ class FilterChangesControllerTest extends WebAdapterTestSupport {
     @MockitoBean
     private IFilterChangesHandler handler;
 
+    @MockitoBean
+    private ChangeReadAccessAuthorizer accessAuthorizer;
+
     @Test
-    void given_authenticated_change_lead_and_filter_params_when_changes_are_filtered_then_query_is_forwarded() throws Exception {
+    void given_authenticated_change_lead_and_filter_Changes_params_when_changes_are_filtered_then_query_is_forwarded() throws Exception {
         when(handler.handle(any(FilterChangesQuery.class))).thenReturn(
                 new PageResponse<ChangeSummaryResponse>(List.of(), 1, 10, 0, 0, false, List.of()));
+        when(accessAuthorizer.readScope(any(), any())).thenReturn(ChangeReadScope.fullAccess());
 
-        mockMvc.perform(get("/api/v1/changes/filter")
+        mockMvc.perform(get("/api/v1/changes")
                         .param("status", "draft")
                         .param("changeLeadId", "change-lead-1")
                         .param("titleContains", "ERP")
@@ -58,14 +64,16 @@ class FilterChangesControllerTest extends WebAdapterTestSupport {
         assertThat(captor.getValue().pageRequest().pageSize()).isEqualTo(10);
         assertThat(captor.getValue().pageRequest().sorts().getFirst().field()).isEqualTo("createdAt");
         assertThat(captor.getValue().pageRequest().sorts().getFirst().direction()).isEqualTo(SortDirection.DESC);
+        assertThat(captor.getValue().readScope()).isEqualTo(ChangeReadScope.fullAccess());
     }
 
     @Test
-    void given_filter_params_without_pagination_when_changes_are_filtered_then_default_pagination_is_used() throws Exception {
+    void given_filter_Changes_params_without_pagination_when_changes_are_filtered_then_default_pagination_is_used() throws Exception {
         when(handler.handle(any(FilterChangesQuery.class))).thenReturn(
                 new PageResponse<ChangeSummaryResponse>(List.of(), 0, 20, 0, 0, false, List.of()));
+        when(accessAuthorizer.readScope(any(), any())).thenReturn(ChangeReadScope.fullAccess());
 
-        mockMvc.perform(get("/api/v1/changes/filter")
+        mockMvc.perform(get("/api/v1/changes")
                         .param("status", "awaiting_scheduling")
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD")))
                 .andExpect(status().isOk());
@@ -79,7 +87,7 @@ class FilterChangesControllerTest extends WebAdapterTestSupport {
 
     @Test
     void given_invalid_pagination_when_changes_are_filtered_then_bad_request_is_returned() throws Exception {
-        mockMvc.perform(get("/api/v1/changes/filter")
+        mockMvc.perform(get("/api/v1/changes")
                         .param("page", "-1")
                         .param("size", "101")
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD")))

@@ -17,18 +17,15 @@ import java.io.IOException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
-/**
- * Injects a correlation ID into the SLF4J MDC for every HTTP request.
- * <p>
- * If the client sends X-Correlation-ID, that value is used (enables end-to-end
- * tracing across microservices). Otherwise, a new UUID is generated.
- * <p>
- * The correlation ID is echoed back in the response header so the client can
- * associate their request with server-side log entries.
- * <p>
- * Usage in logback.xml: %X{correlationId}
- */
 
+/**
+ * Correlates each HTTP request with its server-side log entries.
+ *
+ * <p>The filter accepts a syntactically safe {@code X-Correlation-ID} supplied by a caller or
+ * generates a UUID. It adds that value to SLF4J MDC for the lifetime of the request, echoes it in
+ * the response, and always removes it before the servlet thread is reused. The logging pattern in
+ * {@code logback-spring.xml} reads the MDC value.</p>
+ */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class MdcCorrelationIdFilter extends OncePerRequestFilter {
@@ -37,26 +34,18 @@ public class MdcCorrelationIdFilter extends OncePerRequestFilter {
     private static final Pattern SAFE_CORRELATION_ID = Pattern.compile("[A-Za-z0-9._:-]{1,128}");
     private static final Pattern SENSITIVE_QUERY_PARAMETER =
             Pattern.compile("(?i)(token|password|secret|key|authorization|credential|jwt|refresh_token|access_token)=");
-    /**
-     * C o r r e l a t i o n  i d  h e a d e r constant.
-     */
-
     public static final String CORRELATION_ID_HEADER = "X-Correlation-ID";
-    /**
-     * C o r r e l a t i o n  i d  m d c  k e y constant.
-     */
     public static final String CORRELATION_ID_MDC_KEY = "correlationId";
-    /**
-     * Adds the correlation identifier to the request MDC for downstream logging.
-     *
-     * @param request request payload
-     * @param response HTTP servlet response
-     * @param filterChain filter chain
-     */
-/**
- * Contract for mdc correlation id filter.
- */
 
+    /**
+     * Adds the request correlation identifier to MDC and emits a completion log after the chain.
+     *
+     * @param request current HTTP request
+     * @param response HTTP servlet response
+     * @param filterChain remaining servlet filter chain
+     * @throws ServletException if the filter chain fails at the servlet layer
+     * @throws IOException if request or response I/O fails
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,

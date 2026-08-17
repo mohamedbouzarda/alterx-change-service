@@ -21,7 +21,6 @@ import java.util.List;
  * @param page page
  * @param size size
  * @param sort applied sort metadata
- * @author SAADEN Yassin
  *
  */
 public record FilterActionRequest(

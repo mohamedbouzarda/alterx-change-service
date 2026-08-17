@@ -6,7 +6,6 @@ import org.dxc.changeservice.seedwork.application.ports.in.IVoidCommandHandler;
 /**
  * Application handler for the record team lead decision use case.
  *
- * @author SAADEN Yassin
  */
 public interface IRecordTeamLeadDecisionHandler extends IVoidCommandHandler<RecordTeamLeadDecisionCommand> {
 }

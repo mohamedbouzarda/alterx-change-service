@@ -15,7 +15,6 @@ import java.util.*;
 /**
  * JPA entity mapping for change persistence.
  */
-
 @Entity
 @Table(name = "changes")
 @SQLRestriction("is_deleted = false")
@@ -57,8 +56,11 @@ public class ChangeJpaEntity extends BaseJpaEntity<UUID> {
     @Column(name = "change_lead_id", nullable = false, length = 255)
     private String changeLeadId;
 
-    @Column(name = "change_client_campus_id", nullable = false, length = 255)
-    private String changeClientCampusId;
+    @Column(name = "client_campus_id", nullable = false, length = 255)
+    private String clientCampusId;
+
+    @Column(name = "owner_campus_id", nullable = false, updatable = false, length = 255)
+    private String ownerCampusId;
 
     @Builder.Default
     @OneToMany(

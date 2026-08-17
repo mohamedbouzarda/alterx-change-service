@@ -56,22 +56,10 @@ public abstract class AbstractDomainEvent implements IDomainEvent {
     public UUID getEventId() {
         return eventId;
     }
-    /**
-     * Performs the get occurred on operation.
-     *
-     * @return the operation result
-     */
-
     @Override
     public Instant getOccurredOn() {
         return occurredOn;
     }
-    /**
-     * Performs the get aggregate root id operation.
-     *
-     * @return the operation result
-     */
-
     @Override
     public Object getAggregateRootId() {
         return aggregateRootId;

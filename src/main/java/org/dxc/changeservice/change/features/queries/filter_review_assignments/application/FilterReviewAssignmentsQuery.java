@@ -2,15 +2,20 @@ package org.dxc.changeservice.change.features.queries.filter_review_assignments.
 
 import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
 
+import java.util.UUID;
+
 /**
  * Query payload for the filter review assignments use case.
  *
- * @param filter filter criteria
+ * @param changeId parent change identifier from the resource path
+ * @param actionId parent action identifier from the resource path
+ * @param filter optional criteria within the action's review-assignment collection
  * @param pageRequest pagination and sorting request
- * @author SAADEN Yassin
  *
  */
 public record FilterReviewAssignmentsQuery(
+        UUID changeId,
+        UUID actionId,
         ReviewAssignmentFilter filter,
         PageQuery pageRequest
 ) {

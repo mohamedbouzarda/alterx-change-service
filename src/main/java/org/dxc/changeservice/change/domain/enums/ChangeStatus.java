@@ -7,7 +7,6 @@ package org.dxc.changeservice.change.domain.enums;
  * its neighboring services. Legal transitions are enforced by
  * {@code Change}'s domain methods.</p>
  *
- * @author SAADEN Yassin
  */
 public enum ChangeStatus {
     /** The Change Lead is creating the change and its actions. */

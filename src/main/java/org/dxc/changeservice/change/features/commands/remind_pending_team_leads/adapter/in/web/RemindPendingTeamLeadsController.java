@@ -24,9 +24,7 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the remind pending Team Leads use case.
  *
- * @author SAADEN Yassin
  */
-
 @Tag(name = "Review Assignments", description = "Operations for assigning team leads and recording review decisions.")
 @RequestMapping("/changes")
 @RolesAllowed("CHANGE_LEAD")
@@ -34,11 +32,6 @@ import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
 @Validated
 public class RemindPendingTeamLeadsController {
     private final IRemindPendingTeamLeadsHandler remindPendingTeamLeadsHandler;
-    /**
-     * Initializes RemindPendingTeamLeadsController with its required collaborators.
-     *
-     * @param remindPendingTeamLeadsHandler reminder handler
-     */
 
     public RemindPendingTeamLeadsController(IRemindPendingTeamLeadsHandler remindPendingTeamLeadsHandler) {
         this.remindPendingTeamLeadsHandler = remindPendingTeamLeadsHandler;
@@ -50,7 +43,6 @@ public class RemindPendingTeamLeadsController {
      * @param jwt authenticated user JWT
      * @return HTTP response
      */
-
     @Operation(
             summary = "Remind pending team leads for a change",
             operationId = "remindPendingTeamLeads"
@@ -61,14 +53,6 @@ public class RemindPendingTeamLeadsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    /**
-     * Performs the remind pending Team Leads operation.
-     *
-     * @param changeId change id
-     * @param jwt authenticated user JWT
-     *
-     * @return the operation result
-     */
     @PostMapping("/{changeId}/remindPendingTeamLeads")
     public ResponseEntity<Void> remindPendingTeamLeads(@PathVariable UUID changeId,
                                                         @AuthenticationPrincipal Jwt jwt) {

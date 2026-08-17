@@ -11,17 +11,10 @@ import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
 /**
  * Application handler for the delete change use case.
  *
- * @author SAADEN Yassin
  */
 public class DeleteChangeHandler implements IDeleteChangeHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes DeleteChangeHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public DeleteChangeHandler(IChangeRepository changeRepository,
                                IEventPublisher eventPublisher) {
@@ -33,7 +26,6 @@ public class DeleteChangeHandler implements IDeleteChangeHandler {
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(DeleteChangeCommand command) {
         Change change = changeRepository.findById(command.changeId())

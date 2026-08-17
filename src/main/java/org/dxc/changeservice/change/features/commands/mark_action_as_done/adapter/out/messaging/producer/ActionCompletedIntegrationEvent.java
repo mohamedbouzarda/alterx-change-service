@@ -8,13 +8,18 @@ import java.util.List;
 import java.util.UUID;
 
 /** Self-contained notification contract for action completion. */
-@PublishToOutbox(domainEvent = ActionCompletedEvent.class, eventType = "ACTION_COMPLETED")
+@PublishToOutbox(
+        domainEvent = ActionCompletedEvent.class,
+        eventType = "ACTION_COMPLETED",
+        mapper = ActionCompletedIntegrationEventMapper.class
+)
 public record ActionCompletedIntegrationEvent(
         UUID eventId,
         UUID changeId,
         String changeKey,
         String changeTitle,
-        String changeClientCampusId,
+        String clientCampusId,
+        String ownerCampusId,
         String changeLeadId,
         UUID actionId,
         String actionTitle,
@@ -22,18 +27,4 @@ public record ActionCompletedIntegrationEvent(
         List<String> recipientRoles,
         Instant occurredOn
 ) {
-    public static ActionCompletedIntegrationEvent fromDomainEvent(ActionCompletedEvent event) {
-        return new ActionCompletedIntegrationEvent(
-                event.getEventId(),
-                UUID.fromString(event.getAggregateRootId().toString()),
-                event.getChangeKey().value(),
-                event.getChangeTitle().value(),
-                event.getChangeClientCampusId().value(),
-                event.getChangeLeadId().value(),
-                event.getActionId(),
-                event.getActionTitle().value(),
-                event.getTeamLeadIds().stream().map(teamLeadId -> teamLeadId.value()).toList(),
-                List.of("CHANGE_MANAGER"),
-                event.getOccurredOn());
-    }
 }

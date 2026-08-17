@@ -11,17 +11,10 @@ import org.dxc.changeservice.change.features.commands.remove_action.application.
 /**
  * Application handler for the remove action use case.
  *
- * @author SAADEN Yassin
  */
 public class RemoveActionHandler implements IRemoveActionHandler {
     private final IChangeRepository changeRepository;
     private final IEventPublisher eventPublisher;
-    /**
-     * Initializes RemoveActionHandler with its required collaborators.
-     *
-     * @param changeRepository change repository
-     * @param eventPublisher event publisher
-     */
 
     public RemoveActionHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
         this.changeRepository = changeRepository;
@@ -32,7 +25,6 @@ public class RemoveActionHandler implements IRemoveActionHandler {
      *
      * @param command command to handle
      */
-
     @Override
     public void handle(RemoveActionCommand command) {
         Change change = changeRepository.findById(command.changeId())
