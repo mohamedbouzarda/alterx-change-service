@@ -22,9 +22,9 @@ public class UserServiceOpenfeign implements IUserAccessContextQuery {
     }
 
     @Override
-    @CircuitBreaker(name = "user-service", fallbackMethod = "fallbackFindAccessContext")
-    @Retry(name = "user-service")
-    @RateLimiter(name = "user-service")
+    @CircuitBreaker(name = "user-service_findAccessContext", fallbackMethod = "fallbackFindAccessContext")
+    @Retry(name = "user-service_findAccessContext")
+    @RateLimiter(name = "user-service_findAccessContext")
     public Optional<UserAccessContext> findAccessContextByUserId(String userId) {
         return userServiceOpenfeignClient.findAccessContextByUserId(userId);
     }
