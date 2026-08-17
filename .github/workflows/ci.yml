@@ -101,16 +101,27 @@ jobs:
       - name: Generate CycloneDX SBOM
         run: ./mvnw org.cyclonedx:cyclonedx-maven-plugin:2.8.2:makeAggregateBom -DskipTests -B
 
-      # Source & dependency scan (Trivy SBOM)
-      - name: Trivy — scan SBOM
+      # Block only the severity levels defined by the security policy. Keep
+      # reporting separate so Medium and lower findings remain visible without
+      # incorrectly failing this gate.
+      - name: Trivy — enforce SBOM vulnerability policy
+        uses: aquasecurity/trivy-action@c07df6fec6fa692e6fd1200d50aaa1fdd66f03c8 # v0.31.0
+        with:
+          scan-type: sbom
+          scan-ref: target/bom.json
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
+      - name: Trivy — generate SBOM vulnerability report
+        if: always()
         uses: aquasecurity/trivy-action@c07df6fec6fa692e6fd1200d50aaa1fdd66f03c8 # v0.31.0
         with:
           scan-type: sbom
           scan-ref: target/bom.json
           format: sarif
           output: trivy-fs-results.sarif
-          severity: CRITICAL,HIGH
-          exit-code: "1"
+          exit-code: "0"
 
       - name: Upload Trivy Report as Artifact
         if: always()
@@ -201,15 +212,23 @@ jobs:
           cache-to: type=gha,mode=max
           outputs: type=docker,dest=/tmp/image.tar
 
-      # Scan the final image (Trivy)
-      - name: Trivy — scan container image
+      # Enforce the same High/Critical policy against the final image.
+      - name: Trivy — enforce image vulnerability policy
+        uses: aquasecurity/trivy-action@c07df6fec6fa692e6fd1200d50aaa1fdd66f03c8 # v0.31.0
+        with:
+          input: /tmp/image.tar
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
+      - name: Trivy — generate image vulnerability report
+        if: always()
         uses: aquasecurity/trivy-action@c07df6fec6fa692e6fd1200d50aaa1fdd66f03c8 # v0.31.0
         with:
           input: /tmp/image.tar
           format: sarif
           output: trivy-image-results.sarif
-          severity: CRITICAL,HIGH
-          exit-code: "1"
+          exit-code: "0"
 
       - name: Upload Trivy Image Report as Artifact
         if: always()
