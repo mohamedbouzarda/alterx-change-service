@@ -6,6 +6,7 @@ import org.dxc.changeservice.seedwork.application.ports.out.IFileStorage;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.kafka.test.context.EmbeddedKafka;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -25,6 +26,9 @@ class ChangeServiceApplicationIT {
 
     @MockitoBean
     IFileStorage fileStorage;
+
+    @MockitoBean
+    JwtDecoder jwtDecoder;
 
     @Test
     void given_application_context_when_started_then_all_required_beans_are_loaded() {
