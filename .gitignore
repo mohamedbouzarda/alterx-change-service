@@ -15,6 +15,14 @@ target/
 !**/src/test/**/target/
 
 # ============================================================
+# SPRING BOOT
+# ============================================================
+application-local.yml
+application-local.yaml
+src/main/resources/application-local.yml
+src/main/resources/application-local.yaml
+
+# ============================================================
 # ENVIRONMENT & SECRETS
 # ============================================================
 .env
@@ -88,13 +96,6 @@ $RECYCLE.BIN/
 
 # Linux
 *~
-
-# ============================================================
-# DOCKER
-# ============================================================
-# Don't ignore docker-compose.yml — that should be committed.
-# Only ignore override files with local settings.
-docker-compose.override.yml
 
 # ============================================================
 # LOGS
