@@ -69,6 +69,7 @@ public class FilterChangesController {
                 .impactLevel(request.impactLevel() != null ? ImpactLevel.valueOf(request.impactLevel().toUpperCase()) : null)
                 .changeLeadId(request.changeLeadId())
                 .clientCampusId(request.clientCampusId())
+                .ownerCampusId(request.ownerCampusId())
                 .titleContains(request.titleContains())
                 .descriptionContains(request.descriptionContains())
                 .createdAfter(request.createdAfter())
