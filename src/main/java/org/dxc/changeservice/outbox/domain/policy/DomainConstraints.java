@@ -1,4 +1,4 @@
-package org.dxc.changeservice.outbox.domain.constraints;
+package org.dxc.changeservice.outbox.domain.policy;
 
 /**
  * Validation limits and messages for the outbox domain model.

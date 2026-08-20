@@ -1,6 +1,6 @@
 package org.dxc.changeservice.outbox.domain.valueobjects;
 
-import org.dxc.changeservice.outbox.domain.constraints.DomainConstraints;
+import org.dxc.changeservice.outbox.domain.policy.DomainConstraints;
 import org.dxc.changeservice.seedwork.domain.exceptions.InvalidValueObjectException;
 
 import java.util.Objects;
