@@ -133,32 +133,16 @@ public final class RollbackPlan {
     public boolean isEmpty() {
         return value == null || value.isBlank();
     }
-    /**
-     * Compares this object with another value for equality.
-     *
-     * @param o o
-     * @return result
-     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof RollbackPlan that)) return false;
         return Objects.equals(value, that.value);
     }
-    /**
-     * Returns a hash code consistent with equality.
-     *
-     * @return result
-     */
     @Override
     public int hashCode() {
         return Objects.hash(value);
     }
-    /**
-     * Returns a diagnostic string representation.
-     *
-     * @return the converted
-     */
     @Override
     public String toString() {
         return value != null ? value : "";

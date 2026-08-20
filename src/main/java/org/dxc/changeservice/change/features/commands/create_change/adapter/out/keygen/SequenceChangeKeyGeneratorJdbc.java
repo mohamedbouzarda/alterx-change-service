@@ -20,11 +20,6 @@ public class SequenceChangeKeyGeneratorJdbc implements ISequenceChangeKeyGenerat
     public SequenceChangeKeyGeneratorJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
-    /**
-     * Generates the next business key for a change.
-     *
-     * @return result
-     */
     @Override
     public ChangeKey nextKey() {
         YearMonth now = YearMonth.now();

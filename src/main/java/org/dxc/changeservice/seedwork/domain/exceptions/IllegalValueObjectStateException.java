@@ -14,16 +14,6 @@ public class IllegalValueObjectStateException extends AbstractDomainException {
         super(message);
     }
 
-    /**
-     * Returns the HTTP status associated with unexpected value-object state.
-     *
-     * @return 500 Internal Server Error
-     */
-    /**
-     * Returns the http status.
-     *
-     * @return http status
-     */
     @Override
     public int getHttpStatus() {
         return 500;

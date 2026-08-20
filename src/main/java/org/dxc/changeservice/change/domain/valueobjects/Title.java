@@ -77,32 +77,16 @@ public final class Title {
     public String value() {
         return value;
     }
-    /**
-     * Compares this object with another value for equality.
-     *
-     * @param o o
-     * @return result
-     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Title title)) return false;
         return Objects.equals(value, title.value);
     }
-    /**
-     * Returns a hash code consistent with equality.
-     *
-     * @return result
-     */
     @Override
     public int hashCode() {
         return Objects.hash(value);
     }
-    /**
-     * Returns a diagnostic string representation.
-     *
-     * @return the converted
-     */
     @Override
     public String toString() {
         return value;

@@ -42,7 +42,7 @@ public class IdempotentConsumerAspect {
      *
      * @param joinPoint join point
      * @param idempotentConsumer idempotent consumer
-     * @return result
+     * @return new command instance
      */
     @Around("@annotation(idempotentConsumer)")
     public Object deduplicate(ProceedingJoinPoint joinPoint, IdempotentConsumer idempotentConsumer)

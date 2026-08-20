@@ -11,6 +11,12 @@ import java.util.UUID;
 public final class ChangeSubmittedToReviewIntegrationEventMapper
         implements OutboxEventMapper<ChangeSubmittedToReviewEvent, ChangeSubmittedToReviewIntegrationEvent> {
 
+    /**
+     * Creates a new instance of ChangeSubmittedToReviewIntegrationEventMapper.
+     */
+    public ChangeSubmittedToReviewIntegrationEventMapper() {
+    }
+
     @Override
     public ChangeSubmittedToReviewIntegrationEvent map(ChangeSubmittedToReviewEvent event) {
         return new ChangeSubmittedToReviewIntegrationEvent(

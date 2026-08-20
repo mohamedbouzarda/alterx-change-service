@@ -22,44 +22,16 @@ public abstract class AbstractDomainEvent implements IDomainEvent {
         this.occurredOn = occurredOn;
     }
 
-    /**
-     * Returns the unique event identifier.
-     *
-     * @return event identifier
-     */
-    /**
-     * Returns the event id.
-     *
-     * @return event id
-     */
-    /**
-     * Returns when this domain event occurred.
-     *
-     * @return occurrence timestamp
-     */
-    /**
-     * Returns the occurred on.
-     *
-     * @return occurred on
-     */
-    /**
-     * Returns the identifier of the aggregate that raised this event.
-     *
-     * @return aggregate root identifier
-     */
-    /**
-     * Returns the aggregate root id.
-     *
-     * @return aggregate root id
-     */
     @Override
     public UUID getEventId() {
         return eventId;
     }
+
     @Override
     public Instant getOccurredOn() {
         return occurredOn;
     }
+
     @Override
     public Object getAggregateRootId() {
         return aggregateRootId;

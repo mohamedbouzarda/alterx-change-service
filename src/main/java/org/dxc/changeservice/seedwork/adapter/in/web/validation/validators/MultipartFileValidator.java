@@ -13,13 +13,6 @@ public class MultipartFileValidator implements ConstraintValidator<ValidFile, Mu
             "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
             "txt", "csv", "png", "jpg", "jpeg", "gif", "zip"
     );
-    /**
-     * Validates the uploaded file value.
-     *
-     * @param file file
-     * @param context context
-     * @return result
-     */
     @Override
     public boolean isValid(MultipartFile file, ConstraintValidatorContext context) {
         if (file == null || file.isEmpty()) {

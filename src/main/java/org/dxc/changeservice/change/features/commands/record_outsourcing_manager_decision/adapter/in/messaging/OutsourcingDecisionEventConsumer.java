@@ -32,7 +32,7 @@ public class OutsourcingDecisionEventConsumer {
     /**
      * Consumes an outsourcing manager decision event.
      *
-     * @param message message
+     * @param message incoming message payload
      */
     @RetryableTopic(
             attempts = "3",
@@ -50,7 +50,7 @@ public class OutsourcingDecisionEventConsumer {
     /**
      * Records the outsourcing manager decision from the consumed event.
      *
-     * @param message message
+     * @param message incoming message payload
      */
     @IdempotentConsumer(key = "'outsourcing-decision-' + #p0.eventId()")
     @Transactional

@@ -14,16 +14,6 @@ public final class InvalidValueObjectException extends AbstractDomainException {
         super(message);
     }
 
-    /**
-     * Returns the HTTP status associated with invalid value-object input.
-     *
-     * @return 422 Unprocessable Entity
-     */
-    /**
-     * Returns the http status.
-     *
-     * @return http status
-     */
     @Override
     public int getHttpStatus() {
         return 422;

@@ -464,44 +464,21 @@ public final class Action {
         private Title title;
         private Description description;
         private RollbackPlan rollbackPlan;
-        /**
-         * Sets the title.
-         *
-         * @param title title
-         * @return result
-         */
         @Override
         public DescriptionStep title(Title title) {
             this.title = title;
             return this;
         }
-        /**
-         * Sets the description.
-         *
-         * @param description description
-         * @return result
-         */
         @Override
         public RollbackPlanStep description(Description description) {
             this.description = description;
             return this;
         }
-        /**
-         * Sets the rollback plan.
-         *
-         * @param rollbackPlan rollback plan
-         * @return result
-         */
         @Override
         public TerminalStep rollbackPlan(RollbackPlan rollbackPlan) {
             this.rollbackPlan = rollbackPlan;
             return this;
         }
-        /**
-         * Builds the aggregate instance.
-         *
-         * @return result
-         */
         @Override
         public Action build() {
             return new Action(title, description, rollbackPlan);

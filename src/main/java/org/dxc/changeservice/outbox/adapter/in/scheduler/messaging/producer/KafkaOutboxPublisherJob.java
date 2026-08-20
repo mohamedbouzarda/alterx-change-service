@@ -52,9 +52,6 @@ public class KafkaOutboxPublisherJob {
     private final IGetUnpublishedEventsHandler getUnpublishedEventsHandler;
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final KafkaTopicProperties topicProperties;
-/**
- * Scheduled adapter for the kafka outbox publisher job.
- */
 
     public KafkaOutboxPublisherJob(IMarkOutboxEventPublishedHandler markOutboxEventPublishedHandler,
                                    IGetUnpublishedEventsHandler getUnpublishedEventsHandler,

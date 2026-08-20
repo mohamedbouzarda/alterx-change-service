@@ -13,13 +13,6 @@ public class MultipartFileArrayValidator implements ConstraintValidator<ValidFil
             "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
             "txt", "csv", "png", "jpg", "jpeg", "gif", "zip"
     );
-    /**
-     * Validates the uploaded file value.
-     *
-     * @param files files
-     * @param context context
-     * @return result
-     */
     @Override
     public boolean isValid(MultipartFile[] files, ConstraintValidatorContext context) {
         if (files == null || files.length == 0) {

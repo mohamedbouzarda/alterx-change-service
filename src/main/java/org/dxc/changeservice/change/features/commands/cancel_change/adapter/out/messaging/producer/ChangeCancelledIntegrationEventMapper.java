@@ -11,6 +11,12 @@ import java.util.UUID;
 public final class ChangeCancelledIntegrationEventMapper
         implements OutboxEventMapper<ChangeCancelledEvent, ChangeCancelledIntegrationEvent> {
 
+    /**
+     * Creates a new instance of ChangeCancelledIntegrationEventMapper.
+     */
+    public ChangeCancelledIntegrationEventMapper() {
+    }
+
     @Override
     public ChangeCancelledIntegrationEvent map(ChangeCancelledEvent event) {
         return new ChangeCancelledIntegrationEvent(

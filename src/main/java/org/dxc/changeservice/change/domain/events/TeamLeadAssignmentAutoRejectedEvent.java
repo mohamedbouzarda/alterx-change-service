@@ -37,6 +37,8 @@ public class TeamLeadAssignmentAutoRejectedEvent extends AbstractDomainEvent {
      * @param actionTitle action title
      * @param teamLeadId Team Lead whose assignment was auto-rejected
      * @param reason auto-rejection reason
+     * @param clientCampusId client campus identifier
+     * @param ownerCampusId owner campus identifier
      * @param occurredOn event occurrence timestamp
      */
     public TeamLeadAssignmentAutoRejectedEvent(UUID changeId,

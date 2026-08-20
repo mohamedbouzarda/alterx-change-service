@@ -38,7 +38,7 @@ public class FindExpiredAssignmentsJpa implements IFindExpiredAssignments {
      * Finds team review assignments that exceeded the allowed review window.
      *
      * @param assignedBefore assigned before
-     * @return result
+     * @return new command instance
      */
     @Override
     @Transactional(readOnly = true)

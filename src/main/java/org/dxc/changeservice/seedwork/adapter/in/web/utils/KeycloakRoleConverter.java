@@ -19,7 +19,7 @@ public class KeycloakRoleConverter implements Converter<Jwt, AbstractAuthenticat
      * Converts a Keycloak JWT into a Spring Security authentication token.
      *
      * @param jwt authenticated user JWT
-     * @return result
+     * @return new command instance
      */
     @Override
     public AbstractAuthenticationToken convert(Jwt jwt) {

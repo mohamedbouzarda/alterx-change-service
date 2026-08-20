@@ -17,8 +17,8 @@ import java.util.List;
  * @param assignedBefore inclusive upper assignment timestamp filter
  * @param reviewedAfter inclusive lower review timestamp filter
  * @param reviewedBefore inclusive upper review timestamp filter
- * @param page page
- * @param size size
+ * @param page zero-based page number
+ * @param size requested page size limit
  * @param sort applied sort metadata
  *
  */

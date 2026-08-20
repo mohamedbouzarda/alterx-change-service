@@ -31,8 +31,8 @@ public class GlobalExceptionHandler {
     /**
      * Executes the application request.
      *
-     * @param ex ex
-     * @param request request payload
+     * @param ex the caught exception
+     * @param request the current web request payload
      * @return handler result
      */
     @ExceptionHandler(AbstractDomainException.class)
@@ -48,8 +48,8 @@ public class GlobalExceptionHandler {
     /**
      * Executes the application request.
      *
-     * @param ex ex
-     * @param request request payload
+     * @param ex the caught exception
+     * @param request the current web request payload
      * @return handler result
      */
     @ExceptionHandler(AbstractApplicationException.class)
@@ -66,8 +66,8 @@ public class GlobalExceptionHandler {
     /**
      * Executes the application request.
      *
-     * @param ex ex
-     * @param request request payload
+     * @param ex the caught exception
+     * @param request the current web request payload
      * @return handler result
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -99,8 +99,8 @@ public class GlobalExceptionHandler {
     /**
      * Executes the application request.
      *
-     * @param ex ex
-     * @param request request payload
+     * @param ex the caught exception
+     * @param request the current web request payload
      * @return handler result
      */
     @ExceptionHandler(ConstraintViolationException.class)
@@ -138,8 +138,8 @@ public class GlobalExceptionHandler {
     /**
      * Executes the application request.
      *
-     * @param ex ex
-     * @param request request payload
+     * @param ex the caught exception
+     * @param request the current web request payload
      * @return handler result
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
@@ -166,8 +166,8 @@ public class GlobalExceptionHandler {
     /**
      * Executes the application request.
      *
-     * @param ex ex
-     * @param request request payload
+     * @param ex the caught exception
+     * @param request the current web request payload
      * @return handler result
      */
     @ExceptionHandler(IllegalArgumentException.class)
@@ -181,8 +181,8 @@ public class GlobalExceptionHandler {
     /**
      * Executes the application request.
      *
-     * @param ex ex
-     * @param request request payload
+     * @param ex the caught exception
+     * @param request the current web request payload
      * @return handler result
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -200,8 +200,8 @@ public class GlobalExceptionHandler {
     /**
      * Executes the application request.
      *
-     * @param ex ex
-     * @param request request payload
+     * @param ex the caught exception
+     * @param request the current web request payload
      * @return handler result
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -220,8 +220,8 @@ public class GlobalExceptionHandler {
     /**
      * Executes the application request.
      *
-     * @param ex ex
-     * @param request request payload
+     * @param ex the caught exception
+     * @param request the current web request payload
      * @return handler result
      */
     @ExceptionHandler(AuthorizationDeniedException.class)
@@ -239,8 +239,8 @@ public class GlobalExceptionHandler {
     /**
      * Executes the application request.
      *
-     * @param ex ex
-     * @param request request payload
+     * @param ex the caught exception
+     * @param request the current web request payload
      * @return handler result
      */
     @ExceptionHandler(Exception.class)

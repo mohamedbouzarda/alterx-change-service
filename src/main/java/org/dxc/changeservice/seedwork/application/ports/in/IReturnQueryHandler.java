@@ -10,7 +10,7 @@ public interface IReturnQueryHandler<R, Q> {
     /**
      * Executes the query.
      *
-     * @param query query criteria
+     * @param query query parameters criteria
      * @return query result
      */
     R handle(Q query);

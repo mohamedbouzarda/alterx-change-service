@@ -12,17 +12,11 @@ import java.time.temporal.ChronoUnit;
  */
 public class CleanupProcessedMessagesHandler implements ICleanupProcessedMessagesHandler {
 
-    ICleanupProcessedMessages cleanupProcessedMessages;
+    private final ICleanupProcessedMessages cleanupProcessedMessages;
 
     public CleanupProcessedMessagesHandler(ICleanupProcessedMessages cleanupProcessedMessages) {
         this.cleanupProcessedMessages = cleanupProcessedMessages;
     }
-    /**
-     * Executes the application request.
-     *
-     * @param command command to handle
-     */
-
 
     @Override
     public void handle(CleanupProcessedMessagesCommand command) {

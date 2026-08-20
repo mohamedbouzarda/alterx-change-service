@@ -11,6 +11,12 @@ import java.util.UUID;
 public final class ChangeScheduledIntegrationEventMapper
         implements OutboxEventMapper<ChangeScheduledEvent, ChangeScheduledIntegrationEvent> {
 
+    /**
+     * Creates a new instance of ChangeScheduledIntegrationEventMapper.
+     */
+    public ChangeScheduledIntegrationEventMapper() {
+    }
+
     @Override
     public ChangeScheduledIntegrationEvent map(ChangeScheduledEvent event) {
         return new ChangeScheduledIntegrationEvent(

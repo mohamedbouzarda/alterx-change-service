@@ -43,6 +43,10 @@ public class TeamLeadDecisionRecordedEvent extends AbstractDomainEvent {
      * @param teamLeadId Team Lead who recorded the decision
      * @param decision recorded review decision
      * @param justification decision justification
+     * @param clientCampusId client campus identifier
+     * @param ownerCampusId owner campus identifier
+     * @param assignmentId assignment identifier
+     * @param resultingActionStatus action status resulting from the decision
      * @param occurredOn event occurrence timestamp
      */
     public TeamLeadDecisionRecordedEvent(UUID changeId,

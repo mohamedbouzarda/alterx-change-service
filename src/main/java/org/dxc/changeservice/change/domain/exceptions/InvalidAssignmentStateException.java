@@ -18,16 +18,6 @@ public class InvalidAssignmentStateException extends AbstractDomainException {
         super(message);
     }
 
-    /**
-     * Returns the HTTP status associated with this domain error.
-     *
-     * @return current mapped status
-     */
-    /**
-     * Returns the http status.
-     *
-     * @return http status
-     */
     @Override
     public int getHttpStatus() {
         return 409;

@@ -42,6 +42,9 @@ public final class PendingTeamLeadsReminderRequestedEvent extends AbstractDomain
      * @param changeId change aggregate identifier
      * @param changeKey change business key
      * @param pendingAssignments pending action/team-lead pairs to notify
+     * @param changeTitle change title
+     * @param clientCampusId client campus identifier
+     * @param ownerCampusId owner campus identifier
      * @param occurredOn event occurrence timestamp
      */
     public PendingTeamLeadsReminderRequestedEvent(UUID changeId,

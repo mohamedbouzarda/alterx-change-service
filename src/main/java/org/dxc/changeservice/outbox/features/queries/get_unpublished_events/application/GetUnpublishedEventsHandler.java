@@ -20,7 +20,7 @@ public class GetUnpublishedEventsHandler implements IGetUnpublishedEventsHandler
     /**
      * Executes the application request.
      *
-     * @param query query
+     * @param query query parameters
      * @return handler result
      */
     @Override

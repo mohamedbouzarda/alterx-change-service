@@ -15,7 +15,7 @@ public class OpenApiConfig {
     /**
      * Builds the OpenAPI metadata for the service.
      *
-     * @return result
+     * @return new command instance
      */
     @Bean
     public OpenAPI openAPI() {

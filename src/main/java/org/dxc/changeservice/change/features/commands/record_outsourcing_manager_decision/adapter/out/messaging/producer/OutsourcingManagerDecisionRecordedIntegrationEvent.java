@@ -16,6 +16,10 @@ import java.util.UUID;
  * @param changeKey change business key
  * @param decision recorded review decision
  * @param justification decision justification text
+ * @param changeTitle change title
+ * @param clientCampusId client campus identifier
+ * @param ownerCampusId owner campus identifier
+ * @param changeLeadId Change Lead identifier
  * @param occurredOn event occurrence timestamp
  */
 @Builder

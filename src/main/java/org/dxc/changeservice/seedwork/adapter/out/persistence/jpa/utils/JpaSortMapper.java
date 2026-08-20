@@ -22,7 +22,7 @@ public final class JpaSortMapper {
      * @param request request payload
      * @param allowedSortFields allowed sort fields
      * @param defaultSort default sort
-     * @return the converted
+     * @return mapped target representation
      */
     public static Sort toSpringSort(
             PageQuery request,

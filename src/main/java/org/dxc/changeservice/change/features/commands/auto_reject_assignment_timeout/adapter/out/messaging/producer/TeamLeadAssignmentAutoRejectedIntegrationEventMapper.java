@@ -11,6 +11,12 @@ import java.util.UUID;
 public final class TeamLeadAssignmentAutoRejectedIntegrationEventMapper
         implements OutboxEventMapper<TeamLeadAssignmentAutoRejectedEvent, TeamLeadAssignmentAutoRejectedIntegrationEvent> {
 
+    /**
+     * Creates a new instance of TeamLeadAssignmentAutoRejectedIntegrationEventMapper.
+     */
+    public TeamLeadAssignmentAutoRejectedIntegrationEventMapper() {
+    }
+
     @Override
     public TeamLeadAssignmentAutoRejectedIntegrationEvent map(TeamLeadAssignmentAutoRejectedEvent event) {
         return new TeamLeadAssignmentAutoRejectedIntegrationEvent(

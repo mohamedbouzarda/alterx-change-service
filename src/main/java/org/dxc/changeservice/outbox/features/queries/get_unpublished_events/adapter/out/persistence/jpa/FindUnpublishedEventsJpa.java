@@ -20,12 +20,6 @@ public class FindUnpublishedEventsJpa implements IFindUnpublishedEvents {
     public FindUnpublishedEventsJpa(IOutboxJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
-    /**
-     * Finds unpublished outbox events up to the requested limit.
-     *
-     * @param limit limit
-     * @return result
-     */
     @Override
     public List<OutboxEvent> findUnpublished(int limit) {
         return jpaRepository.findUnpublished(PageRequest.of(0, limit))

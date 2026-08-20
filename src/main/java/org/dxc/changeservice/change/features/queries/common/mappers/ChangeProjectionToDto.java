@@ -20,7 +20,7 @@ public final class ChangeProjectionToDto {
      * Maps the projection to a summary response.
      *
      * @param projection query projection
-     * @return the converted
+     * @return mapped target representation
      */
     public static ChangeSummaryResponse toSummaryResponse(ChangeSummaryProjection projection) {
         return new ChangeSummaryResponse(

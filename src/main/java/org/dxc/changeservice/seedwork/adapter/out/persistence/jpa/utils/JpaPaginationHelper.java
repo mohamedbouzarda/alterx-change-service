@@ -27,7 +27,7 @@ public final class JpaPaginationHelper {
      * @param projectionFetcher projection fetcher
      * @param projectionIdExtractor projection id extractor
      * @param pageRequest page request
-     * @return result
+     * @return new command instance
      */
     public static <E, P, ID> PageResult<P> executeTwoPhaseQuery(
             Page<E> entityPage,

@@ -16,7 +16,7 @@ public final class MultipartFileUtils {
     /**
      * Returns the bytes or throw.
      *
-     * @param file file
+     * @param file uploaded multipart file
      * @return bytes or throw
      */
     public static byte[] getBytesOrThrow(MultipartFile file) {

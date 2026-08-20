@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Query data for page.
+ * Value object representing pagination and sorting parameters for a query.
  *
  * @param pageNumber zero-based page number
  * @param pageSize requested page size
@@ -13,9 +13,6 @@ import java.util.List;
 public record PageQuery(int pageNumber, int pageSize, List<SortQuery> sorts) {
 
     private static final int MAX_PAGE_SIZE = 100;
-    /**
-     * Validates and normalizes the record components.
-     */
 
     public PageQuery {
         if (pageNumber < 0)
@@ -27,22 +24,23 @@ public record PageQuery(int pageNumber, int pageSize, List<SortQuery> sorts) {
     }
 
     /**
-     * Creates a value object from the supplied input.
+     * Creates a PageQuery with the given page number and size, and no sorting.
      *
-     * @param pageNumber page number
-     * @param pageSize page size
-     * @return result
+     * @param pageNumber zero-based page number
+     * @param pageSize requested page size
+     * @return a new PageQuery instance
      */
     public static PageQuery of(int pageNumber, int pageSize) {
         return new PageQuery(pageNumber, pageSize, List.of());
     }
+
     /**
-     * Creates a value object from the supplied input.
+     * Creates a PageQuery with the given page number, size, and sort criteria.
      *
-     * @param pageNumber page number
-     * @param pageSize page size
-     * @param sorts sorts
-     * @return result
+     * @param pageNumber zero-based page number
+     * @param pageSize requested page size
+     * @param sorts sort criteria
+     * @return a new PageQuery instance
      */
     public static PageQuery of(int pageNumber, int pageSize, SortQuery... sorts) {
         return new PageQuery(pageNumber, pageSize, sorts == null ? List.of() : Arrays.asList(sorts));

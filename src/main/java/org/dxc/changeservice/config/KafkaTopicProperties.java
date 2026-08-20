@@ -4,35 +4,23 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.HashMap;
 import java.util.Map;
+/**
+ * Configuration properties for Kafka topic mappings.
+ */
 @ConfigurationProperties(prefix = "app.kafka.topics")
 public class KafkaTopicProperties {
     private final Map<String, String> produced = new HashMap<>();
     private final Map<String, String> consumed = new HashMap<>();
     private final Map<String, String> outboxEventTypes = new HashMap<>();
-    /**
-     * Returns the produced.
-     *
-     * @return produced
-     */
 
     public Map<String, String> getProduced() {
         return produced;
     }
 
-    /**
-     * Returns the consumed.
-     *
-     * @return consumed
-     */
     public Map<String, String> getConsumed() {
         return consumed;
     }
 
-    /**
-     * Returns the outbox event types.
-     *
-     * @return outbox event types
-     */
     public Map<String, String> getOutboxEventTypes() {
         return outboxEventTypes;
     }
@@ -40,8 +28,9 @@ public class KafkaTopicProperties {
     /**
      * Resolves the Kafka topic configured for an outbox event type.
      *
-     * @param eventType event type
-     * @return the converted
+     * @param eventType the domain outbox event type
+     * @return the configured topic name
+     * @throws IllegalArgumentException if no topic is configured for the event type
      */
     public String topicForOutboxEventType(String eventType) {
         String topic = outboxEventTypes.get(eventType);

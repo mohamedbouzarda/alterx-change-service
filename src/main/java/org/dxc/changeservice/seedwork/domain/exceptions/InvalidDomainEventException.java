@@ -14,16 +14,6 @@ public class InvalidDomainEventException extends AbstractDomainException {
         super(message);
     }
 
-    /**
-     * Returns the HTTP status associated with invalid event state.
-     *
-     * @return 422 Unprocessable Entity
-     */
-    /**
-     * Returns the http status.
-     *
-     * @return http status
-     */
     @Override
     public int getHttpStatus() {
         return 422;

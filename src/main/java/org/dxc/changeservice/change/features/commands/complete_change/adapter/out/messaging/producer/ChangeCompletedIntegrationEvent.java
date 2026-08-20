@@ -14,6 +14,11 @@ import java.util.List;
  * @param changeId change aggregate identifier
  * @param changeKey change business key
  * @param title title text
+ * @param clientCampusId client campus identifier
+ * @param ownerCampusId owner campus identifier
+ * @param changeLeadId Change Lead identifier
+ * @param teamLeadIds assigned Team Lead identifiers
+ * @param recipientRoles notification recipient roles
  * @param occurredOn event occurrence timestamp
  */
 @Builder

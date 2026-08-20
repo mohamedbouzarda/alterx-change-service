@@ -25,8 +25,8 @@ public class CleanupProcessedMessagesJdbc implements ICleanupProcessedMessages {
     /**
      * Deletes processed message records before the cutoff instant.
      *
-     * @param cutoff cutoff
-     * @return result
+     * @param cutoff deletion timestamp cutoff threshold
+     * @return new command instance
      */
     @Override
     public int cleanupProcessedMessagesBefore(Instant cutoff) {

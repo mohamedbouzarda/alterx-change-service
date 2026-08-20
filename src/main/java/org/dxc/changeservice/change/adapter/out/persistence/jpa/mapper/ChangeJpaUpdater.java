@@ -20,7 +20,7 @@ public final class ChangeJpaUpdater {
     /**
      * Handles the update jpa entity request.
      *
-     * @param domain domain
+     * @param domain domain model instance
      * @param existingJpa existing jpa
      */
     public static void updateJpaEntity(Change domain, ChangeJpaEntity existingJpa) {

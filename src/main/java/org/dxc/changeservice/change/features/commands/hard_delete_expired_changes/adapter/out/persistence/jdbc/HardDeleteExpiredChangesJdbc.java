@@ -24,7 +24,7 @@ public class HardDeleteExpiredChangesJdbc
      * Permanently deletes soft-deleted changes past the retention window.
      *
      * @param retentionDays retention days
-     * @return result
+     * @return new command instance
      */
     @Override
     public int hardDelete(int retentionDays) {

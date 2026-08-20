@@ -14,16 +14,6 @@ public final class InvalidEntityStateTransitionException extends AbstractDomainE
         super(message);
     }
 
-    /**
-     * Returns the HTTP status associated with an invalid transition.
-     *
-     * @return 409 Conflict
-     */
-    /**
-     * Returns the http status.
-     *
-     * @return http status
-     */
     @Override
     public int getHttpStatus() {
         return 409;

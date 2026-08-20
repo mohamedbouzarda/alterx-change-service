@@ -31,7 +31,7 @@ public class ScheduleConfirmedEventConsumer {
     /**
      * Consumes a scheduling confirmation event.
      *
-     * @param message message
+     * @param message incoming message payload
      */
     @RetryableTopic(
             attempts = "3",
@@ -49,7 +49,7 @@ public class ScheduleConfirmedEventConsumer {
     /**
      * Marks the change as scheduled from the consumed event.
      *
-     * @param message message
+     * @param message incoming message payload
      */
     @IdempotentConsumer(key = "'schedule-confirmed-' + #p0.eventId()")
     @Transactional

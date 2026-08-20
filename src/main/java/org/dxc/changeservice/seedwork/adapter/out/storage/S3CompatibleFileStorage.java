@@ -55,9 +55,9 @@ public class S3CompatibleFileStorage implements IFileStorage {
     /**
      * Uploads file content to object storage.
      *
-     * @param content content
-     * @param filename filename
-     * @return result
+     * @param content file byte array
+     * @param filename original filename
+     * @return storage key path
      */
     @Override
     public String upload(byte[] content, String filename) {

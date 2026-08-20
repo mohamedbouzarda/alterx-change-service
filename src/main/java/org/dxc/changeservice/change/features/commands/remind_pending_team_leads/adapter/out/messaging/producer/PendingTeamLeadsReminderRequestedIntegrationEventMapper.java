@@ -12,6 +12,12 @@ import java.util.UUID;
 public final class PendingTeamLeadsReminderRequestedIntegrationEventMapper
         implements OutboxEventMapper<PendingTeamLeadsReminderRequestedEvent, PendingTeamLeadsReminderRequestedIntegrationEvent> {
 
+    /**
+     * Creates a new instance of PendingTeamLeadsReminderRequestedIntegrationEventMapper.
+     */
+    public PendingTeamLeadsReminderRequestedIntegrationEventMapper() {
+    }
+
     @Override
     public PendingTeamLeadsReminderRequestedIntegrationEvent map(PendingTeamLeadsReminderRequestedEvent event) {
         List<PendingTeamLeadsReminderRequestedIntegrationEvent.PendingAssignmentItem> pendingAssignments =

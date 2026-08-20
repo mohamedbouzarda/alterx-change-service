@@ -41,7 +41,7 @@ public class GetChangeByKeyController {
     /**
      * Returns the by key.
      *
-     * @param key key
+     * @param key change business key
      * @return by key
      */
     @Operation(

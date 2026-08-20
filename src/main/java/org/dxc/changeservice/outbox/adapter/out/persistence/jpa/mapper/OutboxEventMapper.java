@@ -14,10 +14,14 @@ import java.util.UUID;
  */
 public final class OutboxEventMapper {
 
+    private OutboxEventMapper() {
+        /* utility / mapper class */
+    }
+
     /**
      * Handles the update jpa entity request.
      *
-     * @param domain domain
+     * @param domain domain model instance
      * @param existingJpa existing jpa
      */
     public static void updateJpaEntity(OutboxEvent domain, OutboxEventJpaEntity existingJpa) {
@@ -32,8 +36,8 @@ public final class OutboxEventMapper {
     /**
      * Maps the domain model to the JPA representation.
      *
-     * @param domain domain
-     * @return the converted
+     * @param domain domain model instance
+     * @return mapped target representation
      */
     public static OutboxEventJpaEntity toJpa(OutboxEvent domain) {
         return OutboxEventJpaEntity.builder()
@@ -50,8 +54,8 @@ public final class OutboxEventMapper {
     /**
      * Maps the persistence model back to the domain model.
      *
-     * @param jpa jpa
-     * @return the converted
+     * @param jpa persistence entity instance
+     * @return mapped target representation
      */
     public static OutboxEvent toDomain(OutboxEventJpaEntity jpa) {
         return OutboxEvent.reconstitute(

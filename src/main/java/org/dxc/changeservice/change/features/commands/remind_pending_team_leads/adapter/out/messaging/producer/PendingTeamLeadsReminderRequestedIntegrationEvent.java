@@ -17,6 +17,9 @@ import java.util.UUID;
  * @param eventId integration event identifier
  * @param changeId change aggregate identifier
  * @param changeKey change business key
+ * @param changeTitle title of the change
+ * @param clientCampusId client campus identifier
+ * @param ownerCampusId owner campus identifier
  * @param pendingAssignments pending Team Lead assignments to notify
  * @param occurredOn event occurrence timestamp
  */
@@ -40,14 +43,13 @@ public record PendingTeamLeadsReminderRequestedIntegrationEvent(
      * Reminder target for one pending action assignment.
      *
      * @param actionId action identifier
+     * @param actionTitle action title
      * @param teamLeadId Team Lead identifier
      */
-
     public record PendingAssignmentItem(
             UUID actionId,
             String actionTitle,
             String teamLeadId
     ) {
     }
-
 }

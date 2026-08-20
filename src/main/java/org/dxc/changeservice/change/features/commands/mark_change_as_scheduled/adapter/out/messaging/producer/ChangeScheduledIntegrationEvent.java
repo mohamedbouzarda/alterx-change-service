@@ -13,6 +13,10 @@ import java.util.UUID;
  * @param changeId change aggregate identifier
  * @param changeKey change business key
  * @param externalScheduleId external schedule identifier
+ * @param changeTitle change title
+ * @param clientCampusId client campus identifier
+ * @param ownerCampusId owner campus identifier
+ * @param changeLeadId Change Lead identifier
  * @param occurredOn event occurrence timestamp
  */
 @Builder

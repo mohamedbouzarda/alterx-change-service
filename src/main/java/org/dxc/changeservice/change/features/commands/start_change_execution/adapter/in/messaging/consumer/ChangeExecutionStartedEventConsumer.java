@@ -32,7 +32,7 @@ public class ChangeExecutionStartedEventConsumer {
     /**
      * Consumes a scheduling event that starts change execution.
      *
-     * @param message message
+     * @param message incoming message payload
      */
     @RetryableTopic(
             attempts = "3",
@@ -50,7 +50,7 @@ public class ChangeExecutionStartedEventConsumer {
     /**
      * Starts change execution from the consumed scheduling event.
      *
-     * @param message message
+     * @param message incoming message payload
      */
     @IdempotentConsumer(key = "'execution-started-' + #p0.eventId()")
     @Transactional

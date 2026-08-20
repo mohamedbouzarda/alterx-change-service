@@ -11,6 +11,12 @@ import java.util.UUID;
 public final class TeamLeadDecisionRecordedIntegrationEventMapper
         implements OutboxEventMapper<TeamLeadDecisionRecordedEvent, TeamLeadDecisionRecordedIntegrationEvent> {
 
+    /**
+     * Creates a new instance of TeamLeadDecisionRecordedIntegrationEventMapper.
+     */
+    public TeamLeadDecisionRecordedIntegrationEventMapper() {
+    }
+
     @Override
     public TeamLeadDecisionRecordedIntegrationEvent map(TeamLeadDecisionRecordedEvent event) {
         return new TeamLeadDecisionRecordedIntegrationEvent(

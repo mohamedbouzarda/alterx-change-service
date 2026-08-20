@@ -18,8 +18,9 @@ public final class ActionPredicateBuilder {
     }
 
     /**
-     * Builds a predicate from the supplied filter.
+     * Builds a QueryDSL predicate for filtering actions within a change.
      *
+     * @param changeId change aggregate identifier
      * @param filter filter criteria
      * @return predicate built from the filter
      */

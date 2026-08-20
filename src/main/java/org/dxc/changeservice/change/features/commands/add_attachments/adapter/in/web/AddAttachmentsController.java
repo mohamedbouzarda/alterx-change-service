@@ -45,7 +45,7 @@ public class AddAttachmentsController {
      * Handles the add attachments request.
      *
      * @param changeId change aggregate identifier
-     * @param files files
+     * @param files array of uploaded multipart files
      * @param jwt authenticated user JWT
      * @return HTTP response
      */

@@ -964,8 +964,8 @@ public final class Change extends AbstractAggregateRoot<UUID> {
         /**
          * Sets the business key.
          *
-         * @param key key
-         * @return result
+         * @param key change business key
+         * @return new command instance
          */
         @Override
         public TitleStep key(ChangeKey key) {
@@ -973,48 +973,24 @@ public final class Change extends AbstractAggregateRoot<UUID> {
             return this;
         }
 
-        /**
-         * Sets the title.
-         *
-         * @param title title
-         * @return result
-         */
         @Override
         public DescriptionStep title(Title title) {
             this.title = title;
             return this;
         }
 
-        /**
-         * Sets the description.
-         *
-         * @param d d
-         * @return result
-         */
         @Override
         public ProbabilityStep description(Description d) {
             this.description = d;
             return this;
         }
 
-        /**
-         * Sets the risk probability.
-         *
-         * @param p p
-         * @return result
-         */
         @Override
         public ImpactLevelStep probability(Probability p) {
             this.probability = p;
             return this;
         }
 
-        /**
-         * Sets the risk impact level.
-         *
-         * @param il il
-         * @return result
-         */
         @Override
         public ClientCampusIdStep impactLevel(ImpactLevel il) {
             this.impactLevel = il;
@@ -1037,7 +1013,7 @@ public final class Change extends AbstractAggregateRoot<UUID> {
          * Sets the Change Lead identifier.
          *
          * @param changeLeadId Change Lead identifier
-         * @return result
+         * @return new command instance
          */
         @Override
         public TerminalStep changeLeadId(ChangeLeadId changeLeadId) {
@@ -1048,7 +1024,7 @@ public final class Change extends AbstractAggregateRoot<UUID> {
         /**
          * Builds the aggregate instance.
          *
-         * @return result
+         * @return new command instance
          */
         @Override
         public Change build() {

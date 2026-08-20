@@ -29,6 +29,10 @@ public class OutsourcingManagerDecisionRecordedEvent extends AbstractDomainEvent
      * @param changeKey change business key
      * @param decision recorded decision
      * @param justification decision justification
+     * @param changeTitle change title
+     * @param clientCampusId client campus identifier
+     * @param ownerCampusId owner campus identifier
+     * @param changeLeadId Change Lead identifier
      * @param occurredOn event occurrence timestamp
      */
     public OutsourcingManagerDecisionRecordedEvent(UUID changeId, ChangeKey changeKey,

@@ -17,16 +17,6 @@ public final class MaxAttachmentsExceededException extends AbstractDomainExcepti
         super("Cannot add attachment: limit is " + max + " per Change, attempted size would be " + attempted + ".");
     }
 
-    /**
-     * Returns the HTTP status associated with this validation error.
-     *
-     * @return 422 Unprocessable Entity
-     */
-    /**
-     * Returns the http status.
-     *
-     * @return http status
-     */
     @Override
     public int getHttpStatus() {
         return 422;

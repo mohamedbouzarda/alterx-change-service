@@ -28,16 +28,6 @@ public final class DuplicateEntityException extends AbstractDomainException {
         super(message);
     }
 
-    /**
-     * Returns the HTTP status associated with duplicate aggregate content.
-     *
-     * @return 409 Conflict
-     */
-    /**
-     * Returns the http status.
-     *
-     * @return http status
-     */
     @Override
     public int getHttpStatus() {
         return 409;

@@ -44,8 +44,8 @@ public class FilterActionsJpa implements IFilterActions {
      * Applies the supplied filter to the read model.
      *
      * @param filter filter criteria
-     * @param req req
-     * @return result
+     * @param req request filter criteria
+     * @return new command instance
      */
     @Override
     @Transactional(readOnly = true)

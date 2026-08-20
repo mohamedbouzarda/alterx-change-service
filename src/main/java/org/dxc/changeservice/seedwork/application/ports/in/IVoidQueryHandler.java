@@ -9,7 +9,7 @@ public interface IVoidQueryHandler<Q> {
     /**
      * Executes the query.
      *
-     * @param query query criteria
+     * @param query query parameters criteria
      */
     void handle(Q query);
 }

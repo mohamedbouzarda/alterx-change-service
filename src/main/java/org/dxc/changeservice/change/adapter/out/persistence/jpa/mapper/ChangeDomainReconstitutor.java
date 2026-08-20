@@ -12,17 +12,17 @@ import org.dxc.changeservice.change.domain.valueobjects.*;
 import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 
 /**
- * Reconstitutes domain aggregates from persisted JPA entity graphs.
+ * Reconstitutes a Change aggregate from a JPA entity graph.
  */
 public final class ChangeDomainReconstitutor {
 
     private ChangeDomainReconstitutor() {}
 
     /**
-     * Maps the persistence model back to the domain model.
+     * Reconstitutes a Change domain aggregate from its JPA persistence representation.
      *
-     * @param jpa jpa
-     * @return the converted
+     * @param jpa the source ChangeJpaEntity
+     * @return the reconstituted Change domain aggregate
      */
     public static Change toDomain(ChangeJpaEntity jpa) {
         return Change.reconstitute(

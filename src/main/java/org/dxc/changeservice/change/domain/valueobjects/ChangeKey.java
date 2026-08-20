@@ -61,57 +61,22 @@ public final class ChangeKey {
         return new ChangeKey(value);
     }
 
-    /**
-     * Getter for the value of the ChangeKey.
-     *
-     * @return The value of the ChangeKey.
-     */
     public String value() {
         return value;
     }
 
-    /**
-     * Checks if this ChangeKey is equal to another object.
-     *
-     * @param obj The object to compare to.
-     * @return True if the objects are equal, false otherwise.
-     */
-    /**
-     * Compares this object with another value for equality.
-     *
-     * @param obj obj
-     * @return result
-     */
-    /**
-     * Calculates the hash code of this ChangeKey.
-     *
-     * @return The hash code of this ChangeKey.
-     */
-    /**
-     * Returns a hash code consistent with equality.
-     *
-     * @return result
-     */
-    /**
-     * Returns a string representation of the ChangeKey.
-     *
-     * @return The string representation of the ChangeKey.
-     */
-    /**
-     * Returns a diagnostic string representation.
-     *
-     * @return the converted
-     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof ChangeKey changeKey)) return false;
         return Objects.equals(value, changeKey.value);
     }
+
     @Override
     public int hashCode() {
         return Objects.hash(value);
     }
+
     @Override
     public String toString() {
         return value;

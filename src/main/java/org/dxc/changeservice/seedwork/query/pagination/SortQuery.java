@@ -1,15 +1,12 @@
 package org.dxc.changeservice.seedwork.query.pagination;
 
 /**
- * Query data for sort.
+ * Value object representing sort criteria for a query.
  *
- * @param field field name
- * @param direction sort direction
+ * @param field field name to sort on
+ * @param direction sort direction (ASC or DESC)
  */
 public record SortQuery(String field, SortDirection direction) {
-    /**
-     * Validates and normalizes the record components.
-     */
 
     public SortQuery {
         if (field == null || field.isBlank())
@@ -19,24 +16,23 @@ public record SortQuery(String field, SortDirection direction) {
 
         if (direction == null)
             direction = SortDirection.ASC;
-
     }
 
     /**
-     * Creates an ascending sort query.
+     * Creates an ascending sort query for the given field.
      *
-     * @param field field
-     * @return result
+     * @param field the field name
+     * @return a new SortQuery with ASC direction
      */
     public static SortQuery asc(String field) {
         return new SortQuery(field, SortDirection.ASC);
     }
 
     /**
-     * Creates a descending sort query.
+     * Creates a descending sort query for the given field.
      *
-     * @param field field
-     * @return result
+     * @param field the field name
+     * @return a new SortQuery with DESC direction
      */
     public static SortQuery desc(String field) {
         return new SortQuery(field, SortDirection.DESC);

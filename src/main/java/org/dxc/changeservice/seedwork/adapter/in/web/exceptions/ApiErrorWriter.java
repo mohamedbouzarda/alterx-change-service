@@ -16,11 +16,12 @@ public final class ApiErrorWriter {
     }
 
     /**
-     * Writes a structured API error response.
+     * Writes a structured API error response to the HTTP response stream.
      *
      * @param response HTTP servlet response
      * @param objectMapper JSON object mapper
-     * @param error error
+     * @param error structured error payload
+     * @throws IOException if writing to the response output stream fails
      */
     public static void write(HttpServletResponse response,
                              ObjectMapper objectMapper,

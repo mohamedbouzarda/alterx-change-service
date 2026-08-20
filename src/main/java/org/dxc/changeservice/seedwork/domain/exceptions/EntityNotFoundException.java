@@ -25,16 +25,6 @@ public final class EntityNotFoundException extends AbstractDomainException {
         super(message);
     }
 
-    /**
-     * Returns the HTTP status associated with a missing aggregate member.
-     *
-     * @return 404 Not Found
-     */
-    /**
-     * Returns the http status.
-     *
-     * @return http status
-     */
     @Override
     public int getHttpStatus() {
         return 404;

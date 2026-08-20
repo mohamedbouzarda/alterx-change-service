@@ -43,20 +43,14 @@ public record AttachmentItem(
         /**
          * Returns a defensive copy of the file content.
          *
-         * @return result
+         * @return new command instance
          */
         @Override
         public byte[] fileContent() {
             return fileContent == null ? null : fileContent.clone();
         }
-        /**
-         * Compares this object with another value for equality.
-         *
-         * @param object object
-         * @return result
-         */
         @Override
-        public boolean equals(Object object) {
+    public boolean equals(Object object) {
             if (this == object) {
                 return true;
             }
@@ -70,24 +64,14 @@ public record AttachmentItem(
                     && Objects.equals(extension, thatExtension)
                     && Arrays.equals(fileContent, thatFileContent);
         }
-        /**
-         * Returns a hash code consistent with equality.
-         *
-         * @return result
-         */
         @Override
-        public int hashCode() {
+    public int hashCode() {
             int result = Objects.hash(name, extension);
             result = 31 * result + Arrays.hashCode(fileContent);
             return result;
         }
-        /**
-         * Returns a diagnostic string representation.
-         *
-         * @return the converted
-         */
         @Override
-        public String toString() {
+    public String toString() {
             return "AttachmentItem[name=" + name
                     + ", extension=" + extension
                     + ", fileContentLength=" + (fileContent == null ? 0 : fileContent.length)

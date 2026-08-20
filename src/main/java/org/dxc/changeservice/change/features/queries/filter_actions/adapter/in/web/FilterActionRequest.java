@@ -18,8 +18,8 @@ import java.util.List;
  * @param hasPendingAssignment whether a pending assignment must exist
  * @param createdAfter inclusive lower creation timestamp filter
  * @param createdBefore inclusive upper creation timestamp filter
- * @param page page
- * @param size size
+ * @param page zero-based page number
+ * @param size requested page size limit
  * @param sort applied sort metadata
  *
  */

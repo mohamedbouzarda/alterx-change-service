@@ -19,9 +19,6 @@ public record PageResult<T>(
         int pageSize,
         long totalElements,
         List<SortQuery> sorts) {
-    /**
-     * Validates and normalizes the record components.
-     */
 
     public PageResult {
         content = content == null ? List.of() : List.copyOf(content);
@@ -31,7 +28,7 @@ public record PageResult<T>(
     /**
      * Calculates the total number of pages.
      *
-     * @return the converted
+     * @return the total number of pages
      */
     public int totalPages() {
         return pageSize == 0 ? 1 : (int) Math.ceil((double) totalElements / pageSize);

@@ -11,6 +11,12 @@ import java.util.UUID;
 public final class OutsourcingManagerDecisionRecordedIntegrationEventMapper
         implements OutboxEventMapper<OutsourcingManagerDecisionRecordedEvent, OutsourcingManagerDecisionRecordedIntegrationEvent> {
 
+    /**
+     * Creates a new instance of OutsourcingManagerDecisionRecordedIntegrationEventMapper.
+     */
+    public OutsourcingManagerDecisionRecordedIntegrationEventMapper() {
+    }
+
     @Override
     public OutsourcingManagerDecisionRecordedIntegrationEvent map(OutsourcingManagerDecisionRecordedEvent event) {
         return new OutsourcingManagerDecisionRecordedIntegrationEvent(

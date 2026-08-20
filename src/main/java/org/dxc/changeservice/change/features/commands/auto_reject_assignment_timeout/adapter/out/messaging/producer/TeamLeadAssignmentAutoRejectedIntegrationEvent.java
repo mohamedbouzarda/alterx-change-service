@@ -19,6 +19,8 @@ import java.util.UUID;
  * @param actionTitle action title
  * @param teamLeadId Team Lead identifier
  * @param reason auto-rejection reason
+ * @param clientCampusId client campus identifier
+ * @param ownerCampusId owner campus identifier
  * @param occurredOn event occurrence timestamp
  */
 @Builder

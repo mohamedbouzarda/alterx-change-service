@@ -25,8 +25,8 @@ public class CleanupPublishedOutboxEventsJdbc implements ICleanupPublishedOutbox
     /**
      * Removes published outbox events older than the retention cutoff.
      *
-     * @param cutoff cutoff
-     * @return result
+     * @param cutoff deletion timestamp cutoff threshold
+     * @return new command instance
      */
     @Override
     public int cleanupPublishedOutboxEvents(Instant cutoff) {

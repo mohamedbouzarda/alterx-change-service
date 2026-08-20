@@ -37,32 +37,16 @@ public final class Payload {
     public String value() {
         return value;
     }
-    /**
-     * Compares this object with another value for equality.
-     *
-     * @param o o
-     * @return result
-     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Payload payload)) return false;
         return Objects.equals(value, payload.value);
     }
-    /**
-     * Returns a hash code consistent with equality.
-     *
-     * @return result
-     */
     @Override
     public int hashCode() {
         return Objects.hashCode(value);
     }
-    /**
-     * Returns a diagnostic string representation.
-     *
-     * @return the converted
-     */
     @Override
     public String toString() {
         return "Payload{" +

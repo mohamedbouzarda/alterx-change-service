@@ -28,6 +28,8 @@ public class TeamLeadAssignedToActionEvent extends AbstractDomainEvent {
      * @param actionId assigned action identifier
      * @param teamLeadId assigned Team Lead identifier
      * @param assignmentReason reason the assignment was created
+     * @param assignmentId assignment identifier
+     * @param previousAssignmentId previous assignment identifier if rework
      * @param occurredOn event occurrence timestamp
      */
     public TeamLeadAssignedToActionEvent(UUID changeId, ChangeKey changeKey,
