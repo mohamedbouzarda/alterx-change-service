@@ -12,8 +12,17 @@ on:
   push:
     branches: [main]
     tags: ['v*.*.*']
+    # Documentation-only commits do not change the runnable artifact. Avoid
+    # spending CI minutes building, scanning, signing, and publishing an image
+    # that is byte-for-byte equivalent to the previous release.
+    paths-ignore:
+      - README.md
+      - docs/**
   pull_request:
     branches: [main]
+    paths-ignore:
+      - README.md
+      - docs/**
 
 # Minimal permissions by default
 permissions:
@@ -290,6 +299,18 @@ jobs:
           cosign attest --yes \
             --predicate sbom.cyclonedx.json \
             --type cyclonedx \
+            "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${DIGEST}"
+
+      # Signing alone is not a gate. Verify the just-created keyless
+      # signature against this repository's GitHub Actions identity before the
+      # image can be considered eligible for GitOps promotion.
+      - name: Cosign — verify signer identity
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          cosign verify \
+            --certificate-identity-regexp '^https://github\.com/pfe-2026-org/alterx-change-service/\.github/workflows/ci\.yml@refs/(heads/main|tags/v[0-9]+\.[0-9]+\.[0-9]+)$' \
+            --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
             "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${DIGEST}"
 
       # Summary
