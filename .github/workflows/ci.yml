@@ -317,10 +317,76 @@ jobs:
       - name: Print image reference
         run: |
           {
-            echo "## Image Published !!!"
+            echo "## Image published"
             echo ""
             echo "**Image:** \`${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}\`"
             echo "**Platform:** linux/arm64"
             echo "**Signed:** ✅ Cosign keyless (GitHub OIDC)"
             echo "**SBOM:** ✅ CycloneDX"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Promote the exact image that passed the preceding quality, vulnerability,
+  # signing, and signer-verification gates. Argo CD observes the resulting
+  # Git commit and performs the cluster rollout; this workflow never calls the
+  # Kubernetes API or holds cluster credentials.
+  promote-to-gitops:
+    name: Promote Verified Image
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Verify GitOps promotion credential
+        env:
+          PLATFORM_TOKEN: ${{ secrets.ALTERX_PLATFORM_PROMOTION_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -n "$PLATFORM_TOKEN" ] || {
+            echo "ALTERX_PLATFORM_PROMOTION_TOKEN is required to promote verified images to alterx-platform." >&2
+            exit 1
+          }
+
+      - name: Check out AlterX platform
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.2.2
+        with:
+          repository: pfe-2026-org/alterx-platform
+          ref: main
+          token: ${{ secrets.ALTERX_PLATFORM_PROMOTION_TOKEN }}
+          path: alterx-platform
+          persist-credentials: true
+
+      - name: Promote verified digest
+        env:
+          DIGEST: ${{ needs.build-and-push.outputs.digest }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || {
+            echo "Build did not return a valid SHA-256 image digest." >&2
+            exit 1
+          }
+
+          cd alterx-platform
+          values_file="gitops/charts/alterx-microservice/values-change-service.yaml"
+          grep -Fqx '  repository: ghcr.io/pfe-2026-org/alterx-change-service' "$values_file" \
+            || { echo "Unexpected Change Service image repository." >&2; exit 1; }
+          grep -Eq '^  digest: "?(sha256:[0-9a-f]{64})?"?$' "$values_file" \
+            || { echo "Expected a mutable Change Service digest field." >&2; exit 1; }
+
+          sed -i -E "s|^  digest: .*|  digest: \"${DIGEST}\"|" "$values_file"
+          sed -i -E '/^workload:/,/^[^[:space:]]/ s|^  enabled: false$|  enabled: true|' "$values_file"
+          git diff --check
+
+          if git diff --quiet -- "$values_file"; then
+            echo "The verified digest is already promoted."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$values_file"
+          git commit -m "chore(delivery): promote change-service image ${SOURCE_SHA:0:12}"
+          git push origin HEAD:main
