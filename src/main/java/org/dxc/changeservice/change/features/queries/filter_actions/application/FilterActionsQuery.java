@@ -1,6 +1,6 @@
 package org.dxc.changeservice.change.features.queries.filter_actions.application;
 
-import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
+import org.dxc.changeservice.seedwork.pagination.PageQuery;
 
 import java.util.UUID;
 

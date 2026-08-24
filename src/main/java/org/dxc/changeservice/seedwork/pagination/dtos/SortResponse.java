@@ -1,6 +1,6 @@
-package org.dxc.changeservice.seedwork.query.dtos;
+package org.dxc.changeservice.seedwork.pagination.dtos;
 
-import org.dxc.changeservice.seedwork.query.pagination.SortQuery;
+import org.dxc.changeservice.seedwork.pagination.SortQuery;
 
 /**
  * HTTP response payload for sort.

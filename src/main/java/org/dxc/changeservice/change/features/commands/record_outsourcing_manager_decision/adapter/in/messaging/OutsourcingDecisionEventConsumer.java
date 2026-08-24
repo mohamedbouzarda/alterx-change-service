@@ -47,11 +47,6 @@ public class OutsourcingDecisionEventConsumer {
                     "spring.json.value.default.type=org.dxc.changeservice.change.features.commands.record_outsourcing_manager_decision.adapter.in.messaging.OutsourcingManagerDecisionMessage"
             }
     )
-    /**
-     * Records the outsourcing manager decision from the consumed event.
-     *
-     * @param message incoming message payload
-     */
     @IdempotentConsumer(key = "'outsourcing-decision-' + #p0.eventId()")
     @Transactional
     public void onOutsourcingDecision(@Valid OutsourcingManagerDecisionMessage message) {

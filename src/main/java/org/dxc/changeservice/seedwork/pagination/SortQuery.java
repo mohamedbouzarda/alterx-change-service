@@ -1,4 +1,4 @@
-package org.dxc.changeservice.seedwork.query.pagination;
+package org.dxc.changeservice.seedwork.pagination;
 
 /**
  * Value object representing sort criteria for a query.

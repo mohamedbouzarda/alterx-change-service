@@ -4,7 +4,7 @@ import org.dxc.changeservice.change.features.queries.common.mappers.ChangeProjec
 import org.dxc.changeservice.change.features.queries.common.dtos.ChangeSummaryResponse;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.port.in.IFilterChangesHandler;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.port.out.IFilterChanges;
-import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
+import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
 
 /**
  * Applies the requested filter and read scope to the Change read model.

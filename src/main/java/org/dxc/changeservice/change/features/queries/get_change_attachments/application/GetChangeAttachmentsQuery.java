@@ -1,6 +1,6 @@
 package org.dxc.changeservice.change.features.queries.get_change_attachments.application;
 
-import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
+import org.dxc.changeservice.seedwork.pagination.PageQuery;
 
 import java.util.UUID;
 

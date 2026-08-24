@@ -5,10 +5,10 @@ import org.dxc.changeservice.change.domain.enums.RiskLevel;
 import org.dxc.changeservice.change.features.queries.common.dtos.ChangeSummaryResponse;
 import org.dxc.changeservice.change.features.queries.common.projections.ChangeSummaryProjection;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.port.out.IFilterChanges;
-import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
-import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.query.pagination.PageResult;
-import org.dxc.changeservice.seedwork.query.pagination.SortQuery;
+import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
+import org.dxc.changeservice.seedwork.pagination.PageQuery;
+import org.dxc.changeservice.seedwork.pagination.PageResult;
+import org.dxc.changeservice.seedwork.pagination.SortQuery;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,7 +24,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeReadScope;
 
 @DisplayName("Filter changes feature")
 @ExtendWith(MockitoExtension.class)

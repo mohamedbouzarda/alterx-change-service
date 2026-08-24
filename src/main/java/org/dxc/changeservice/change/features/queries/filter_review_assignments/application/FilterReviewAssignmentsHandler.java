@@ -7,7 +7,7 @@ import org.dxc.changeservice.change.features.queries.filter_review_assignments.a
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.port.out.IActionBelongsToChangeQuery;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.port.out.IFilterReviewAssignments;
 import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
-import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
+import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
 
 /**
  * Filters review assignments and validates explicitly addressed parent resources.

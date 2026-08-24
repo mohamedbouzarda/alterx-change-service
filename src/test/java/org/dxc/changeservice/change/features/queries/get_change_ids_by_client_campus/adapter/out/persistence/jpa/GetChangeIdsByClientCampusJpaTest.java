@@ -2,8 +2,8 @@ package org.dxc.changeservice.change.features.queries.get_change_ids_by_client_c
 
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
 import org.dxc.changeservice.change.domain.valueobjects.CampusId;
-import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.query.pagination.PageResult;
+import org.dxc.changeservice.seedwork.pagination.PageQuery;
+import org.dxc.changeservice.seedwork.pagination.PageResult;
 import org.dxc.changeservice.testsupport.PostgresJpaAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

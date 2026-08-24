@@ -9,7 +9,7 @@ import org.dxc.changeservice.change.features.queries.filter_changes.application.
 import org.dxc.changeservice.change.features.queries.filter_changes.application.port.in.IFilterChangesHandler;
 import org.dxc.changeservice.change.features.queries.common.dtos.ChangeSummaryResponse;
 import org.dxc.changeservice.seedwork.adapter.in.web.utils.WebPaginationMapper;
-import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
+import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;

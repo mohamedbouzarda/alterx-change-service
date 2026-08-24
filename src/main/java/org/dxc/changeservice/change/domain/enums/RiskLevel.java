@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.domain.enums;
 
 /**
  * Derived risk classification computed from the 5x5 criticality matrix.
- *
+ * <p>
  * Score thresholds (probability.weight × impact.weight):
  *   1–4   → LOW      (green  — Très faible / Faible)
  *   5–9   → MEDIUM   (yellow — Moyen)

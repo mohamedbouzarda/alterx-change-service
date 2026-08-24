@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.features.commands.auto_reject_assignment_ti
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories.IChangeJpaRepository;
 import org.dxc.changeservice.change.features.commands.auto_reject_assignment_timeout.application.ExpiredAssignment;
 import org.dxc.changeservice.change.features.commands.auto_reject_assignment_timeout.application.port.out.IFindExpiredAssignments;
-import org.dxc.changeservice.seedwork.query.pagination.SortQuery;
+import org.dxc.changeservice.seedwork.pagination.SortQuery;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 

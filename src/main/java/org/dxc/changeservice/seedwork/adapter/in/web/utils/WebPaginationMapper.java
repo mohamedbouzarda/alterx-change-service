@@ -1,8 +1,8 @@
 package org.dxc.changeservice.seedwork.adapter.in.web.utils;
 
-import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.query.pagination.SortDirection;
-import org.dxc.changeservice.seedwork.query.pagination.SortQuery;
+import org.dxc.changeservice.seedwork.pagination.PageQuery;
+import org.dxc.changeservice.seedwork.pagination.SortDirection;
+import org.dxc.changeservice.seedwork.pagination.SortQuery;
 
 import java.util.List;
 

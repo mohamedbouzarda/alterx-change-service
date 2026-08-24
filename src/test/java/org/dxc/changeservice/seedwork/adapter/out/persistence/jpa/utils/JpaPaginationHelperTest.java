@@ -1,7 +1,7 @@
 package org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.utils;
 
-import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.query.pagination.PageResult;
+import org.dxc.changeservice.seedwork.pagination.PageQuery;
+import org.dxc.changeservice.seedwork.pagination.PageResult;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;

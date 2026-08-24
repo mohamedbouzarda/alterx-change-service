@@ -15,13 +15,10 @@ import java.time.Instant;
  *
  */
 public record ScheduleConfirmedMessage(
-        @NotNull(message = "Schedule confirmed event ID must not be null.")
         @NotBlank(message = "Schedule confirmed event ID must not be blank.")
         String eventId,
-        @NotNull(message = "Change ID must not be null.")
         @NotBlank(message = "Change ID must not be blank.")
         String changeId,
-        @NotNull(message = "Schedule ID must not be null.")
         @NotBlank(message = "Schedule ID must not be blank.")
         String scheduleId,
         @NotNull(message = "Schedule confirmed occurrence time must not be null.")

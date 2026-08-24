@@ -1,6 +1,6 @@
 package org.dxc.changeservice.change.features.queries.filter_changes.application;
 
-import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
+import org.dxc.changeservice.seedwork.pagination.PageQuery;
 
 /**
  * Query payload for the filter changes use case.

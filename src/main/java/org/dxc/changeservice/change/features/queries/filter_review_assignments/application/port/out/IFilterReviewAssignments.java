@@ -2,8 +2,8 @@ package org.dxc.changeservice.change.features.queries.filter_review_assignments.
 
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.projections.ReviewAssignmentSummaryProjection;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.ReviewAssignmentFilter;
-import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.query.pagination.PageResult;
+import org.dxc.changeservice.seedwork.pagination.PageQuery;
+import org.dxc.changeservice.seedwork.pagination.PageResult;
 
 import java.util.UUID;
 

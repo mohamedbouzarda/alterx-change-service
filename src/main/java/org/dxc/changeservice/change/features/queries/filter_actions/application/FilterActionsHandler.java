@@ -6,7 +6,7 @@ import org.dxc.changeservice.change.features.queries.filter_actions.application.
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.in.IFilterActionsHandler;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.out.IFilterActions;
 import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
-import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
+import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
 
 /**
  * Filters actions belonging to an addressed parent Change.

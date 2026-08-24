@@ -16,10 +16,8 @@ import java.time.Instant;
  *
  */
 public record ChangeExecutionStartedMessage(
-        @NotNull(message = "Execution started event ID must not be null.")
         @NotBlank(message = "Execution started event ID must not be blank.")
         String eventId,
-        @NotNull(message = DomainConstraints.CHANGE_ID_NOT_NULL_MESSAGE)
         @NotBlank(message = DomainConstraints.CHANGE_ID_NOT_BLANK_MESSAGE)
         String changeId,
         @NotNull(message = "Execution started occurrence time must not be null.")

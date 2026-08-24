@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.features.queries.get_change_ids_by_client_c
 import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 import org.dxc.changeservice.change.features.queries.get_change_ids_by_client_campus.application.port.in.IGetChangeIdsByClientCampusHandler;
 import org.dxc.changeservice.change.features.queries.get_change_ids_by_client_campus.application.port.out.IGetChangeIdsByClientCampus;
-import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
+import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
 
 import java.util.UUID;
 

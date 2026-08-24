@@ -3,8 +3,8 @@ package org.dxc.changeservice.change.features.queries.filter_changes.application
 import org.dxc.changeservice.change.features.queries.common.projections.ChangeSummaryProjection;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeFilter;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeReadScope;
-import org.dxc.changeservice.seedwork.query.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.query.pagination.PageResult;
+import org.dxc.changeservice.seedwork.pagination.PageQuery;
+import org.dxc.changeservice.seedwork.pagination.PageResult;
 
 /**
  * Read-side port for paginated, filtered Change summaries.

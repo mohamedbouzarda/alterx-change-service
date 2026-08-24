@@ -1,6 +1,6 @@
-package org.dxc.changeservice.seedwork.query.dtos;
+package org.dxc.changeservice.seedwork.pagination.dtos;
 
-import org.dxc.changeservice.seedwork.query.pagination.PageResult;
+import org.dxc.changeservice.seedwork.pagination.PageResult;
 
 import java.util.List;
 

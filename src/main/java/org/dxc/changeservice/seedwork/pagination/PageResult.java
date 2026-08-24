@@ -1,4 +1,4 @@
-package org.dxc.changeservice.seedwork.query.pagination;
+package org.dxc.changeservice.seedwork.pagination;
 
 import java.util.List;
 import java.util.function.Function;

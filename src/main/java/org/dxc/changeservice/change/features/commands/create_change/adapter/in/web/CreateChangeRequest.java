@@ -19,18 +19,15 @@ import org.dxc.changeservice.change.domain.enums.Probability;
  *
  */
 public record CreateChangeRequest(
-        @NotNull(message = DomainConstraints.TITLE_NOT_NULL_MESSAGE)
         @NotBlank(message = DomainConstraints.TITLE_NOT_BLANK_MESSAGE)
         @Size(max = DomainConstraints.TITLE_MAX_LENGTH, message = DomainConstraints.TITLE_MAX_LENGTH_EXCEEDED_MESSAGE)
         @Pattern(regexp = DomainConstraints.TITLE_PATTERN, message = DomainConstraints.TITLE_PATTERN_UNMATCHED_MESSAGE)
         String title,
 
         @NotBlank(message = DomainConstraints.DESCRIPTION_NOT_BLANK_MESSAGE)
-        @NotNull(message = DomainConstraints.DESCRIPTION_NOT_NULL_MESSAGE)
         @Size(max = DomainConstraints.DESCRIPTION_MAX_LENGTH, message = DomainConstraints.DESCRIPTION_MAX_LENGTH_EXCEEDED_MESSAGE)
         String description,
 
-        @NotNull(message = DomainConstraints.CAMPUS_ID_NOT_NULL_MESSAGE)
         @NotBlank(message = DomainConstraints.CAMPUS_ID_NOT_BLANK_MESSAGE)
         @Size(max = DomainConstraints.CAMPUS_ID_MAX_LENGTH,
                 message = DomainConstraints.CAMPUS_ID_MAX_LENGTH_EXCEEDED_MESSAGE)

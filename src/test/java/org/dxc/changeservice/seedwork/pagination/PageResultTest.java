@@ -1,7 +1,5 @@
-package org.dxc.changeservice.seedwork.pagination.pagination;
+package org.dxc.changeservice.seedwork.pagination;
 
-import org.dxc.changeservice.seedwork.pagination.PageResult;
-import org.dxc.changeservice.seedwork.pagination.SortQuery;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

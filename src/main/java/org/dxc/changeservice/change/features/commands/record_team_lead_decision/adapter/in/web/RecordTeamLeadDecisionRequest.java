@@ -15,7 +15,6 @@ import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 public record RecordTeamLeadDecisionRequest(
         @NotNull(message = DomainConstraints.DECISION_NOT_NULL_MESSAGE)
         ReviewDecision decision,
-        @NotNull(message = DomainConstraints.JUSTIFICATION_NOT_NULL_MESSAGE)
         @NotBlank(message = DomainConstraints.JUSTIFICATION_NOT_BLANK_MESSAGE)
         String justification
 ) {

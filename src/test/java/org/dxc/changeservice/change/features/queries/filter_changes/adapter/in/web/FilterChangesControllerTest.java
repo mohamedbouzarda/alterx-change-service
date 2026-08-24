@@ -6,8 +6,8 @@ import org.dxc.changeservice.change.features.queries.filter_changes.application.
 import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeReadScope;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.port.in.IFilterChangesHandler;
 import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuthorizer;
-import org.dxc.changeservice.seedwork.query.dtos.PageResponse;
-import org.dxc.changeservice.seedwork.query.pagination.SortDirection;
+import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
+import org.dxc.changeservice.seedwork.pagination.SortDirection;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
