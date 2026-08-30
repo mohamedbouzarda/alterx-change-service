@@ -18,7 +18,7 @@ Built strictly upon **Domain-Driven Design (DDD)** and **Hexagonal Architecture 
 
 ## Table of Contents
 
-- [Business Mission & 5 Business Phases (UML 2 Activity Diagram)](#business-mission--5-business-phases-uml-2-activity-diagram)
+- [UML 2 Activity Diagram](#uml-2-activity-diagram)
 - [UML 2 Use Case Diagram](#uml-2-use-case-diagram)
 - [UML 2 State Machine Diagram](#uml-2-state-machine-diagram)
 - [Domain Model & UML 2 Class Diagram](#domain-model--uml-2-class-diagram)
@@ -29,7 +29,7 @@ Built strictly upon **Domain-Driven Design (DDD)** and **Hexagonal Architecture 
 - [Prerequisites & Local Environment Setup](#prerequisites--local-environment-setup)
 - [Configuration Reference](#configuration-reference)
 - [REST API Reference & Role Matrix](#rest-api-reference--role-matrix)
-- [Event-Driven Architecture (EDA) & Outbox Pattern](#event-driven-architecture-eda--outbox-pattern)
+- [Event-Driven Architecture (EDA) & Outbox Pattern (UML 2 Sequence Diagram)](#event-driven-architecture-eda--outbox-pattern-uml-2-sequence-diagram)
 - [Resilience, Idempotency & Distributed Jobs](#resilience-idempotency--distributed-jobs)
 - [Testing & Quality Assurance](#testing--quality-assurance)
 - [Observability, Health & Security Hardening](#observability-health--security-hardening)
@@ -37,154 +37,11 @@ Built strictly upon **Domain-Driven Design (DDD)** and **Hexagonal Architecture 
 
 ---
 
-## Business Mission & 5 Business Phases (UML 2 Activity Diagram)
+## UML 2 Activity Diagram
 
 The AlterX Change Management platform orchestrates enterprise infrastructure modifications across 5 strict business phases. The following **UML 2 Activity Diagram** models both **happy paths** and **unhappy paths** (cancellations, rejections, rework loops, auto-rejection timeouts, and emergency aborts), partitioned into swimlanes representing the responsible actors and microservices:
 
-```mermaid
-flowchart TB
-    %% Swimlanes / Partitions
-    subgraph LaneCL ["ChangeLead (change-service)"]
-        nodeStart(( ))
-        actCreate["Create Change Draft & Define Actions"]
-        decCancelDraft{"Cancel Draft\nRequested?"}
-        actCancelDraft["Cancel Change Draft"]
-        actAssign["Assign Actions to Team Leads"]
-        actStartReview["Start Team Review Phase"]
-        decGate1{"All Actions\nREADY_FOR_EXECUTION?"}
-        actReworkAction["Update Action Details or Reassign TeamLead"]
-        actCancelReview["Cancel Change During Review"]
-        actSubmitOSM["Submit to Outsourcing Review"]
-        decAllDone{"All Actions\nDONE?"}
-        actCancelExec["Emergency Cancel Execution"]
-        actComplete["Complete Change & Close Audit Trail"]
-    end
-
-    subgraph LaneTL ["TeamLeads (change-service)"]
-        forkReview["==== Fork: Parallel Action Reviews ===="]
-        actReview["Review Assigned Action"]
-        decTL{"Review Decision"}
-        actAccept["Mark Assignment APPROVED"]
-        actReject["Mark Assignment REJECTED"]
-        actRework["Flag Action for REWORK"]
-        mergeTL{" "}
-        joinReview["==== Join: Action Reviews Evaluated ===="]
-        
-        forkExec["==== Fork: Parallel Action Execution ===="]
-        actExecute["Execute Task & Mark Action DONE"]
-        joinExec["==== Join: All Actions Completed ===="]
-    end
-
-    subgraph LaneOSM ["OutSourcingManager (review-service)"]
-        actOSMReview["Review Full Change Proposal"]
-        decOSM{"Outsourcing\nDecision?"}
-        actOSMApproved["Approve Change for Scheduling"]
-        actOSMRework["Request Change Rework\n(Reopens edited actions)"]
-        actOSMRejected["Permanently Cancel Change"]
-    end
-
-    subgraph LaneCM ["ChangeManager (scheduler-service)"]
-        actSchedule["Set Implementation Start & Due Dates"]
-        decCancelSched{"Cancellation\nRequested?"}
-        actCancelSched["Cancel Scheduled Change"]
-        actConfirmSched["Publish Schedule Confirmed Event"]
-    end
-
-    subgraph LaneSYS ["System Schedulers (change-service)"]
-        actCronTimeout["48h Inactivity Timer"]
-        decTimeout{"Inactivity\n> 48h?"}
-        actAutoReject["Auto-Reject Expired Assignment"]
-        actWaitReview["Awaiting TeamLead Action"]
-        actWaitDate["Wait for Scheduled Start Date"]
-        decStartDate{"Current Time >=\nStart Date?"}
-        actTransitionExec["Transition Change to IN_PROGRESS"]
-        nodeFinalCancelledDraft(((X)))
-        nodeFinalCancelledReview(((X)))
-        nodeFinalCancelledOSM(((X)))
-        nodeFinalCancelledSched(((X)))
-        nodeFinalCancelledExec(((X)))
-        nodeFinalCompleted(((O)))
-    end
-
-    %% Flow - Phase 1: Draft & Team Review
-    nodeStart --> actCreate
-    actCreate --> decCancelDraft
-    decCancelDraft -- "[Yes: Cancel]" --> actCancelDraft
-    actCancelDraft --> nodeFinalCancelledDraft
-    decCancelDraft -- "[No: Proceed]" --> actAssign
-
-    actAssign --> actStartReview
-    actStartReview --> forkReview
-
-    forkReview --> actReview
-    forkReview --> actCronTimeout
-
-    actCronTimeout --> decTimeout
-    decTimeout -- "[Yes: Expired]" --> actAutoReject
-    decTimeout -- "[No: Active]" --> actWaitReview
-    actAutoReject --> mergeTL
-    actWaitReview --> mergeTL
-
-    actReview --> decTL
-    decTL -- "[Decision == ACCEPT]" --> actAccept
-    decTL -- "[Decision == REJECT]" --> actReject
-    decTL -- "[Decision == REQUEST_REWORK]" --> actRework
-
-    actAccept --> mergeTL
-    actReject --> mergeTL
-    actRework --> mergeTL
-
-    mergeTL --> joinReview
-    joinReview --> decGate1
-
-    decGate1 -- "[ChangeLead Cancels]" --> actCancelReview
-    actCancelReview --> nodeFinalCancelledReview
-
-    decGate1 -- "[Actions In Review or Rejected]" --> actReworkAction
-    actReworkAction --> forkReview
-
-    decGate1 -- "[All Actions Ready]" --> actSubmitOSM
-
-    %% Flow - Phase 2: Outsourcing Approval (review-service)
-    actSubmitOSM --> actOSMReview
-    actOSMReview --> decOSM
-
-    decOSM -- "[REJECTED (Unhappy Path)]" --> actOSMRejected
-    actOSMRejected --> nodeFinalCancelledOSM
-
-    decOSM -- "[REQUEST_REWORK (Unhappy Loop)]" --> actOSMRework
-    actOSMRework --> actReworkAction
-
-    decOSM -- "[APPROVED (Happy Path)]" --> actOSMApproved
-
-    %% Flow - Phase 3: Scheduling (scheduler-service)
-    actOSMApproved --> actSchedule
-    actSchedule --> decCancelSched
-
-    decCancelSched -- "[Yes: Cancel]" --> actCancelSched
-    actCancelSched --> nodeFinalCancelledSched
-
-    decCancelSched -- "[No: Confirmed]" --> actConfirmSched
-
-    %% Flow - Phase 4: Multi-Team Execution (change-service)
-    actConfirmSched --> actWaitDate
-    actWaitDate --> decStartDate
-    decStartDate -- "[No: Waiting]" --> actWaitDate
-    decStartDate -- "[Yes: Window Open]" --> actTransitionExec
-
-    actTransitionExec --> forkExec
-
-    forkExec --> actExecute
-    actExecute --> joinExec
-
-    joinExec --> decAllDone
-    decAllDone -- "[Actions Pending]" --> forkExec
-    decAllDone -- "[Emergency Stop]" --> actCancelExec
-    actCancelExec --> nodeFinalCancelledExec
-
-    decAllDone -- "[All Actions DONE]" --> actComplete
-    actComplete --> nodeFinalCompleted
-```
+![UML 2 Activity Diagram](./docs/images/uml_activity_diagram.png)
 
 ### The 5 Business Phases Summary
 
@@ -267,46 +124,46 @@ flowchart LR
     end
 
     %% Primary Actor Direct Associations (Solid Lines / Directed)
-    actorCL ――► UC_Create
-    actorCL ――► UC_ManageChange
-    actorCL ――► UC_ManageActions
-    actorCL ――► UC_AssignTL
-    actorCL ――► UC_SubmitOSM
-    actorCL ――► UC_Complete
-    actorCL ――► UC_Cancel
+    actorCL --> UC_Create
+    actorCL --> UC_ManageChange
+    actorCL --> UC_ManageActions
+    actorCL --> UC_AssignTL
+    actorCL --> UC_SubmitOSM
+    actorCL --> UC_Complete
+    actorCL --> UC_Cancel
 
-    actorTL ――► UC_ReviewAction
-    actorTL ――► UC_ExecuteAction
+    actorTL --> UC_ReviewAction
+    actorTL --> UC_ExecuteAction
 
-    %% «include» Mandatory Dependencies (Base -.->|«include»| Included)
+    %% Mandatory Dependencies (Base -.->|«include»| Included)
     UC_Create -.->|«include»| UC_CalcRisk
     UC_SubmitOSM -.->|«include»| UC_VerifyReady
     UC_Complete -.->|«include»| UC_VerifyDone
 
-    %% «extend» Optional Dependencies (Extension -.->|«extend»| Base)
+    %% Optional Dependencies (Extension -.->|«extend»| Base)
     UC_Attachments -.->|«extend»| UC_Create
     UC_RemindTL -.->|«extend»| UC_ManageChange
     UC_RestoreChange -.->|«extend»| UC_ManageChange
 
-    %% Use Case Generalization / Inheritance (Child --|> Parent)
-    UC_ApproveReview --|> UC_ReviewAction
-    UC_RejectReview --|> UC_ReviewAction
-    UC_ReworkReview --|> UC_ReviewAction
+    %% Use Case Generalization / Inheritance (Child -.->|«inherits»| Parent)
+    UC_ApproveReview -.->|«inherits»| UC_ReviewAction
+    UC_RejectReview -.->|«inherits»| UC_ReviewAction
+    UC_ReworkReview -.->|«inherits»| UC_ReviewAction
 
     %% Secondary Actor Associations & Service Handoffs
-    UC_SubmitOSM ――► actorReviewService
-    actorReviewService ――► UC_RecordOSM
+    UC_SubmitOSM --> actorReviewService
+    actorReviewService --> UC_RecordOSM
 
-    UC_RecordOSM ――► actorSchedulerService
-    actorSchedulerService ――► UC_ScheduleChange
-    actorSchedulerService ――► UC_StartExec
+    UC_RecordOSM --> actorSchedulerService
+    actorSchedulerService --> UC_ScheduleChange
+    actorSchedulerService --> UC_StartExec
 
-    actorSystemScheduler ――► UC_AutoReject
-    actorSystemScheduler ――► UC_OutboxRelay
-    actorSystemScheduler ――► UC_RetentionPurge
+    actorSystemScheduler --> UC_AutoReject
+    actorSystemScheduler --> UC_OutboxRelay
+    actorSystemScheduler --> UC_RetentionPurge
 
-    UC_OutboxRelay ――► actorNotificationService
-    UC_Complete ――► actorIncidentService
+    UC_OutboxRelay --> actorNotificationService
+    UC_Complete --> actorIncidentService
 ```
 
 ---
@@ -877,18 +734,70 @@ All endpoints require a valid Keycloak Bearer JWT unless public docs are explici
 
 ---
 
-## Event-Driven Architecture (EDA) & Outbox Pattern
+## Event-Driven Architecture (EDA) & Outbox Pattern (UML 2 Sequence Diagram)
 
-The service uses a **Transactional Outbox Pattern** to ensure zero message loss without distributed two-phase commit transactions:
+The service implements the **Transactional Outbox Pattern** to ensure guaranteed, at-least-once message delivery to Apache Kafka without two-phase commit overhead. The following **UML 2 Sequence Diagram** details the transactional write, asynchronous relay via ShedLock, and idempotent downstream consumption:
 
-```text
-HTTP Request ──► [ Command Handler ] ──► [ Write Aggregate & Outbox Table ] (Atomic DB Commit)
-                                                              │
-   ┌──────────────────────────────────────────────────────────┘
-   ▼
-[ Outbox Relay Job (ShedLock) ] ──► Read Unpublished Events ──► Kafka Producer ──► [ Apache Kafka ]
-   │
-   └─► Mark Event as Published
+```mermaid
+sequenceDiagram
+    autonumber
+    actor CL as ChangeLead
+    participant Ctrl as ChangeController (REST Adapter)
+    participant Handler as CommandHandler (Application)
+    participant Change as Change (Aggregate Root)
+    participant DB as PostgreSQL (Aggregate + Outbox)
+    participant Job as OutboxPublisherJob (ShedLock)
+    participant Kafka as Apache Kafka Broker
+    participant Consumer as NotificationService Consumer
+
+    %% Phase 1: Atomic Command & Outbox Persistence
+    Note over CL,DB: Phase 1: Transactional Command Execution & Outbox Write
+    CL ->>+ Ctrl: POST /api/v1/changes/{id}/team-review
+    Ctrl ->>+ Handler: handle(StartTeamReviewCommand)
+    Handler ->>+ Change: startTeamReview()
+    Change ->> Change: validateActionsReady()
+    Change ->> Change: raiseDomainEvents(ChangeSubmittedToReviewEvent)
+    Change -->>- Handler: Aggregate Updated
+    
+    Handler ->>+ DB: BEGIN TRANSACTION
+    Handler ->> DB: UPDATE changes SET status = 'TEAM_REVIEW'
+    Handler ->> DB: INSERT INTO outbox_events (event_id, event_type, payload, status = 'UNPUBLISHED')
+    DB -->>- Handler: COMMIT TRANSACTION (Atomic)
+    Handler -->>- Ctrl: Command Result
+    Ctrl -->>- CL: 200 OK (Change in TEAM_REVIEW)
+
+    %% Phase 2: Asynchronous Outbox Publishing via Distributed Lock
+    Note over Job,Kafka: Phase 2: Outbox Event Polling & Reliable Kafka Publishing
+    loop Every 5 Seconds (Distributed Cron with ShedLock)
+        Job ->>+ DB: SELECT * FROM outbox_events WHERE status = 'UNPUBLISHED' FOR UPDATE SKIP LOCKED
+        DB -->>- Job: List<OutboxEvent> (Unpublished batch)
+        
+        loop For Each Outbox Record
+            Job ->>+ Kafka: Producer.send(topic, partitionKey, payload)
+            alt Kafka Broker Ack Received
+                Kafka -->> Job: RecordMetadata (Offset & Partition)
+                Job ->> DB: UPDATE outbox_events SET status = 'PUBLISHED', published_at = NOW()
+            else Kafka Broker Timeout / Failure
+                Kafka -->>- Job: RetriableException / Error
+                Job ->> Job: Exponential Backoff & Retry on Next Poll
+            end
+        end
+    end
+
+    %% Phase 3: Idempotent Downstream Consumption
+    Note over Kafka,Consumer: Phase 3: Downstream Idempotent Event Consumption
+    Kafka ->>+ Consumer: Consume IntegrationEvent (EventId, Payload)
+    opt Idempotent Deduplication Check
+        Consumer ->>+ DB: INSERT INTO idempotent_consumers (event_id, consumer_group)
+        alt Duplicate Event (Unique Constraint Violation)
+            DB -->> Consumer: DuplicateKeyException
+            Consumer ->> Consumer: Skip Execution & Acknowledge Message
+        else First-Time Event
+            DB -->>- Consumer: Insert Successful
+            Consumer ->> Consumer: Process Notification & Send Emails
+        end
+    end
+    Consumer -->>- Kafka: Acknowledge Message Offset
 ```
 
 ### Produced Kafka Topics

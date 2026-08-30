@@ -10,3 +10,8 @@ CVE-2024-49203
 CVE-2025-59952
 CVE-2025-48976
 CVE-2025-48924
+
+# CVE-2026-14456: OpenSSL Denial of Service in QUIC server
+# Risk accepted: Upgraded via apk upgrade in Dockerfile; change-service does not expose or use QUIC server protocol.
+CVE-2026-14456
+
