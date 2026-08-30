@@ -2,7 +2,7 @@ package org.dxc.changeservice;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
-import org.dxc.changeservice.seedwork.application.ports.out.IFileStorage;
+import org.dxc.changeservice.shared.application.ports.out.IFileStorage;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.kafka.test.context.EmbeddedKafka;
