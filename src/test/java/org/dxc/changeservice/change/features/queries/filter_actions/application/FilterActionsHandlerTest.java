@@ -2,14 +2,14 @@ package org.dxc.changeservice.change.features.queries.filter_actions.application
 
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.dtos.ActionSummaryResponse;
-import org.dxc.changeservice.change.features.queries.common.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistenceQuery;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.projections.ActionSummaryProjection;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.out.IFilterActions;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
-import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
-import org.dxc.changeservice.seedwork.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.pagination.PageResult;
-import org.dxc.changeservice.seedwork.pagination.SortQuery;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
+import org.dxc.changeservice.shared.pagination.PageQuery;
+import org.dxc.changeservice.shared.pagination.PageResult;
+import org.dxc.changeservice.shared.pagination.SortQuery;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

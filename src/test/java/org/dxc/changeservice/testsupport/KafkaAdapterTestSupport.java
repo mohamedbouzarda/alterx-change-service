@@ -1,6 +1,6 @@
 package org.dxc.changeservice.testsupport;
 
-import org.dxc.changeservice.config.KafkaConfig;
+import org.dxc.changeservice.platform.config.KafkaConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.kafka.annotation.EnableKafka;

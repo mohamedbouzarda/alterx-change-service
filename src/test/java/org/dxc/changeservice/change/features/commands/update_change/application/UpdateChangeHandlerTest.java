@@ -7,9 +7,9 @@ import org.dxc.changeservice.change.domain.enums.RiskLevel;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
-import org.dxc.changeservice.seedwork.application.exceptions.ForbiddenResourceAccessException;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
-import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
+import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -79,5 +79,65 @@ class UpdateChangeHandlerTest {
                 change.getId(), OTHER_CHANGE_LEAD_ID, "Updated title", null, null, null, null)))
                 .isInstanceOf(ForbiddenResourceAccessException.class);
         verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_all_optional_fields_null_when_update_change_then_no_fields_are_modified() {
+        Change change = draftChange();
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+
+        handler.handle(new UpdateChangeCommand(
+                change.getId(), CHANGE_LEAD_ID, null, null, null, null, null));
+
+        verify(changeRepository).save(change);
+        verify(eventPublisher).publishAll(anyList());
+    }
+
+    @Test
+    void given_only_probability_provided_when_update_change_then_probability_updated_with_existing_impact() {
+        Change change = draftChange();
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+
+        handler.handle(new UpdateChangeCommand(
+                change.getId(), CHANGE_LEAD_ID, null, null, null, Probability.VERY_LIKELY, null));
+
+        assertThat(change.getProbability()).isEqualTo(Probability.VERY_LIKELY);
+        verify(changeRepository).save(change);
+    }
+
+    @Test
+    void given_only_impact_level_provided_when_update_change_then_impact_updated_with_existing_probability() {
+        Change change = draftChange();
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+
+        handler.handle(new UpdateChangeCommand(
+                change.getId(), CHANGE_LEAD_ID, null, null, null, null, ImpactLevel.CATASTROPHIC));
+
+        assertThat(change.getImpactLevel()).isEqualTo(ImpactLevel.CATASTROPHIC);
+        verify(changeRepository).save(change);
+    }
+
+    @Test
+    void given_only_description_provided_when_update_change_then_description_is_updated() {
+        Change change = draftChange();
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+
+        handler.handle(new UpdateChangeCommand(
+                change.getId(), CHANGE_LEAD_ID, null, "Brand new description", null, null, null));
+
+        assertThat(change.getDescription().asString()).isEqualTo("Brand new description");
+        verify(changeRepository).save(change);
+    }
+
+    @Test
+    void given_only_client_campus_provided_when_update_change_then_client_campus_is_updated() {
+        Change change = draftChange();
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+
+        handler.handle(new UpdateChangeCommand(
+                change.getId(), CHANGE_LEAD_ID, null, null, "campus-99", null, null));
+
+        assertThat(change.getClientCampusId()).isEqualTo(CampusId.of("campus-99"));
+        verify(changeRepository).save(change);
     }
 }

@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.features.commands.record_outsourcing_manage
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.features.commands.record_outsourcing_manager_decision.application.RecordOutsourcingManagerDecisionCommand;
 import org.dxc.changeservice.change.features.commands.record_outsourcing_manager_decision.application.port.in.IRecordOutsourcingManagerDecisionHandler;
-import org.dxc.changeservice.idempotency.features.commands.try_mark_as_processed.adapter.in.IdempotentConsumer;
+import org.dxc.changeservice.platform.idempotency.features.commands.try_mark_as_processed.adapter.in.IdempotentConsumer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

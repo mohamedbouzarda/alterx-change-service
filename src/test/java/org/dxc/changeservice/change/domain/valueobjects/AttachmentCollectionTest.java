@@ -2,8 +2,8 @@ package org.dxc.changeservice.change.domain.valueobjects;
 
 import org.dxc.changeservice.change.domain.entities.Attachment;
 import org.dxc.changeservice.change.domain.exceptions.MaxAttachmentsExceededException;
-import org.dxc.changeservice.seedwork.domain.exceptions.DuplicateEntityException;
-import org.dxc.changeservice.seedwork.domain.exceptions.InvalidValueObjectException;
+import org.dxc.changeservice.shared.domain.exceptions.DuplicateEntityException;
+import org.dxc.changeservice.shared.domain.exceptions.InvalidValueObjectException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

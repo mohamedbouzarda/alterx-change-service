@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.domain.valueobjects;
 import org.dxc.changeservice.change.domain.entities.ReviewAssignment;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.exceptions.InvalidAssignmentStateException;
-import org.dxc.changeservice.seedwork.domain.exceptions.DuplicateEntityException;
+import org.dxc.changeservice.shared.domain.exceptions.DuplicateEntityException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -173,5 +173,47 @@ class ReviewAssignmentCollectionTest {
         assertThatThrownBy(() -> collection.add(replacement))
                 .isInstanceOf(InvalidAssignmentStateException.class)
                 .hasMessageContaining("does not belong to this Action");
+    }
+
+    @Test
+    void given_null_list_when_reconstituted_then_invalid_value_object_is_thrown() {
+        assertThatThrownBy(() -> ReviewAssignmentCollection.of(null))
+                .isInstanceOf(org.dxc.changeservice.shared.domain.exceptions.InvalidValueObjectException.class);
+    }
+
+    @Test
+    void given_null_assignment_when_added_then_invalid_value_object_is_thrown() {
+        ReviewAssignmentCollection collection = ReviewAssignmentCollection.empty();
+        assertThatThrownBy(() -> collection.add(null))
+                .isInstanceOf(org.dxc.changeservice.shared.domain.exceptions.InvalidValueObjectException.class);
+    }
+
+    @Test
+    void given_reconstituted_assignment_with_unknown_previous_id_then_invalid_assignment_state_is_thrown() {
+        ReviewAssignment invalid = ReviewAssignment.reconstitute(
+                UUID.randomUUID(), TeamLeadId.of("team-lead-1"), REVIEWED_AT,
+                PreviousAssignmentId.of(UUID.randomUUID()), null, null, null);
+
+        assertThatThrownBy(() -> ReviewAssignmentCollection.of(List.of(invalid)))
+                .isInstanceOf(InvalidAssignmentStateException.class)
+                .hasMessageContaining("does not belong to this Action");
+    }
+
+    @Test
+    void given_reconstituted_assignments_with_two_replacements_for_same_id_then_duplicate_entity_is_thrown() {
+        UUID originalId = UUID.randomUUID();
+        ReviewAssignment original = ReviewAssignment.reconstitute(
+                originalId, TeamLeadId.of("team-lead-1"), REVIEWED_AT, null,
+                ReviewDecision.REJECTED, REVIEWED_AT, "Rejected");
+        ReviewAssignment r1 = ReviewAssignment.reconstitute(
+                UUID.randomUUID(), TeamLeadId.of("team-lead-2"), REVIEWED_AT,
+                PreviousAssignmentId.of(originalId), null, null, null);
+        ReviewAssignment r2 = ReviewAssignment.reconstitute(
+                UUID.randomUUID(), TeamLeadId.of("team-lead-3"), REVIEWED_AT,
+                PreviousAssignmentId.of(originalId), null, null, null);
+
+        assertThatThrownBy(() -> ReviewAssignmentCollection.of(List.of(original, r1, r2)))
+                .isInstanceOf(DuplicateEntityException.class)
+                .hasMessageContaining("has more than one replacement");
     }
 }

@@ -2,13 +2,13 @@ package org.dxc.changeservice.change.features.queries.filter_changes.application
 
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
-import org.dxc.changeservice.change.features.queries.common.dtos.ChangeSummaryResponse;
-import org.dxc.changeservice.change.features.queries.common.projections.ChangeSummaryProjection;
+import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeSummaryResponse;
+import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeSummaryProjection;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.port.out.IFilterChanges;
-import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
-import org.dxc.changeservice.seedwork.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.pagination.PageResult;
-import org.dxc.changeservice.seedwork.pagination.SortQuery;
+import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
+import org.dxc.changeservice.shared.pagination.PageQuery;
+import org.dxc.changeservice.shared.pagination.PageResult;
+import org.dxc.changeservice.shared.pagination.SortQuery;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

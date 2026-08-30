@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.features.commands.record_outsourcing_manage
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.events.OutsourcingManagerDecisionRecordedEvent;
 import org.dxc.changeservice.change.domain.valueobjects.CampusId;
-import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
+import org.dxc.changeservice.platform.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

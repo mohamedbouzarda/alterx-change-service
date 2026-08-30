@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.features.queries.get_change_ids_by_client_c
 
 import org.dxc.changeservice.change.features.queries.get_change_ids_by_client_campus.application.GetChangeIdsByClientCampusQuery;
 import org.dxc.changeservice.change.features.queries.get_change_ids_by_client_campus.application.port.in.IGetChangeIdsByClientCampusHandler;
-import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
+import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

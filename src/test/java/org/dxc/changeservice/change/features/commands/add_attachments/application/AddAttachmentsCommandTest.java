@@ -23,6 +23,9 @@ class AddAttachmentsCommandTest {
         assertThat(first)
                 .isEqualTo(second)
                 .hasSameHashCodeAs(second);
+        assertThat(first.equals(first)).isTrue();
+        assertThat(first.equals(null)).isFalse();
+        assertThat(first.equals("string")).isFalse();
     }
 
     @Test
@@ -72,6 +75,7 @@ class AddAttachmentsCommandTest {
         assertThat(item)
                 .isEqualTo(sameItem)
                 .isNotEqualTo(differentItem);
+        assertThat(item.toString()).contains("fileContentLength=0");
     }
 
     @Test
@@ -80,7 +84,14 @@ class AddAttachmentsCommandTest {
                 new AddAttachmentsCommand.AttachmentItem("plan", "pdf", new byte[]{1});
         AddAttachmentsCommand.AttachmentItem second =
                 new AddAttachmentsCommand.AttachmentItem("plan", "pdf", new byte[]{2});
+        AddAttachmentsCommand.AttachmentItem diffName =
+                new AddAttachmentsCommand.AttachmentItem("plan-2", "pdf", new byte[]{1});
+        AddAttachmentsCommand.AttachmentItem diffExt =
+                new AddAttachmentsCommand.AttachmentItem("plan", "png", new byte[]{1});
 
         assertThat(first).isNotEqualTo(second);
+        assertThat(first).isNotEqualTo(diffName);
+        assertThat(first).isNotEqualTo(diffExt);
+        assertThat(first.toString()).contains("fileContentLength=1");
     }
 }

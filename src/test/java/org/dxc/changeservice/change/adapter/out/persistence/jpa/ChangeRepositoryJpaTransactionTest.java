@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.adapter.out.persistence.jpa;
 
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories.IChangeJpaRepository;
-import org.dxc.changeservice.config.AuditingConfig;
+import org.dxc.changeservice.platform.config.AuditingConfig;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
 import org.dxc.changeservice.change.features.FeatureTestFixtures;

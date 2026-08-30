@@ -1,11 +1,11 @@
 package org.dxc.changeservice.testsupport;
 
-import org.dxc.changeservice.config.SecurityConfig;
-import org.dxc.changeservice.config.ApiVersioningConfig;
-import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.GlobalExceptionHandler;
-import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.SecurityAccessDeniedHandler;
-import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.SecurityAuthenticationEntryPoint;
-import org.dxc.changeservice.seedwork.adapter.in.web.utils.KeycloakRoleConverter;
+import org.dxc.changeservice.platform.config.SecurityConfig;
+import org.dxc.changeservice.platform.config.ApiVersioningConfig;
+import org.dxc.changeservice.shared.adapter.in.web.exceptions.GlobalExceptionHandler;
+import org.dxc.changeservice.shared.adapter.in.web.exceptions.SecurityAccessDeniedHandler;
+import org.dxc.changeservice.shared.adapter.in.web.exceptions.SecurityAuthenticationEntryPoint;
+import org.dxc.changeservice.shared.adapter.in.web.utils.KeycloakRoleConverter;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;

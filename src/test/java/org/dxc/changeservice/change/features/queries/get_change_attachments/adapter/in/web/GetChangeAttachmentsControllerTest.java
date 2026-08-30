@@ -4,7 +4,7 @@ import org.dxc.changeservice.change.features.queries.get_change_attachments.appl
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.GetChangeAttachmentsQuery;
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.port.in.IGetChangeAttachmentsHandler;
 import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuthorizer;
-import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
+import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

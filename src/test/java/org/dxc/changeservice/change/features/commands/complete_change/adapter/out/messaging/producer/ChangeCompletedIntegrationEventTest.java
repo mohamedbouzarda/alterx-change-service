@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.features.commands.complete_change.adapter.o
 
 import org.dxc.changeservice.change.domain.events.ChangeCompletedEvent;
 import org.dxc.changeservice.change.domain.valueobjects.CampusId;
-import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
+import org.dxc.changeservice.platform.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

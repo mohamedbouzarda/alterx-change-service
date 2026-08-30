@@ -1,8 +1,8 @@
 package org.dxc.changeservice.change.domain.valueobjects;
 
 import org.dxc.changeservice.change.domain.policy.DomainConstraints;
-import org.dxc.changeservice.seedwork.domain.exceptions.IllegalValueObjectStateException;
-import org.dxc.changeservice.seedwork.domain.exceptions.InvalidValueObjectException;
+import org.dxc.changeservice.shared.domain.exceptions.IllegalValueObjectStateException;
+import org.dxc.changeservice.shared.domain.exceptions.InvalidValueObjectException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.features.queries.get_change_by_id.adapter.i
 
 import org.dxc.changeservice.change.features.queries.get_change_by_id.application.GetChangeByIdQuery;
 import org.dxc.changeservice.change.features.queries.get_change_by_id.application.port.in.IGetChangeByIdHandler;
-import org.dxc.changeservice.change.features.queries.common.dtos.ChangeDetailResponse;
+import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse;
 import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuthorizer;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;

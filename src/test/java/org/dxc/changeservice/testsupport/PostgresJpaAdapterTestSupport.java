@@ -55,13 +55,11 @@ public abstract class PostgresJpaAdapterTestSupport {
     @EnableAutoConfiguration
     @EntityScan(basePackages = {
             "org.dxc.changeservice.change.adapter.out.persistence.jpa.entities",
-            "org.dxc.changeservice.idempotency.adapter.out.persistence.jpa.entities",
-            "org.dxc.changeservice.outbox.adapter.out.persistence.jpa.entities"
+            "org.dxc.changeservice.platform.outbox.adapter.out.persistence.jpa.entities"
     })
     @EnableJpaRepositories(basePackages = {
             "org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories",
-            "org.dxc.changeservice.idempotency.adapter.out.persistence.jpa.repository",
-            "org.dxc.changeservice.outbox.adapter.out.persistence.jpa.repository"
+            "org.dxc.changeservice.platform.outbox.adapter.out.persistence.jpa.repository"
     })
     static class JpaAdapterTestConfiguration {
     }

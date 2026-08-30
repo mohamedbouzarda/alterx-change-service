@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.adapter.in.web.security;
 
 import org.dxc.changeservice.change.features.queries.get_change_by_id.application.port.in.IGetChangeByIdHandler;
-import org.dxc.changeservice.change.features.queries.common.ports.out.IChangeTeamLeadAssignmentQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeTeamLeadAssignmentQuery;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -112,6 +112,53 @@ class ChangeReadAccessAuthorizerTest {
                 "client-campus-1",
                 "owner-campus-1"
         )).isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void given_caller_without_any_matching_roles_when_read_scope_is_created_then_authorization_denied_is_thrown() {
+        assertThatThrownBy(() -> authorizer().readScope(
+                jwt("random-user", "campus-1"), authentication("INCIDENT_MANAGER")))
+                .isInstanceOf(AuthorizationDeniedException.class)
+                .hasMessageContaining("not allowed to read this change");
+    }
+
+    @Test
+    void given_outsourcing_manager_with_blank_campus_id_when_read_scope_is_created_then_client_campus_read_is_disabled() {
+        assertThatThrownBy(() -> authorizer().readScope(
+                jwt("manager-1", "   "), authentication("OUTSOURCING_MANAGER")))
+                .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void given_change_manager_with_null_campus_id_when_read_scope_is_created_then_owner_campus_read_is_disabled() {
+        assertThatThrownBy(() -> authorizer().readScope(
+                jwt("manager-1", null), authentication("CHANGE_MANAGER")))
+                .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
+    void given_change_id_when_authorize_change_id_invoked_then_change_is_fetched_and_authorized() {
+        UUID changeId = UUID.randomUUID();
+        org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse detail =
+                new org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse(
+                        changeId, "CHG-001", "Title", "Desc", "client-1", "owner-1",
+                        "DRAFT", "POSSIBLE", "MINOR", 3, "LOW", "lead-1",
+                        Instant.now(), 0, 0);
+
+        when(getChangeByIdHandler.handle(org.mockito.ArgumentMatchers.any())).thenReturn(detail);
+
+        assertThatCode(() -> authorizer().authorizeChangeId(
+                jwt("lead-1", null),
+                authentication("CHANGE_LEAD"),
+                changeId
+        )).doesNotThrowAnyException();
+    }
+
+    @Test
+    void given_null_authentication_when_read_scope_is_created_then_authorization_denied_is_thrown() {
+        assertThatThrownBy(() -> authorizer().readScope(
+                jwt("user-1", "campus-1"), null))
+                .isInstanceOf(AuthorizationDeniedException.class);
     }
 
     private ChangeReadAccessAuthorizer authorizer() {

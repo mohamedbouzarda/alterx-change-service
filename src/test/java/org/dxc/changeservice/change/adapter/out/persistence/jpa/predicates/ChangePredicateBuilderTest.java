@@ -36,6 +36,8 @@ class ChangePredicateBuilderTest {
                 .probability(Probability.LIKELY)
                 .impactLevel(ImpactLevel.MODERATE)
                 .changeLeadId("lead-1")
+                .clientCampusId("campus-1")
+                .ownerCampusId("owner-campus-1")
                 .titleContains(" database ")
                 .descriptionContains(" migration ")
                 .createdAfter(START)
@@ -49,6 +51,8 @@ class ChangePredicateBuilderTest {
                 .contains("IN_PROGRESS")
                 .contains("HIGH")
                 .contains("lead-1")
+                .contains("campus-1")
+                .contains("owner-campus-1")
                 .contains("database")
                 .contains("migration");
     }
@@ -57,6 +61,8 @@ class ChangePredicateBuilderTest {
     void given_blank_text_filters_when_predicate_is_built_then_text_conditions_are_skipped() {
         ChangeFilter filter = ChangeFilter.builder()
                 .changeLeadId(" ")
+                .clientCampusId(" ")
+                .ownerCampusId(" ")
                 .titleContains(" ")
                 .descriptionContains(" ")
                 .status(ChangeStatus.DRAFT)
@@ -68,6 +74,8 @@ class ChangePredicateBuilderTest {
         assertThat(predicate.toString())
                 .contains("DRAFT")
                 .doesNotContain("changeLeadId")
+                .doesNotContain("clientCampusId")
+                .doesNotContain("ownerCampusId")
                 .doesNotContain("title")
                 .doesNotContain("description");
     }
@@ -81,5 +89,26 @@ class ChangePredicateBuilderTest {
 
         assertThat(predicate).isNotNull();
         assertThat(predicate.toString()).contains("exists");
+    }
+
+    @Test
+    void given_campus_and_own_scopes_when_predicate_is_built_then_matching_visibility_predicates_are_applied() {
+        ChangeReadScope ownScope = new ChangeReadScope(
+                "lead-1", null, true, false, false, false, false);
+        Predicate ownPredicate = ChangePredicateBuilder.from(ChangeFilter.empty(), ownScope);
+        assertThat(ownPredicate).isNotNull();
+        assertThat(ownPredicate.toString()).contains("lead-1");
+
+        ChangeReadScope clientCampusScope = new ChangeReadScope(
+                "lead-1", "campus-10", false, true, false, false, false);
+        Predicate clientPredicate = ChangePredicateBuilder.from(ChangeFilter.empty(), clientCampusScope);
+        assertThat(clientPredicate).isNotNull();
+        assertThat(clientPredicate.toString()).contains("campus-10");
+
+        ChangeReadScope ownerCampusScope = new ChangeReadScope(
+                "lead-1", "campus-20", false, false, true, false, false);
+        Predicate ownerPredicate = ChangePredicateBuilder.from(ChangeFilter.empty(), ownerCampusScope);
+        assertThat(ownerPredicate).isNotNull();
+        assertThat(ownerPredicate.toString()).contains("campus-20");
     }
 }

@@ -1,6 +1,6 @@
 package org.dxc.changeservice.change.features.versioning.adapter.in.web;
 
-import org.dxc.changeservice.config.ApiVersioningConfig;
+import org.dxc.changeservice.platform.config.ApiVersioningConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

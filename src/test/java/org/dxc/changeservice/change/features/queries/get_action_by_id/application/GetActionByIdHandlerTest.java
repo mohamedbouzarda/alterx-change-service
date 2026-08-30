@@ -4,7 +4,7 @@ import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.features.queries.get_action_by_id.application.dtos.ActionDetailResponse;
 import org.dxc.changeservice.change.features.queries.get_action_by_id.application.port.out.IActionDetailQuery;
 import org.dxc.changeservice.change.features.queries.get_action_by_id.application.projections.ActionDetailProjection;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -2,8 +2,9 @@ package org.dxc.changeservice.change.features.queries.get_change_ids_by_client_c
 
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
 import org.dxc.changeservice.change.domain.valueobjects.CampusId;
-import org.dxc.changeservice.seedwork.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.pagination.PageResult;
+import org.dxc.changeservice.shared.pagination.PageQuery;
+import org.dxc.changeservice.shared.pagination.PageResult;
+import org.dxc.changeservice.shared.pagination.SortQuery;
 import org.dxc.changeservice.testsupport.PostgresJpaAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,15 @@ class GetChangeIdsByClientCampusJpaTest extends PostgresJpaAdapterTestSupport {
 
         assertThat(result.content()).containsExactly(newestMatchingId, olderMatchingId);
         assertThat(result.totalElements()).isEqualTo(2);
-        assertThat(result.sorts()).extracting(sort -> sort.field()).containsExactly("createdAt", "id");
+        assertThat(result.sorts()).extracting(SortQuery::field).containsExactly("createdAt", "id");
+    }
+
+    @Test
+    void given_no_changes_for_client_campus_when_ids_are_requested_then_empty_page_result_is_returned() {
+        PageResult<UUID> result = adapter.findActiveIdsByClientCampusId(
+                CampusId.of("campus-empty"), PageQuery.of(0, 100));
+
+        assertThat(result.content()).isEmpty();
+        assertThat(result.totalElements()).isZero();
     }
 }

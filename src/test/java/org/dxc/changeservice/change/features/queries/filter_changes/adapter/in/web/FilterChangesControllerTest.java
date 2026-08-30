@@ -1,13 +1,13 @@
 package org.dxc.changeservice.change.features.queries.filter_changes.adapter.in.web;
 
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
-import org.dxc.changeservice.change.features.queries.common.dtos.ChangeSummaryResponse;
+import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeSummaryResponse;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.FilterChangesQuery;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeReadScope;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.port.in.IFilterChangesHandler;
 import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuthorizer;
-import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
-import org.dxc.changeservice.seedwork.pagination.SortDirection;
+import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
+import org.dxc.changeservice.shared.pagination.SortDirection;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

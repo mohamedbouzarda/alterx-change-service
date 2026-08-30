@@ -10,7 +10,7 @@ import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.change.features.FeatureTestFixtures;
-import org.dxc.changeservice.config.AuditingConfig;
+import org.dxc.changeservice.platform.config.AuditingConfig;
 import org.dxc.changeservice.testsupport.PostgresJpaAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

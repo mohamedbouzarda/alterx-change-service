@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.features.queries.get_change_attachments.adapter.out.persistence.jpa;
 
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
-import org.dxc.changeservice.seedwork.pagination.PageQuery;
+import org.dxc.changeservice.shared.pagination.PageQuery;
 import org.dxc.changeservice.testsupport.PostgresJpaAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

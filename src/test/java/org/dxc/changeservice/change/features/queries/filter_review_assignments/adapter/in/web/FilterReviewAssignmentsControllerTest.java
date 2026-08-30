@@ -5,7 +5,7 @@ import org.dxc.changeservice.change.features.queries.filter_review_assignments.a
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.FilterReviewAssignmentsQuery;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.port.in.IFilterReviewAssignmentsHandler;
 import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuthorizer;
-import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
+import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

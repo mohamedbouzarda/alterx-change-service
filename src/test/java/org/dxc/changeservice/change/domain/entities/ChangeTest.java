@@ -17,10 +17,10 @@ import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
 import org.dxc.changeservice.change.domain.valueobjects.RollbackPlan;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
-import org.dxc.changeservice.seedwork.domain.events.IDomainEvent;
-import org.dxc.changeservice.seedwork.domain.exceptions.DuplicateEntityException;
-import org.dxc.changeservice.seedwork.domain.exceptions.EntityNotFoundException;
-import org.dxc.changeservice.seedwork.domain.exceptions.InvalidEntityStateTransitionException;
+import org.dxc.changeservice.shared.domain.events.IDomainEvent;
+import org.dxc.changeservice.shared.domain.exceptions.DuplicateEntityException;
+import org.dxc.changeservice.shared.domain.exceptions.EntityNotFoundException;
+import org.dxc.changeservice.shared.domain.exceptions.InvalidEntityStateTransitionException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

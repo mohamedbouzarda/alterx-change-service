@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.features.queries.get_change_by_key.adapter.
 
 import org.dxc.changeservice.change.features.queries.get_change_by_key.application.GetChangeByKeyQuery;
 import org.dxc.changeservice.change.features.queries.get_change_by_key.application.port.in.IGetChangeByKeyHandler;
-import org.dxc.changeservice.change.features.queries.common.dtos.ChangeDetailResponse;
+import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse;
 import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuthorizer;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;

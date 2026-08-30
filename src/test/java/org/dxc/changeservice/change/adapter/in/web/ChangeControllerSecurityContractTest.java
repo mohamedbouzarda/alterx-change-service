@@ -29,6 +29,7 @@ import org.dxc.changeservice.change.features.queries.get_change_attachments.adap
 import org.dxc.changeservice.change.features.queries.get_change_by_id.adapter.in.web.GetChangeByIdController;
 import org.dxc.changeservice.change.features.queries.get_change_by_key.adapter.in.web.GetChangeByKeyController;
 import org.dxc.changeservice.change.features.queries.get_change_ids_by_client_campus.adapter.in.web.GetChangeIdsByClientCampusController;
+import org.dxc.changeservice.change.features.queries.get_change_ids_by_owner_campus.adapter.in.web.GetChangeIdsByOwnerCampusController;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.bind.annotation.RestController;
@@ -79,12 +80,13 @@ class ChangeControllerSecurityContractTest {
             Map.entry(GetChangeAttachmentsController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "OUTSOURCING_MANAGER", "CHANGE_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER")),
             Map.entry(GetActionByIdController.class, Set.of("CHANGE_LEAD", "TEAM_LEAD", "OUTSOURCING_MANAGER", "CHANGE_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER")),
             Map.entry(ChangeExistenceController.class, Set.of("CHANGE_SERVICE_INTERNAL_CALLER")),
-            Map.entry(GetChangeIdsByClientCampusController.class, Set.of("CHANGE_SERVICE_INTERNAL_CALLER"))
+            Map.entry(GetChangeIdsByClientCampusController.class, Set.of("CHANGE_SERVICE_INTERNAL_CALLER")),
+            Map.entry(GetChangeIdsByOwnerCampusController.class, Set.of("CHANGE_SERVICE_INTERNAL_CALLER"))
     );
 
     @Test
     void given_change_rest_controllers_when_security_contract_is_checked_then_each_controller_has_expected_roles() {
-        assertThat(EXPECTED_ROLES_BY_CONTROLLER).hasSize(28);
+        assertThat(EXPECTED_ROLES_BY_CONTROLLER).hasSize(29);
 
         EXPECTED_ROLES_BY_CONTROLLER.forEach((controller, expectedRoles) -> {
             assertThat(controller.getAnnotation(RestController.class))

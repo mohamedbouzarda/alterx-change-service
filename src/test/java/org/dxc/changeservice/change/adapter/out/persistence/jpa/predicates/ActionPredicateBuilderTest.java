@@ -66,4 +66,19 @@ class ActionPredicateBuilderTest {
         assertThat(predicate.toString())
                 .contains("!exists");
     }
+
+    @Test
+    void given_blank_string_filters_when_predicate_is_built_then_text_filters_are_ignored() {
+        ActionFilter filter = ActionFilter.builder()
+                .titleContains("   ")
+                .descriptionContains("   ")
+                .build();
+
+        Predicate predicate = ActionPredicateBuilder.from(UUID.randomUUID(), filter);
+
+        assertThat(predicate).isNotNull();
+        assertThat(predicate.toString())
+                .doesNotContain("title")
+                .doesNotContain("description");
+    }
 }

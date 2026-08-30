@@ -114,4 +114,76 @@ class ChangeDomainReconstitutorTest {
                 assertThat(attachment.getFilename()).isEqualTo("release-plan.pdf"));
         assertThat(domain.pullDomainEvents()).isEmpty();
     }
+
+    @Test
+    void given_minimal_change_jpa_when_mapped_to_domain_then_defaults_and_empty_collections_are_used() {
+        UUID changeId = UUID.randomUUID();
+        Instant createdAt = Instant.parse("2026-05-25T08:00:00Z");
+
+        ChangeJpaEntity minimalChangeJpa = ChangeJpaEntity.builder()
+                .id(changeId)
+                .changeKey("CHG-202605-0002")
+                .title("Minimal change")
+                .description(null)
+                .clientCampusId("campus-1")
+                .ownerCampusId("owner-campus-1")
+                .status(ChangeStatus.DRAFT)
+                .probability(Probability.POSSIBLE)
+                .impactLevel(ImpactLevel.MINOR)
+                .riskScore(4)
+                .changeLeadId(FeatureTestFixtures.CHANGE_LEAD_ID)
+                .createdAt(createdAt)
+                .actions(null)
+                .attachments(null)
+                .build();
+
+        Change domain = ChangeDomainReconstitutor.toDomain(minimalChangeJpa);
+
+        assertThat(domain.getDescription()).isEqualTo(org.dxc.changeservice.change.domain.valueobjects.Description.empty());
+        assertThat(domain.getActions()).isEmpty();
+        assertThat(domain.getAttachments()).isEmpty();
+    }
+
+    @Test
+    void given_action_with_null_description_and_rollback_when_mapped_then_defaults_are_used() {
+        UUID changeId = UUID.randomUUID();
+        Instant createdAt = Instant.parse("2026-05-25T08:00:00Z");
+
+        ChangeJpaEntity changeJpa = ChangeJpaEntity.builder()
+                .id(changeId)
+                .changeKey("CHG-202605-0003")
+                .title("Change with minimal action")
+                .clientCampusId("campus-1")
+                .ownerCampusId("owner-campus-1")
+                .status(ChangeStatus.DRAFT)
+                .probability(Probability.POSSIBLE)
+                .impactLevel(ImpactLevel.MINOR)
+                .riskScore(4)
+                .changeLeadId(FeatureTestFixtures.CHANGE_LEAD_ID)
+                .createdAt(createdAt)
+                .actions(new HashSet<>())
+                .attachments(new HashSet<>())
+                .build();
+
+        ActionJpaEntity actionJpa = ActionJpaEntity.builder()
+                .id(UUID.randomUUID())
+                .change(changeJpa)
+                .title("Minimal action")
+                .description(null)
+                .rollbackPlan(null)
+                .status(ActionStatus.DRAFT)
+                .createdAt(createdAt)
+                .reviewAssignments(null)
+                .build();
+
+        changeJpa.getActions().add(actionJpa);
+
+        Change domain = ChangeDomainReconstitutor.toDomain(changeJpa);
+
+        assertThat(domain.getActions()).singleElement().satisfies(action -> {
+            assertThat(action.getDescription()).isEqualTo(org.dxc.changeservice.change.domain.valueobjects.Description.empty());
+            assertThat(action.getRollbackPlan()).isEqualTo(org.dxc.changeservice.change.domain.valueobjects.RollbackPlan.empty());
+            assertThat(action.getTeamLeadAssignments()).isEmpty();
+        });
+    }
 }

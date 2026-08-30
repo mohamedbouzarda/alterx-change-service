@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.features.queries.check_change_existence.ada
 
 import org.dxc.changeservice.change.features.queries.check_change_existence.application.CheckChangeExistenceQuery;
 import org.dxc.changeservice.change.features.queries.check_change_existence.application.port.in.ICheckChangeExistenceHandler;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
