@@ -1,20 +1,62 @@
+# ==============================================================================
+# AlterX Change Service — Docker Build Ignore Rules (.dockerignore)
+# ==============================================================================
+
+# Version Control & Git
 .git
-.idea
-.vscode
-.mvn
-src
+.gitignore
+.gitattributes
 
+# Environment & Sensitive Credentials (CRITICAL - Never send to Docker daemon)
+.env
+.env.*
+*.env
+*.pem
+*.key
 
-target/*
-!target/*.jar
+# IDEs & Local Developer Tooling
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.fleet/
 
-.agents/
-.codex/
-
-/docs
-/mythinking
-
-*.md
+# Build Tooling, Wrapper & Source Files (When building from pre-built JAR)
+.mvn/
 mvnw
 mvnw.cmd
 pom.xml
+src/
+
+# Build Output (Include only production executable JAR; exclude sources/javadocs)
+target/*
+!target/*.jar
+target/*-sources.jar
+target/*-javadoc.jar
+target/*-plain.jar
+target/original-*.jar
+target/*.jar.original
+
+# Project Documentation, Diagrams & Notes
+docs/
+*.md
+HELP.md
+README.md
+AGENTS.md
+
+# CI/CD, Security Scanners & Agent Metadata
+.github/
+.agents/
+.codex/
+.trivyignore
+scripts/
+
+# Logs & System Temporary Files
+*.log
+logs/
+tmp/
+temp/
+.DS_Store
+Thumbs.db

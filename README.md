@@ -1,13 +1,14 @@
 # AlterX — Change Service
 
 [![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
-[![Spring Boot 3.4.5](https://img.shields.io/badge/Spring_Boot-3.4.5-brightgreen?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Boot 3.5.16](https://img.shields.io/badge/Spring_Boot-3.5.16-brightgreen?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Hexagonal Architecture](https://img.shields.io/badge/Architecture-Hexagonal_DDD-blue?logo=diagram-next&logoColor=white)](https://alistair.cockburn.us/hexagonal-architecture/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17.10-blue?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-3.x-red?logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
 [![Keycloak](https://img.shields.io/badge/Keycloak-JWT_OIDC-red?logo=keycloak&logoColor=white)](https://www.keycloak.org/)
-[![Coverage 92%](https://img.shields.io/badge/Coverage-92.2%25-green?logo=jacoco&logoColor=white)](target/site/jacoco/index.html)
-[![Tests 496 Passing](https://img.shields.io/badge/Tests-496_Passed-brightgreen?logo=junit5&logoColor=white)](src/test/java)
+[![Coverage 93.2%](https://img.shields.io/badge/Line_Coverage-93.2%25-brightgreen?logo=jacoco&logoColor=white)](target/site/jacoco/index.html)
+[![Branch Coverage 83.3%](https://img.shields.io/badge/Branch_Coverage-83.3%25-brightgreen?logo=jacoco&logoColor=white)](target/site/jacoco/index.html)
+[![Tests 566 Passing](https://img.shields.io/badge/Tests-566_Passed-brightgreen?logo=junit5&logoColor=white)](src/test/java)
 
 `change-service` is the core Change Management microservice of the **AlterX** enterprise platform. It serves as the authoritative aggregate orchestrator for IT and infrastructure change requests, governing change lifecycles from draft creation through team reviews, outsourcing approvals, scheduling handoffs, multi-team execution, and audit trail completion.
 
@@ -17,7 +18,7 @@ Built strictly upon **Domain-Driven Design (DDD)** and **Hexagonal Architecture 
 
 ## Table of Contents
 
-- [Business Mission & 5 Business Phases](#business-mission--5-business-phases)
+- [Business Mission & 5 Business Phases (UML 2 Activity Diagram)](#business-mission--5-business-phases-uml-2-activity-diagram)
 - [UML 2 Use Case Diagram](#uml-2-use-case-diagram)
 - [UML 2 State Machine Diagram](#uml-2-state-machine-diagram)
 - [Domain Model & UML 2 Class Diagram](#domain-model--uml-2-class-diagram)
@@ -36,18 +37,156 @@ Built strictly upon **Domain-Driven Design (DDD)** and **Hexagonal Architecture 
 
 ---
 
-## Business Mission & 5 Business Phases
+## Business Mission & 5 Business Phases (UML 2 Activity Diagram)
 
-The AlterX Change Management platform orchestrates enterprise infrastructure modifications across 5 strict business phases:
+The AlterX Change Management platform orchestrates enterprise infrastructure modifications across 5 strict business phases. The following **UML 2 Activity Diagram** models both **happy paths** and **unhappy paths** (cancellations, rejections, rework loops, auto-rejection timeouts, and emergency aborts), partitioned into swimlanes representing the responsible actors and microservices:
 
-```text
-  Phase 1: Draft & Team Review  ──►  Phase 2: Outsourcing Approval  ──►  Phase 3: Scheduling
-          (change-service)                    (review-service)                (scheduler-service)
-                                                                                       │
-                                                                                       ▼
-  Phase 5: Post-Implementation  ◄──  Phase 4: Multi-Team Execution  ◄──────────────────┘
-        (incident-service)                    (change-service)
+```mermaid
+flowchart TB
+    %% Swimlanes / Partitions
+    subgraph LaneCL ["ChangeLead (change-service)"]
+        nodeStart(( ))
+        actCreate["Create Change Draft & Define Actions"]
+        decCancelDraft{"Cancel Draft\nRequested?"}
+        actCancelDraft["Cancel Change Draft"]
+        actAssign["Assign Actions to Team Leads"]
+        actStartReview["Start Team Review Phase"]
+        decGate1{"All Actions\nREADY_FOR_EXECUTION?"}
+        actReworkAction["Update Action Details or Reassign TeamLead"]
+        actCancelReview["Cancel Change During Review"]
+        actSubmitOSM["Submit to Outsourcing Review"]
+        decAllDone{"All Actions\nDONE?"}
+        actCancelExec["Emergency Cancel Execution"]
+        actComplete["Complete Change & Close Audit Trail"]
+    end
+
+    subgraph LaneTL ["TeamLeads (change-service)"]
+        forkReview["==== Fork: Parallel Action Reviews ===="]
+        actReview["Review Assigned Action"]
+        decTL{"Review Decision"}
+        actAccept["Mark Assignment APPROVED"]
+        actReject["Mark Assignment REJECTED"]
+        actRework["Flag Action for REWORK"]
+        mergeTL{" "}
+        joinReview["==== Join: Action Reviews Evaluated ===="]
+        
+        forkExec["==== Fork: Parallel Action Execution ===="]
+        actExecute["Execute Task & Mark Action DONE"]
+        joinExec["==== Join: All Actions Completed ===="]
+    end
+
+    subgraph LaneOSM ["OutSourcingManager (review-service)"]
+        actOSMReview["Review Full Change Proposal"]
+        decOSM{"Outsourcing\nDecision?"}
+        actOSMApproved["Approve Change for Scheduling"]
+        actOSMRework["Request Change Rework\n(Reopens edited actions)"]
+        actOSMRejected["Permanently Cancel Change"]
+    end
+
+    subgraph LaneCM ["ChangeManager (scheduler-service)"]
+        actSchedule["Set Implementation Start & Due Dates"]
+        decCancelSched{"Cancellation\nRequested?"}
+        actCancelSched["Cancel Scheduled Change"]
+        actConfirmSched["Publish Schedule Confirmed Event"]
+    end
+
+    subgraph LaneSYS ["System Schedulers (change-service)"]
+        actCronTimeout["48h Inactivity Timer"]
+        decTimeout{"Inactivity\n> 48h?"}
+        actAutoReject["Auto-Reject Expired Assignment"]
+        actWaitReview["Awaiting TeamLead Action"]
+        actWaitDate["Wait for Scheduled Start Date"]
+        decStartDate{"Current Time >=\nStart Date?"}
+        actTransitionExec["Transition Change to IN_PROGRESS"]
+        nodeFinalCancelledDraft(((X)))
+        nodeFinalCancelledReview(((X)))
+        nodeFinalCancelledOSM(((X)))
+        nodeFinalCancelledSched(((X)))
+        nodeFinalCancelledExec(((X)))
+        nodeFinalCompleted(((O)))
+    end
+
+    %% Flow - Phase 1: Draft & Team Review
+    nodeStart --> actCreate
+    actCreate --> decCancelDraft
+    decCancelDraft -- "[Yes: Cancel]" --> actCancelDraft
+    actCancelDraft --> nodeFinalCancelledDraft
+    decCancelDraft -- "[No: Proceed]" --> actAssign
+
+    actAssign --> actStartReview
+    actStartReview --> forkReview
+
+    forkReview --> actReview
+    forkReview --> actCronTimeout
+
+    actCronTimeout --> decTimeout
+    decTimeout -- "[Yes: Expired]" --> actAutoReject
+    decTimeout -- "[No: Active]" --> actWaitReview
+    actAutoReject --> mergeTL
+    actWaitReview --> mergeTL
+
+    actReview --> decTL
+    decTL -- "[Decision == ACCEPT]" --> actAccept
+    decTL -- "[Decision == REJECT]" --> actReject
+    decTL -- "[Decision == REQUEST_REWORK]" --> actRework
+
+    actAccept --> mergeTL
+    actReject --> mergeTL
+    actRework --> mergeTL
+
+    mergeTL --> joinReview
+    joinReview --> decGate1
+
+    decGate1 -- "[ChangeLead Cancels]" --> actCancelReview
+    actCancelReview --> nodeFinalCancelledReview
+
+    decGate1 -- "[Actions In Review or Rejected]" --> actReworkAction
+    actReworkAction --> forkReview
+
+    decGate1 -- "[All Actions Ready]" --> actSubmitOSM
+
+    %% Flow - Phase 2: Outsourcing Approval (review-service)
+    actSubmitOSM --> actOSMReview
+    actOSMReview --> decOSM
+
+    decOSM -- "[REJECTED (Unhappy Path)]" --> actOSMRejected
+    actOSMRejected --> nodeFinalCancelledOSM
+
+    decOSM -- "[REQUEST_REWORK (Unhappy Loop)]" --> actOSMRework
+    actOSMRework --> actReworkAction
+
+    decOSM -- "[APPROVED (Happy Path)]" --> actOSMApproved
+
+    %% Flow - Phase 3: Scheduling (scheduler-service)
+    actOSMApproved --> actSchedule
+    actSchedule --> decCancelSched
+
+    decCancelSched -- "[Yes: Cancel]" --> actCancelSched
+    actCancelSched --> nodeFinalCancelledSched
+
+    decCancelSched -- "[No: Confirmed]" --> actConfirmSched
+
+    %% Flow - Phase 4: Multi-Team Execution (change-service)
+    actConfirmSched --> actWaitDate
+    actWaitDate --> decStartDate
+    decStartDate -- "[No: Waiting]" --> actWaitDate
+    decStartDate -- "[Yes: Window Open]" --> actTransitionExec
+
+    actTransitionExec --> forkExec
+
+    forkExec --> actExecute
+    actExecute --> joinExec
+
+    joinExec --> decAllDone
+    decAllDone -- "[Actions Pending]" --> forkExec
+    decAllDone -- "[Emergency Stop]" --> actCancelExec
+    actCancelExec --> nodeFinalCancelledExec
+
+    decAllDone -- "[All Actions DONE]" --> actComplete
+    actComplete --> nodeFinalCompleted
 ```
+
+### The 5 Business Phases Summary
 
 1. **Phase 1 — Draft & Team Review (`change-service`)**:
    - **ChangeLead** creates the `Change` (the Aggregate Root) and decomposes it into granular `Action` part entities.
@@ -73,79 +212,101 @@ The AlterX Change Management platform orchestrates enterprise infrastructure mod
 
 ## UML 2 Use Case Diagram
 
-The Use Case model defines the functional interactions between human actors, external microservices, and the autonomous background **System Scheduler**:
+The Use Case model defines the functional interactions between **Primary Actors** (initiators on the left), the **Change Service Subsystem**, and **Secondary Actors / External Microservices** (receivers and event providers on the right):
 
 ```mermaid
 flowchart LR
-    %% Actors
-    actorCL(["fa:fa-user ChangeLead"])
-    actorTL(["fa:fa-user TeamLead"])
-    actorOSM(["fa:fa-user-tie OutSourcingManager"])
-    actorCM(["fa:fa-user-clock ChangeManager"])
-    actorSYS(["fa:fa-cogs System (Cron Jobs)"])
-
-    %% Subsystem Boundary
-    subgraph CS["Change Service Subsystem"]
-        %% Change Management Use Cases
-        UC_Create(["Create Change Draft"])
-        UC_Update(["Update Change & Risk Assessment"])
-        UC_StartReview(["Start Team Review"])
-        UC_SubmitOSM(["Submit to Outsourcing Review"])
-        UC_Complete(["Complete Change"])
-        UC_Cancel(["Cancel Change"])
-        UC_SoftDelete(["Soft Delete & Restore Change"])
-
-        %% Action & Review Use Cases
-        UC_ManageActions(["Manage Actions (Add, Update, Remove)"])
-        UC_AssignTL(["Assign Action to TeamLead(s)"])
-        UC_ReviewAction(["Review Action (Accept / Reject / Rework)"])
-        UC_RemindTL(["Remind Pending TeamLeads"])
-        UC_MarkDone(["Mark Assigned Action as Done"])
-
-        %% Attachment Use Cases
-        UC_Attachments(["Upload & Delete Attachments (Max 20)"])
-
-        %% External Service Handoffs
-        UC_RecordOSM(["Record Outsourcing Decision"])
-        UC_Schedule(["Mark Change as Scheduled"])
-        UC_StartExec(["Start Change Execution"])
-
-        %% System Cron Use Cases
-        UC_AutoReject(["Auto-Reject 48h Expired Assignments"])
-        UC_OutboxRelay(["Relay Outbox Events to Kafka"])
-        UC_PurgeOutbox(["Purge Published Outbox Events (>14d)"])
-        UC_PurgeIdempotency(["Purge Processed Message Records (>30d)"])
-        UC_HardDelete(["Hard Delete Soft-Deleted Changes (>30d)"])
+    %% Primary Actors (Left Side - Initiating Human Roles)
+    subgraph PrimaryActors ["Primary Actors (Initiators)"]
+        actorCL(["fa:fa-user ChangeLead"])
+        actorTL(["fa:fa-user TeamLead"])
     end
 
-    %% ChangeLead Relations
-    actorCL --> UC_Create
-    actorCL --> UC_Update
-    actorCL --> UC_StartReview
-    actorCL --> UC_ManageActions
-    actorCL --> UC_AssignTL
-    actorCL --> UC_RemindTL
-    actorCL --> UC_SubmitOSM
-    actorCL --> UC_Complete
-    actorCL --> UC_Cancel
-    actorCL --> UC_SoftDelete
-    actorCL --> UC_Attachments
+    %% Subsystem Boundary
+    subgraph CS ["Change Service Subsystem"]
+        %% Change Lifecycle Use Cases
+        UC_Create(["Create Change Draft"])
+        UC_CalcRisk(["Calculate Risk Assessment"])
+        UC_ManageChange(["Manage Change Lifecycle"])
+        UC_RemindTL(["Remind Pending Reviewers"])
+        UC_RestoreChange(["Restore Soft-Deleted Change"])
+        UC_SubmitOSM(["Submit to Outsourcing Review"])
+        UC_VerifyReady(["Verify All Actions Ready"])
+        UC_Complete(["Complete Change"])
+        UC_VerifyDone(["Verify All Actions DONE"])
+        UC_Cancel(["Cancel Change"])
 
-    %% TeamLead Relations
-    actorTL --> UC_ReviewAction
-    actorTL --> UC_MarkDone
+        %% Action & Review Use Cases
+        UC_ManageActions(["Manage Actions (Add/Update/Remove)"])
+        UC_AssignTL(["Assign Action to TeamLead(s)"])
+        UC_ReviewAction(["Review Assigned Action"])
+        UC_ApproveReview(["Approve Action"])
+        UC_RejectReview(["Reject Action"])
+        UC_ReworkReview(["Request Action Rework"])
+        UC_ExecuteAction(["Mark Action as DONE"])
 
-    %% External Actors
-    actorOSM --> UC_RecordOSM
-    actorCM --> UC_Schedule
-    actorCM --> UC_StartExec
+        %% Attachment Use Cases
+        UC_Attachments(["Upload & Manage Attachments"])
 
-    %% System Scheduler Relations
-    actorSYS --> UC_AutoReject
-    actorSYS --> UC_OutboxRelay
-    actorSYS --> UC_PurgeOutbox
-    actorSYS --> UC_PurgeIdempotency
-    actorSYS --> UC_HardDelete
+        %% Integration / Event-Driven Use Cases
+        UC_RecordOSM(["Record Outsourcing Decision"])
+        UC_ScheduleChange(["Mark Change as Scheduled"])
+        UC_StartExec(["Start Change Execution"])
+        UC_AutoReject(["Auto-Reject 48h Expired Assignments"])
+        UC_OutboxRelay(["Relay Outbox Integration Events"])
+        UC_RetentionPurge(["Purge Expired Audit Records (>14d / >30d)"])
+    end
+
+    %% Secondary Actors / External Microservices (Right Side - Passive Systems & Event Providers)
+    subgraph SecondaryActors ["Secondary Actors (External Microservices & Schedulers)"]
+        actorReviewService(["fa:fa-building-shield Review Service\n(review-service)"])
+        actorSchedulerService(["fa:fa-calendar-days Scheduler Service\n(scheduler-service)"])
+        actorNotificationService(["fa:fa-bell Notification Service\n(notification-service)"])
+        actorIncidentService(["fa:fa-triangle-exclamation Incident Service\n(incident-service)"])
+        actorSystemScheduler(["fa:fa-clock System Schedulers\n(ShedLock Engine)"])
+    end
+
+    %% Primary Actor Direct Associations (Solid Lines / Directed)
+    actorCL ――► UC_Create
+    actorCL ――► UC_ManageChange
+    actorCL ――► UC_ManageActions
+    actorCL ――► UC_AssignTL
+    actorCL ――► UC_SubmitOSM
+    actorCL ――► UC_Complete
+    actorCL ――► UC_Cancel
+
+    actorTL ――► UC_ReviewAction
+    actorTL ――► UC_ExecuteAction
+
+    %% «include» Mandatory Dependencies (Base -.->|«include»| Included)
+    UC_Create -.->|«include»| UC_CalcRisk
+    UC_SubmitOSM -.->|«include»| UC_VerifyReady
+    UC_Complete -.->|«include»| UC_VerifyDone
+
+    %% «extend» Optional Dependencies (Extension -.->|«extend»| Base)
+    UC_Attachments -.->|«extend»| UC_Create
+    UC_RemindTL -.->|«extend»| UC_ManageChange
+    UC_RestoreChange -.->|«extend»| UC_ManageChange
+
+    %% Use Case Generalization / Inheritance (Child --|> Parent)
+    UC_ApproveReview --|> UC_ReviewAction
+    UC_RejectReview --|> UC_ReviewAction
+    UC_ReworkReview --|> UC_ReviewAction
+
+    %% Secondary Actor Associations & Service Handoffs
+    UC_SubmitOSM ――► actorReviewService
+    actorReviewService ――► UC_RecordOSM
+
+    UC_RecordOSM ――► actorSchedulerService
+    actorSchedulerService ――► UC_ScheduleChange
+    actorSchedulerService ――► UC_StartExec
+
+    actorSystemScheduler ――► UC_AutoReject
+    actorSystemScheduler ――► UC_OutboxRelay
+    actorSystemScheduler ――► UC_RetentionPurge
+
+    UC_OutboxRelay ――► actorNotificationService
+    UC_Complete ――► actorIncidentService
 ```
 
 ---
@@ -221,15 +382,15 @@ In Domain-Driven Design, **an aggregate has exactly one Aggregate Root**. In thi
 classDiagram
     direction TB
 
-    %% Seedwork Base Classes
+    %% Shared Seedwork Base Class
     class AbstractAggregateRoot~ID~ {
         <<abstract>>
         #ID id
         -Map~UUID, IDomainEvent~ domainEvents
-        +getId() ID
-        +raiseDomainEvents(IDomainEvent... events) void
-        +pullDomainEvents() List~IDomainEvent~
-        +clearDomainEvents() void
+        +getId(): ID
+        +raiseDomainEvents(events: IDomainEvent...): void
+        +pullDomainEvents(): List~IDomainEvent~
+        +clearDomainEvents(): void
     }
 
     %% Aggregate Root
@@ -248,25 +409,25 @@ classDiagram
         -boolean deleted
         -ActionCollection actions
         -AttachmentCollection attachments
-        +create(ChangeLeadId, Title, Description, CampusId, CampusId, Probability, ImpactLevel) Change$
-        +startTeamReview() void
-        +addAction(Title, Description, RollbackPlan) UUID
-        +updateAction(UUID, Title, Description, RollbackPlan) void
-        +removeAction(UUID) void
-        +assignTeamLeadToAction(UUID, TeamLeadId) UUID
-        +recordTeamLeadDecision(UUID, UUID, TeamLeadId, ReviewDecision, String) void
-        +autoRejectExpiredAssignments(Instant) int
-        +submitToOutsourcingReview() void
-        +recordOutsourcingDecision(ReviewDecision, String) void
-        +markAsScheduled() void
-        +startExecution() void
-        +markActionAsDone(UUID, TeamLeadId) void
-        +complete() void
-        +cancel() void
-        +addAttachment(AttachmentName, AttachmentExtension, String) UUID
-        +removeAttachment(UUID) void
-        +delete() void
-        +restore() void
+        +create(leadId: ChangeLeadId, title: Title, desc: Description, client: CampusId, owner: CampusId, prob: Probability, impact: ImpactLevel): Change$
+        +startTeamReview(): void
+        +addAction(title: Title, desc: Description, rollback: RollbackPlan): UUID
+        +updateAction(actionId: UUID, title: Title, desc: Description, rollback: RollbackPlan): void
+        +removeAction(actionId: UUID): void
+        +assignTeamLeadToAction(actionId: UUID, teamLeadId: TeamLeadId): UUID
+        +recordTeamLeadDecision(actionId: UUID, assignmentId: UUID, leadId: TeamLeadId, decision: ReviewDecision, justification: String): void
+        +autoRejectExpiredAssignments(now: Instant): int
+        +submitToOutsourcingReview(): void
+        +recordOutsourcingDecision(decision: ReviewDecision, notes: String): void
+        +markAsScheduled(): void
+        +startExecution(): void
+        +markActionAsDone(actionId: UUID, leadId: TeamLeadId): void
+        +complete(): void
+        +cancel(): void
+        +addAttachment(name: AttachmentName, ext: AttachmentExtension, storagePath: String): UUID
+        +removeAttachment(attachmentId: UUID): void
+        +delete(): void
+        +restore(): void
     }
 
     %% Part Entities
@@ -278,13 +439,13 @@ classDiagram
         -ActionStatus status
         -Instant createdAt
         -ReviewAssignmentCollection teamLeadAssignments
-        ~assignTeamLead(TeamLeadId) UUID
-        ~recordDecision(UUID, TeamLeadId, ReviewDecision, String) void
-        ~autoRejectExpired(Instant) boolean
-        ~markAsDone(TeamLeadId) void
-        ~reopenReview() void
-        +getId() UUID
-        +getStatus() ActionStatus
+        ~assignTeamLead(teamLeadId: TeamLeadId): UUID
+        ~recordDecision(assignmentId: UUID, leadId: TeamLeadId, decision: ReviewDecision, justification: String): void
+        ~autoRejectExpired(now: Instant): boolean
+        ~markAsDone(leadId: TeamLeadId): void
+        ~reopenReview(): void
+        +getId(): UUID
+        +getStatus(): ActionStatus
     }
 
     class Attachment {
@@ -292,10 +453,10 @@ classDiagram
         -AttachmentName name
         -AttachmentExtension extension
         -String storagePath
-        +getId() UUID
-        +getName() AttachmentName
-        +getExtension() AttachmentExtension
-        +getStoragePath() String
+        +getId(): UUID
+        +getName(): AttachmentName
+        +getExtension(): AttachmentExtension
+        +getStoragePath(): String
     }
 
     class ReviewAssignment {
@@ -306,56 +467,56 @@ classDiagram
         -ReviewDecision reviewDecision
         -Instant reviewedAt
         -String justification
-        ~recordDecision(ReviewDecision, String) void
-        ~autoReject() void
-        +getId() UUID
-        +getTeamLeadId() TeamLeadId
-        +getReviewDecision() ReviewDecision
-        +isPending() boolean
+        ~recordDecision(decision: ReviewDecision, justification: String): void
+        ~autoReject(): void
+        +getId(): UUID
+        +getTeamLeadId(): TeamLeadId
+        +getReviewDecision(): ReviewDecision
+        +isPending(): boolean
     }
 
     %% Value Objects
     class ChangeKey {
         <<Value Object>>
         -String value
-        +of(String)$ ChangeKey
+        +of(value: String): ChangeKey$
     }
     class Title {
         <<Value Object>>
         -String value
-        +of(String)$ Title
+        +of(value: String): Title$
     }
     class Description {
         <<Value Object>>
         -String value
-        +required(String)$ Description
-        +empty()$ Description
+        +required(value: String): Description$
+        +empty(): Description$
     }
     class RiskAssessment {
         <<Value Object>>
         -int score
         -RiskLevel level
-        +calculate(Probability, ImpactLevel)$ RiskAssessment
+        +calculate(prob: Probability, impact: ImpactLevel): RiskAssessment$
     }
     class RollbackPlan {
         <<Value Object>>
         -String value
-        +of(String)$ RollbackPlan
+        +of(value: String): RollbackPlan$
     }
     class ChangeLeadId {
         <<Value Object>>
-        -UUID value
-        +of(UUID)$ ChangeLeadId
+        -String value
+        +of(value: String): ChangeLeadId$
     }
     class TeamLeadId {
         <<Value Object>>
-        -UUID value
-        +of(UUID)$ TeamLeadId
+        -String value
+        +of(value: String): TeamLeadId$
     }
     class CampusId {
         <<Value Object>>
-        -UUID value
-        +of(UUID)$ CampusId
+        -String value
+        +of(value: String): CampusId$
     }
 
     %% Enumerations
@@ -398,44 +559,45 @@ classDiagram
 
     class Probability {
         <<enumeration>>
-        LOW
-        MEDIUM
-        HIGH
+        POSSIBLE
+        PROBABLE
+        HIGHLY_PROBABLE
     }
 
     class ImpactLevel {
         <<enumeration>>
-        LOW
-        MEDIUM
-        HIGH
+        MINOR
+        MODERATE
+        MAJOR
+        CRITICAL
     }
 
     %% Inheritance & Compositions
     AbstractAggregateRoot <|-- Change : extends
-    Change "1" *-- "0..*" Action : aggregate contains (part entity)
-    Change "1" *-- "0..20" Attachment : aggregate contains (part entity)
-    Action "1" *-- "0..*" ReviewAssignment : manages (association entity)
+    Change "1" *-- "0..*" Action : composition (part entity)
+    Change "1" *-- "0..20" Attachment : composition (part entity)
+    Action "1" *-- "0..*" ReviewAssignment : composition (association entity)
 
-    %% Value Object Associations
-    Change --> ChangeKey : identified by
-    Change --> Title
-    Change --> Description
-    Change --> RiskAssessment
-    Change --> ChangeLeadId : created by
-    Change --> CampusId : client & owner
-    Change --> ChangeStatus : lifecycle
+    %% Value Object Dependencies
+    Change ..> ChangeKey
+    Change ..> Title
+    Change ..> Description
+    Change ..> RiskAssessment
+    Change ..> ChangeLeadId
+    Change ..> CampusId
+    Change ..> ChangeStatus
 
-    Action --> Title
-    Action --> Description
-    Action --> RollbackPlan
-    Action --> ActionStatus : state
+    Action ..> Title
+    Action ..> Description
+    Action ..> RollbackPlan
+    Action ..> ActionStatus
 
-    ReviewAssignment --> TeamLeadId : assigned to
-    ReviewAssignment --> ReviewDecision : decision
+    ReviewAssignment ..> TeamLeadId
+    ReviewAssignment ..> ReviewDecision
 
-    RiskAssessment --> RiskLevel
-    RiskAssessment --> Probability
-    RiskAssessment --> ImpactLevel
+    RiskAssessment ..> RiskLevel
+    RiskAssessment ..> Probability
+    RiskAssessment ..> ImpactLevel
 ```
 
 ---
@@ -491,12 +653,12 @@ flowchart TB
     %% Application to Outbound SPIs
     InboundPorts --> OutboundPorts
 
-    %% SPI Implementations
-    RepoPort <|.. JPA
-    PubPort <|.. KafkaOut
-    StoragePort <|.. S3Storage
-    UserPort <|.. Feign
-    OrgPort <|.. Feign
+    %% SPI Realizations (Driven Adapters implement Outbound Ports)
+    JPA -.->|implements| RepoPort
+    KafkaOut -.->|implements| PubPort
+    S3Storage -.->|implements| StoragePort
+    Feign -.->|implements| UserPort
+    Feign -.->|implements| OrgPort
 ```
 
 ---
@@ -506,6 +668,7 @@ flowchart TB
 The persistence schema is completely managed through Flyway migrations (`V1__core_domain_schema.sql`, `V2__infrastructure_schema.sql`, `V3__performance_indexes.sql`):
 
 ![Change Service Database Schema](./docs/images/change_db_diagram_dark.png)
+
 ---
 
 ## Technology Stack
@@ -513,17 +676,17 @@ The persistence schema is completely managed through Flyway migrations (`V1__cor
 | Layer / Concern | Technology | Description |
 | :--- | :--- | :--- |
 | **Runtime & Language** | **Java 21 (LTS)** | Leveraging Records, Pattern Matching, Sealed Classes, and Virtual Threads |
-| **Framework** | **Spring Boot 3.4.5** | Core runtime container, Dependency Injection, Auto-configuration |
-| **Persistence & ORM** | **PostgreSQL 16**, **Hibernate 6**, **Spring Data JPA** | Relational storage with HikariCP, batch inserts, and optimistic locking |
-| **Query Engine** | **QueryDSL 5.1** | Typesafe, dynamic query composition for filtered pagination |
+| **Framework** | **Spring Boot 3.5.16** | Core runtime container, Dependency Injection, Auto-configuration |
+| **Persistence & ORM** | **PostgreSQL 17.10 / Driver 42.7.12**, **Hibernate 6**, **Spring Data JPA** | Relational storage with HikariCP, batch inserts, and optimistic locking |
+| **Query Engine** | **QueryDSL 5.1.0** | Typesafe, dynamic query composition for filtered pagination |
 | **Database Migrations** | **Flyway 10** | Schema evolution with tracked, idempotent migration scripts |
 | **Messaging & Broker** | **Apache Kafka 3.x**, **Spring Kafka** | Event-driven integration with idempotent publishing & manual ack |
 | **Security & IAM** | **Keycloak (OAuth2 / OIDC)** | Stateless JWT validation, role-based method security (`@RolesAllowed`) |
-| **Resilience & Fault Tolerance** | **Resilience4j**, **Spring Cloud OpenFeign** | Circuit breakers, retries, and rate limiters on outbound service calls |
-| **Distributed Scheduling** | **ShedLock 6** | Distributed lock coordination across multiple service replicas |
-| **Object Storage** | **MinIO SDK (S3-Compatible)** | Scalable document and attachment file storage |
+| **Resilience & Fault Tolerance** | **Resilience4j**, **Spring Cloud 2025.0.1 (OpenFeign)** | Circuit breakers, retries, and rate limiters on outbound service calls |
+| **Distributed Scheduling** | **ShedLock 5.13.0** | Distributed lock coordination across multiple service replicas |
+| **Object Storage** | **MinIO Java SDK 8.6.0 (S3-Compatible)** | Scalable document and attachment file storage |
 | **Testing** | **JUnit 5**, **Mockito**, **AssertJ**, **Testcontainers** | Comprehensive unit, slice, and containerized PostgreSQL integration tests |
-| **API Documentation** | **SpringDoc OpenAPI 2.8** | Automated OpenAPI 3.0 specification and Swagger UI |
+| **API Documentation** | **SpringDoc OpenAPI 2.8.16** | Automated OpenAPI 3.0 specification and Swagger UI |
 
 ---
 
@@ -551,18 +714,16 @@ src/main/java/org/dxc/changeservice/
 │   └── adapter/                                # Context-wide Infrastructure Adapters
 │       ├── in/web/security/                    # ChangeReadAccessAuthorizer & Security Helpers
 │       └── out/persistence/jpa/                # ChangeJpaEntity, Repositories, Mappers, Predicates
-├── outbox/                                     # Transactional Outbox Bounded Context
-│   ├── domain/                                 # Outbox Event Aggregate & Value Objects
-│   ├── application/                            # Outbox Command/Query Handlers
-│   └── adapter/                                # Outbox JPA/JDBC Adapters, Scheduler Job & Kafka Relay
-├── idempotency/                                # Idempotent Consumer Bounded Context
-│   └── features/commands/                      # Aspect & Database Deduplication Store
-├── seedwork/                                   # Shared Kernel / Reusable Seedwork Building Blocks
+├── shared/                                     # Shared Hexagonal Building Blocks & Domain Utilities
 │   ├── domain/                                 # Base AggregateRoot, Entity, DomainEvent abstractions
 │   ├── application/                            # Standard Port Interfaces (ICommandHandler, IQueryHandler)
 │   ├── adapter/                                # S3 Storage, Global Exception Handlers, MDC Filters
-│   └── pagination/                             # Pagination & Sorting Value Objects (PageQuery, PageResult...)
-└── config/                                     # Infrastructure & Spring Configuration Wiring
+│   ├── pagination/                             # Pagination & Sorting Value Objects (PageQuery, PageResult...)
+│   └── utils/                                  # Pure Domain String & Data Utilities
+└── platform/                                   # Platform Runtime & Technical Infrastructure
+    ├── config/                                 # Spring Configuration Wiring (Security, ShedLock, Auditing)
+    ├── outbox/                                 # Transactional Outbox Bounded Context (Relay & Schedulers)
+    └── idempotency/                            # Idempotent Consumer Bounded Context (Aspect & Deduplication Store)
 ```
 
 ---
