@@ -1,8 +1,8 @@
 package org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories;
 
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.ChangeJpaEntity;
-import org.dxc.changeservice.change.features.queries.common.projections.ChangeSummaryProjection;
-import org.dxc.changeservice.change.features.queries.common.projections.ChangeDetailProjection;
+import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeSummaryProjection;
+import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeDetailProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -101,6 +101,23 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
             WHERE c.clientCampusId = :campusId
             """)
     Page<UUID> findActiveIdsByClientCampusId(
+            @Param("campusId") String campusId,
+            Pageable pageable);
+
+    /**
+     * Returns a stable page of active Change identifiers for an owner campus.
+     * The entity-level SQL restriction excludes soft-deleted Changes.
+     *
+     * @param campusId owner campus identifier
+     * @param pageable requested page
+     * @return page of Change identifiers
+     */
+    @Query("""
+            SELECT c.id
+            FROM ChangeJpaEntity c
+            WHERE c.ownerCampusId = :campusId
+            """)
+    Page<UUID> findActiveIdsByOwnerCampusId(
             @Param("campusId") String campusId,
             Pageable pageable);
 

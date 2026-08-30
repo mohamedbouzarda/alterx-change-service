@@ -7,11 +7,11 @@ import org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories.IAc
 import org.dxc.changeservice.change.features.queries.filter_actions.application.ActionFilter;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.out.IFilterActions;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.projections.ActionSummaryProjection;
-import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.utils.JpaPaginationHelper;
-import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.utils.JpaSortMapper;
-import org.dxc.changeservice.seedwork.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.pagination.PageResult;
-import org.dxc.changeservice.seedwork.pagination.SortQuery;
+import org.dxc.changeservice.shared.adapter.out.persistence.jpa.utils.JpaPaginationHelper;
+import org.dxc.changeservice.shared.adapter.out.persistence.jpa.utils.JpaSortMapper;
+import org.dxc.changeservice.shared.pagination.PageQuery;
+import org.dxc.changeservice.shared.pagination.PageResult;
+import org.dxc.changeservice.shared.pagination.SortQuery;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

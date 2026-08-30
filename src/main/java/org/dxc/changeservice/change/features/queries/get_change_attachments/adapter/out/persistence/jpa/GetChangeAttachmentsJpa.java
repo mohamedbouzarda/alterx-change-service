@@ -3,10 +3,10 @@ package org.dxc.changeservice.change.features.queries.get_change_attachments.ada
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories.IAttachmentJpaRepository;
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.projections.AttachmentSummaryProjection;
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.port.out.IGetChangeAttachments;
-import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.utils.JpaSortMapper;
-import org.dxc.changeservice.seedwork.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.pagination.PageResult;
-import org.dxc.changeservice.seedwork.pagination.SortQuery;
+import org.dxc.changeservice.shared.adapter.out.persistence.jpa.utils.JpaSortMapper;
+import org.dxc.changeservice.shared.pagination.PageQuery;
+import org.dxc.changeservice.shared.pagination.PageResult;
+import org.dxc.changeservice.shared.pagination.SortQuery;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

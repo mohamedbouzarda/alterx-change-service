@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.features.commands.start_change_execution.ad
 import jakarta.validation.Valid;
 import org.dxc.changeservice.change.features.commands.start_change_execution.application.StartChangeExecutionCommand;
 import org.dxc.changeservice.change.features.commands.start_change_execution.application.port.in.IStartChangeExecution;
-import org.dxc.changeservice.idempotency.features.commands.try_mark_as_processed.adapter.in.IdempotentConsumer;
+import org.dxc.changeservice.platform.idempotency.features.commands.try_mark_as_processed.adapter.in.IdempotentConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;

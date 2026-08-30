@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.domain.entities;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
-import org.dxc.changeservice.seedwork.domain.exceptions.InvalidEntityStateTransitionException;
+import org.dxc.changeservice.shared.domain.exceptions.InvalidEntityStateTransitionException;
 
 import java.time.Instant;
 import java.util.UUID;

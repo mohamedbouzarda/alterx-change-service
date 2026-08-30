@@ -3,10 +3,10 @@ package org.dxc.changeservice.change.features.commands.remove_attachment.applica
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
-import org.dxc.changeservice.seedwork.application.exceptions.ForbiddenResourceAccessException;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
-import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
-import org.dxc.changeservice.seedwork.application.ports.out.IFileStorage;
+import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
+import org.dxc.changeservice.shared.application.ports.out.IFileStorage;
 import org.dxc.changeservice.change.features.commands.remove_attachment.application.port.in.IRemoveAttachmentHandler;
 
 /**

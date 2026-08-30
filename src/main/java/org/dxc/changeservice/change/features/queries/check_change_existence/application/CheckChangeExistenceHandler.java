@@ -1,8 +1,8 @@
 package org.dxc.changeservice.change.features.queries.check_change_existence.application;
 
 import org.dxc.changeservice.change.features.queries.check_change_existence.application.port.in.ICheckChangeExistenceHandler;
-import org.dxc.changeservice.change.features.queries.common.ports.out.IChangeExistenceQuery;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 
 /**
  * Application handler for the lightweight Change existence query.

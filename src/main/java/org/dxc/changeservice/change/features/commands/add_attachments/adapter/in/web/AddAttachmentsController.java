@@ -3,8 +3,8 @@ package org.dxc.changeservice.change.features.commands.add_attachments.adapter.i
 import jakarta.annotation.security.RolesAllowed;
 import org.dxc.changeservice.change.features.commands.add_attachments.application.AddAttachmentsCommand;
 import org.dxc.changeservice.change.features.commands.add_attachments.application.port.in.IAddAttachmentsHandler;
-import org.dxc.changeservice.seedwork.adapter.in.web.validation.annotations.ValidFiles;
-import org.dxc.changeservice.seedwork.adapter.in.web.utils.MultipartFileUtils;
+import org.dxc.changeservice.shared.adapter.in.web.validation.annotations.ValidFiles;
+import org.dxc.changeservice.shared.adapter.in.web.utils.MultipartFileUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +25,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the add attachments use case.
  *

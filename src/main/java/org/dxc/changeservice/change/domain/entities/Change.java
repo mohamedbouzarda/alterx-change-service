@@ -3,9 +3,9 @@ package org.dxc.changeservice.change.domain.entities;
 import org.dxc.changeservice.change.domain.enums.*;
 import org.dxc.changeservice.change.domain.events.*;
 import org.dxc.changeservice.change.domain.valueobjects.*;
-import org.dxc.changeservice.seedwork.domain.entities.AbstractAggregateRoot;
-import org.dxc.changeservice.seedwork.domain.exceptions.EntityNotFoundException;
-import org.dxc.changeservice.seedwork.domain.exceptions.InvalidEntityStateTransitionException;
+import org.dxc.changeservice.shared.domain.entities.AbstractAggregateRoot;
+import org.dxc.changeservice.shared.domain.exceptions.EntityNotFoundException;
+import org.dxc.changeservice.shared.domain.exceptions.InvalidEntityStateTransitionException;
 
 import java.time.Instant;
 import java.util.*;

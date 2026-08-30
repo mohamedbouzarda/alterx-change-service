@@ -1,6 +1,6 @@
 package org.dxc.changeservice.change.features.commands.assign_team_lead.application.exceptions;
 
-import org.dxc.changeservice.seedwork.application.exceptions.AbstractApplicationException;
+import org.dxc.changeservice.shared.application.exceptions.AbstractApplicationException;
 
 /**
  * Raised when User Service confirms that a user cannot be assigned as a Team Lead.

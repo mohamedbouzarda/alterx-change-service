@@ -2,8 +2,8 @@ package org.dxc.changeservice.change.features.queries.filter_actions.application
 
 import org.dxc.changeservice.change.features.queries.filter_actions.application.projections.ActionSummaryProjection;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.ActionFilter;
-import org.dxc.changeservice.seedwork.pagination.PageQuery;
-import org.dxc.changeservice.seedwork.pagination.PageResult;
+import org.dxc.changeservice.shared.pagination.PageQuery;
+import org.dxc.changeservice.shared.pagination.PageResult;
 
 import java.util.UUID;
 

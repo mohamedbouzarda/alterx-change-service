@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.features.commands.mark_change_as_scheduled.adapter.out.messaging.producer;
 
 import org.dxc.changeservice.change.domain.events.ChangeScheduledEvent;
-import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.OutboxEventMapper;
+import org.dxc.changeservice.platform.outbox.features.commands.create_outbox_event.adapter.in.OutboxEventMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;

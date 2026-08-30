@@ -7,9 +7,9 @@ import org.dxc.changeservice.change.features.commands.assign_team_lead.applicati
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.in.IAssignTeamLeadHandler;
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.out.IUserAccessContextQuery;
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.out.UserAccessContext;
-import org.dxc.changeservice.seedwork.application.exceptions.ForbiddenResourceAccessException;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
-import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
+import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 

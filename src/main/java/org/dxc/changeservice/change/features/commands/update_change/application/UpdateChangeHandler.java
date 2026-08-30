@@ -7,9 +7,9 @@ import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.Description;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.change.features.commands.update_change.application.port.in.IUpdateChangeHandler;
-import org.dxc.changeservice.seedwork.application.exceptions.ForbiddenResourceAccessException;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
-import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
+import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
 
 /**
  * Application handler for the update change use case.

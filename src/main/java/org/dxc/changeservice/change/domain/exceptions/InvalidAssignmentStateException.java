@@ -1,6 +1,6 @@
 package org.dxc.changeservice.change.domain.exceptions;
 
-import org.dxc.changeservice.seedwork.domain.exceptions.AbstractDomainException;
+import org.dxc.changeservice.shared.domain.exceptions.AbstractDomainException;
 
 /**
  * Thrown when an action assignment operation cannot find or use the expected

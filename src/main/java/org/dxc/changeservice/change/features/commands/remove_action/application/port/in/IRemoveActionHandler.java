@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.features.commands.remove_action.application.port.in;
 
 import org.dxc.changeservice.change.features.commands.remove_action.application.RemoveActionCommand;
-import org.dxc.changeservice.seedwork.application.ports.in.IVoidCommandHandler;
+import org.dxc.changeservice.shared.application.ports.in.IVoidCommandHandler;
 
 /**
  * Application handler for the remove action use case.

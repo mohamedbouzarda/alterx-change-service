@@ -4,7 +4,7 @@ import jakarta.annotation.security.RolesAllowed;
 import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuthorizer;
 import org.dxc.changeservice.change.features.queries.get_change_by_key.application.GetChangeByKeyQuery;
 import org.dxc.changeservice.change.features.queries.get_change_by_key.application.port.in.IGetChangeByKeyHandler;
-import org.dxc.changeservice.change.features.queries.common.dtos.ChangeDetailResponse;
+import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,7 +17,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the get change by key use case.
  *

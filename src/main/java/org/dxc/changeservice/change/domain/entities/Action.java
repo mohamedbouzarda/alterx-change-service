@@ -4,7 +4,7 @@ import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.exceptions.InvalidAssignmentStateException;
 import org.dxc.changeservice.change.domain.valueobjects.*;
-import org.dxc.changeservice.seedwork.domain.exceptions.InvalidEntityStateTransitionException;
+import org.dxc.changeservice.shared.domain.exceptions.InvalidEntityStateTransitionException;
 
 import java.time.Instant;
 import java.util.Arrays;

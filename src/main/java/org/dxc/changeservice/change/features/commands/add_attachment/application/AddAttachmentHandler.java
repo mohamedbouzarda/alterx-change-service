@@ -7,10 +7,10 @@ import org.dxc.changeservice.change.domain.valueobjects.AttachmentExtension;
 import org.dxc.changeservice.change.domain.valueobjects.AttachmentName;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.features.commands.add_attachment.application.port.in.IAddAttachmentHandler;
-import org.dxc.changeservice.seedwork.application.exceptions.ForbiddenResourceAccessException;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
-import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
-import org.dxc.changeservice.seedwork.application.ports.out.IFileStorage;
+import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
+import org.dxc.changeservice.shared.application.ports.out.IFileStorage;
 
 
 import java.util.UUID;

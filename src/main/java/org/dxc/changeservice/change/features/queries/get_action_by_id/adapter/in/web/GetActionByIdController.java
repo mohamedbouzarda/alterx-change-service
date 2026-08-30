@@ -11,7 +11,7 @@ import org.dxc.changeservice.change.features.queries.get_action_by_id.applicatio
 import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuthorizer;
 import org.dxc.changeservice.change.features.queries.get_action_by_id.application.GetActionByIdQuery;
 import org.dxc.changeservice.change.features.queries.get_action_by_id.application.port.in.IGetActionByIdHandler;
-import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

@@ -3,8 +3,8 @@ package org.dxc.changeservice.change.domain.valueobjects;
 import org.dxc.changeservice.change.domain.entities.ReviewAssignment;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.exceptions.InvalidAssignmentStateException;
-import org.dxc.changeservice.seedwork.domain.exceptions.DuplicateEntityException;
-import org.dxc.changeservice.seedwork.domain.exceptions.InvalidValueObjectException;
+import org.dxc.changeservice.shared.domain.exceptions.DuplicateEntityException;
+import org.dxc.changeservice.shared.domain.exceptions.InvalidValueObjectException;
 
 import java.util.ArrayList;
 import java.util.Collections;

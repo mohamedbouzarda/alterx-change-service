@@ -1,11 +1,11 @@
 package org.dxc.changeservice.change.features.queries.get_change_by_key.application;
 
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
-import org.dxc.changeservice.change.features.queries.common.mappers.ChangeProjectionToDto;
-import org.dxc.changeservice.change.features.queries.common.ports.out.IChangeDetailQuery;
-import org.dxc.changeservice.change.features.queries.common.dtos.ChangeDetailResponse;
+import org.dxc.changeservice.change.features.queries.shared.application.mappers.ChangeProjectionToDto;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeDetailQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse;
 import org.dxc.changeservice.change.features.queries.get_change_by_key.application.port.in.IGetChangeByKeyHandler;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 
 /**
  * Resolves a change detail view by its business key.

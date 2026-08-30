@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.features.commands.record_team_lead_decision.adapter.out.messaging.producer;
 
 import org.dxc.changeservice.change.domain.events.TeamLeadDecisionRecordedEvent;
-import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.OutboxEventMapper;
+import org.dxc.changeservice.platform.outbox.features.commands.create_outbox_event.adapter.in.OutboxEventMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;

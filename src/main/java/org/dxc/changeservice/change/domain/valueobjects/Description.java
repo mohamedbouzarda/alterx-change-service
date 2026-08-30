@@ -1,9 +1,9 @@
 package org.dxc.changeservice.change.domain.valueobjects;
 
 import org.dxc.changeservice.change.domain.policy.DomainConstraints;
-import org.dxc.changeservice.seedwork.domain.exceptions.IllegalValueObjectStateException;
-import org.dxc.changeservice.seedwork.domain.exceptions.InvalidValueObjectException;
-import org.dxc.changeservice.seedwork.utils.StringUtils;
+import org.dxc.changeservice.shared.domain.exceptions.IllegalValueObjectStateException;
+import org.dxc.changeservice.shared.domain.exceptions.InvalidValueObjectException;
+import org.dxc.changeservice.shared.utils.StringUtils;
 
 import java.util.Objects;
 import java.util.Optional;

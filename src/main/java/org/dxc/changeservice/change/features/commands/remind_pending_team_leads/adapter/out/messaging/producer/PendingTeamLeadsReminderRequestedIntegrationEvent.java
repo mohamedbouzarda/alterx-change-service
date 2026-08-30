@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.features.commands.remind_pending_team_leads
 
 import lombok.Builder;
 import org.dxc.changeservice.change.domain.events.PendingTeamLeadsReminderRequestedEvent;
-import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
+import org.dxc.changeservice.platform.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
 
 import java.time.Instant;
 import java.util.List;

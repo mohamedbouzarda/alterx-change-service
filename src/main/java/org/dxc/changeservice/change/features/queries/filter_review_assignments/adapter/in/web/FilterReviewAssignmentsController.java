@@ -8,8 +8,8 @@ import org.dxc.changeservice.change.features.queries.filter_review_assignments.a
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.FilterReviewAssignmentsQuery;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.port.in.IFilterReviewAssignmentsHandler;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.dtos.ReviewAssignmentSummaryResponse;
-import org.dxc.changeservice.seedwork.adapter.in.web.utils.WebPaginationMapper;
-import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
+import org.dxc.changeservice.shared.adapter.in.web.utils.WebPaginationMapper;
+import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -26,7 +26,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the filter review assignments use case.
  *

@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.features.commands.complete_change.adapter.out.messaging.producer;
 
 import org.dxc.changeservice.change.domain.events.ChangeCompletedEvent;
-import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.OutboxEventMapper;
+import org.dxc.changeservice.platform.outbox.features.commands.create_outbox_event.adapter.in.OutboxEventMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

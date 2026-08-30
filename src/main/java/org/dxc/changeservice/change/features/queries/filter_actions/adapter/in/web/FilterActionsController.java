@@ -8,8 +8,8 @@ import org.dxc.changeservice.change.features.queries.filter_actions.application.
 import org.dxc.changeservice.change.features.queries.filter_actions.application.FilterActionsQuery;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.in.IFilterActionsHandler;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.dtos.ActionSummaryResponse;
-import org.dxc.changeservice.seedwork.adapter.in.web.utils.WebPaginationMapper;
-import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
+import org.dxc.changeservice.shared.adapter.in.web.utils.WebPaginationMapper;
+import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -26,7 +26,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the filter actions use case.
  *

@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.adapter.in.web.security;
 
-import org.dxc.changeservice.change.features.queries.common.dtos.ChangeDetailResponse;
-import org.dxc.changeservice.change.features.queries.common.ports.out.IChangeTeamLeadAssignmentQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeTeamLeadAssignmentQuery;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeReadScope;
 import org.dxc.changeservice.change.features.queries.get_change_by_id.application.GetChangeByIdQuery;
 import org.dxc.changeservice.change.features.queries.get_change_by_id.application.port.in.IGetChangeByIdHandler;

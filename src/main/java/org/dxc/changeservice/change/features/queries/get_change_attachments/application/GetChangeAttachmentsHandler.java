@@ -2,11 +2,11 @@ package org.dxc.changeservice.change.features.queries.get_change_attachments.app
 
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.dtos.AttachmentResponse;
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.mappers.AttachmentProjectionToDto;
-import org.dxc.changeservice.change.features.queries.common.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistenceQuery;
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.port.in.IGetChangeAttachmentsHandler;
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.port.out.IGetChangeAttachments;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
-import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
 
 /**
  * Lists attachment metadata after verifying that the parent Change exists.

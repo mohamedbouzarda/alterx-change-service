@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.domain.events;
 import org.dxc.changeservice.change.domain.enums.TeamLeadAssignmentReason;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
-import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
+import org.dxc.changeservice.shared.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
 import java.util.UUID;

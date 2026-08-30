@@ -8,7 +8,7 @@ import org.dxc.changeservice.change.domain.entities.Action;
 import org.dxc.changeservice.change.domain.entities.Attachment;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.entities.ReviewAssignment;
-import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.utils.CollectionSynchronizer;
+import org.dxc.changeservice.shared.adapter.out.persistence.jpa.utils.CollectionSynchronizer;
 
 import java.util.Set;
 import java.util.stream.Collectors;

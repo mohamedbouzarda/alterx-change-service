@@ -4,7 +4,7 @@ import org.dxc.changeservice.change.features.queries.get_action_by_id.applicatio
 import org.dxc.changeservice.change.features.queries.get_action_by_id.application.mappers.ActionDetailProjectionToDto;
 import org.dxc.changeservice.change.features.queries.get_action_by_id.application.port.out.IActionDetailQuery;
 import org.dxc.changeservice.change.features.queries.get_action_by_id.application.port.in.IGetActionByIdHandler;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 
 /**
  * Application handler for one bounded Action detail read.

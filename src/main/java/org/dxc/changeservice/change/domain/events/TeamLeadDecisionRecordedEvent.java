@@ -4,7 +4,7 @@ import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.valueobjects.*;
 import org.dxc.changeservice.change.domain.valueobjects.CampusId;
-import org.dxc.changeservice.seedwork.domain.events.AbstractDomainEvent;
+import org.dxc.changeservice.shared.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
 import java.util.UUID;

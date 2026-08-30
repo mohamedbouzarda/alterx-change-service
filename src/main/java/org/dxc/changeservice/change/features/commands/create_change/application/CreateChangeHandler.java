@@ -11,10 +11,10 @@ import org.dxc.changeservice.change.features.commands.create_change.application.
 import org.dxc.changeservice.change.features.commands.create_change.application.port.out.CampusLookupResult;
 import org.dxc.changeservice.change.features.commands.create_change.application.port.out.ICampusExistenceQuery;
 import org.dxc.changeservice.change.features.commands.create_change.application.port.out.ISequenceChangeKeyGenerator;
-import org.dxc.changeservice.seedwork.application.exceptions.DependencyUnavailableException;
-import org.dxc.changeservice.seedwork.application.exceptions.DuplicateResourceException;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
-import org.dxc.changeservice.seedwork.application.ports.out.IEventPublisher;
+import org.dxc.changeservice.shared.application.exceptions.DependencyUnavailableException;
+import org.dxc.changeservice.shared.application.exceptions.DuplicateResourceException;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
 
 import java.util.UUID;
 

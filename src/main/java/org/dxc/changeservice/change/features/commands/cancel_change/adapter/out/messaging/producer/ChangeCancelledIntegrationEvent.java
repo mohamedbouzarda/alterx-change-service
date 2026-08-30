@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.features.commands.cancel_change.adapter.out
 
 import lombok.Builder;
 import org.dxc.changeservice.change.domain.events.ChangeCancelledEvent;
-import org.dxc.changeservice.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
+import org.dxc.changeservice.platform.outbox.features.commands.create_outbox_event.adapter.in.PublishToOutbox;
 
 import java.time.Instant;
 import java.util.UUID;

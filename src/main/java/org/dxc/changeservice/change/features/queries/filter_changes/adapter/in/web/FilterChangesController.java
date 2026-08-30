@@ -7,9 +7,9 @@ import org.dxc.changeservice.change.domain.enums.*;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeFilter;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.FilterChangesQuery;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.port.in.IFilterChangesHandler;
-import org.dxc.changeservice.change.features.queries.common.dtos.ChangeSummaryResponse;
-import org.dxc.changeservice.seedwork.adapter.in.web.utils.WebPaginationMapper;
-import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
+import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeSummaryResponse;
+import org.dxc.changeservice.shared.adapter.in.web.utils.WebPaginationMapper;
+import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.dxc.changeservice.seedwork.adapter.in.web.exceptions.ErrorResponse;
+import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the filter changes use case.
  *

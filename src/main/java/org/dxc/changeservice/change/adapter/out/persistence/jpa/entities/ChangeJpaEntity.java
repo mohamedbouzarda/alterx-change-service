@@ -7,10 +7,9 @@ import org.dxc.changeservice.change.domain.enums.ChangeStatus;
 import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
-import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.entities.BaseJpaEntity;
+import org.dxc.changeservice.shared.adapter.out.persistence.jpa.entities.BaseJpaEntity;
 import org.hibernate.annotations.SQLRestriction;
 
-import java.time.Instant;
 import java.util.*;
 /**
  * JPA entity mapping for change persistence.

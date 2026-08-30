@@ -1,12 +1,12 @@
 package org.dxc.changeservice.change.features.queries.filter_actions.application;
 
-import org.dxc.changeservice.change.features.queries.common.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistenceQuery;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.dtos.ActionSummaryResponse;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.mappers.ActionSummaryProjectionToDto;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.in.IFilterActionsHandler;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.out.IFilterActions;
-import org.dxc.changeservice.seedwork.application.exceptions.ResourceNotFoundException;
-import org.dxc.changeservice.seedwork.pagination.dtos.PageResponse;
+import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
+import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
 
 /**
  * Filters actions belonging to an addressed parent Change.

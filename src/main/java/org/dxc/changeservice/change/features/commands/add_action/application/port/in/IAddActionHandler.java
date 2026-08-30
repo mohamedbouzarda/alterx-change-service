@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.features.commands.add_action.application.port.in;
 
 import org.dxc.changeservice.change.features.commands.add_action.application.AddActionCommand;
-import org.dxc.changeservice.seedwork.application.ports.in.IReturnCommandHandler;
+import org.dxc.changeservice.shared.application.ports.in.IReturnCommandHandler;
 
 import java.util.UUID;
 

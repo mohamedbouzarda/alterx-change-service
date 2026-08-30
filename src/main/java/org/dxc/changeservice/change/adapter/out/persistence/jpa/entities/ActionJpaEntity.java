@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
-import org.dxc.changeservice.seedwork.adapter.out.persistence.jpa.entities.BaseJpaEntity;
+import org.dxc.changeservice.shared.adapter.out.persistence.jpa.entities.BaseJpaEntity;
 
 import java.util.*;
 /**
