@@ -1,0 +1,54 @@
+package org.dxc.changeservice.change.features.queries.get_change_ids_by_owner_campus.adapter.out.persistence.jpa;
+
+import org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories.IChangeJpaRepository;
+import org.dxc.changeservice.change.domain.valueobjects.CampusId;
+import org.dxc.changeservice.change.features.queries.get_change_ids_by_owner_campus.application.port.out.IGetChangeIdsByOwnerCampus;
+import org.dxc.changeservice.shared.pagination.PageQuery;
+import org.dxc.changeservice.shared.pagination.PageResult;
+import org.dxc.changeservice.shared.pagination.SortQuery;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * JPA read adapter for active Change identifiers by owner owner.
+ */
+@Repository
+public class GetChangeIdsByOwnerCampusJpa implements IGetChangeIdsByOwnerCampus {
+
+    private static final List<SortQuery> APPLIED_SORT = List.of(
+            SortQuery.desc("createdAt"),
+            SortQuery.asc("id"));
+
+    private final IChangeJpaRepository jpaRepository;
+
+    public GetChangeIdsByOwnerCampusJpa(IChangeJpaRepository jpaRepository) {
+        this.jpaRepository = jpaRepository;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResult<UUID> findActiveIdsByOwnerCampusId(
+            CampusId ownerId,
+            PageQuery pageRequest) {
+        Pageable pageable = PageRequest.of(
+                pageRequest.pageNumber(),
+                pageRequest.pageSize(),
+                Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id")));
+        Page<UUID> page = jpaRepository.findActiveIdsByOwnerCampusId(
+                ownerId.value(), pageable);
+
+        return new PageResult<>(
+                page.getContent(),
+                pageRequest.pageNumber(),
+                pageRequest.pageSize(),
+                page.getTotalElements(),
+                APPLIED_SORT);
+    }
+}
