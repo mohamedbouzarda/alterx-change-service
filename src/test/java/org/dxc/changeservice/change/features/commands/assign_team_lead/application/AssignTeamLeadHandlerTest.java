@@ -72,7 +72,7 @@ class AssignTeamLeadHandlerTest {
         Action action = action("Replace reviewer");
         Change change = teamReviewChangeWith(action);
         TeamLeadId rejectedTeamLeadId = TeamLeadId.of(TEAM_LEAD_ID);
-        change.assignTeamLeadToAction(action.getId(), rejectedTeamLeadId);
+        change.assignTeamLeadsToAction(action.getId(), rejectedTeamLeadId);
         change.recordTeamLeadDecisionOnAction(
                 action.getId(), rejectedTeamLeadId, ReviewDecision.REJECTED, "Unavailable");
         UUID rejectedAssignmentId = action.getTeamLeadAssignments().getFirst().getId();

@@ -55,7 +55,7 @@ class CreateChangeControllerTest extends WebAdapterTestSupport {
                                 ImpactLevel.MAJOR
                         ))))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$").value(changeId.toString()));
+                .andExpect(jsonPath("$.changeId").value(changeId.toString()));
 
         ArgumentCaptor<CreateChangeCommand> captor = ArgumentCaptor.forClass(CreateChangeCommand.class);
         verify(handler).handle(captor.capture());

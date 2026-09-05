@@ -17,6 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @DisplayName("RestoreChangeController web adapter")
@@ -36,7 +37,7 @@ class RestoreChangeControllerTest extends WebAdapterTestSupport {
         mockMvc.perform(post("/api/v1/changes/{changeId}/restore", changeId)
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD")))
                 .andExpect(status().isOk())
-                .andExpect(content().string("\"" + changeId + "\""));
+                .andExpect(jsonPath("$.changeId").value(changeId.toString()));
 
         ArgumentCaptor<RestoreChangeCommand> captor = ArgumentCaptor.forClass(RestoreChangeCommand.class);
         verify(handler).handle(captor.capture());

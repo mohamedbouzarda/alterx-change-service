@@ -55,7 +55,7 @@ public final class FeatureTestFixtures {
 
     public static Change outsourcingReviewChangeWithApprovedAction(Action action) {
         Change change = teamReviewChangeWith(action);
-        change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
+        change.assignTeamLeadsToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
         change.recordTeamLeadDecisionOnAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID), ReviewDecision.APPROVED, "Ready");
         change.submitToOutsourcingManager();
         change.clearDomainEvents();

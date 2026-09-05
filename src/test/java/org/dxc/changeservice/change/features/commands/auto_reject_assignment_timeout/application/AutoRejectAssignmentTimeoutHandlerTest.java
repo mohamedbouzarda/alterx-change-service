@@ -63,7 +63,7 @@ class AutoRejectAssignmentTimeoutHandlerTest {
     void given_expired_assignment_when_handler_runs_then_assignment_is_auto_rejected() {
         Action action = action("Expired action");
         Change change = teamReviewChangeWith(action);
-        change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
+        change.assignTeamLeadsToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
         change.clearDomainEvents();
         when(findExpiredAssignments.findExpiredAssignments(any(Instant.class)))
                 .thenReturn(List.of(new ExpiredAssignment(change.getId(), action.getId(), TEAM_LEAD_ID)));

@@ -48,15 +48,15 @@ public class AddActionController {
             operationId = "addAction"
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Action created.", content = @Content(schema = @Schema(implementation = UUID.class))),
+            @ApiResponse(responseCode = "201", description = "Action created.", content = @Content(schema = @Schema(implementation = AddActionResponse.class))),
             @ApiResponse(responseCode = "400", description = "Invalid request.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping("/{changeId}/actions")
-    public ResponseEntity<UUID> addAction(@PathVariable UUID changeId,
-                                          @Valid @RequestBody AddActionRequest request,
-                                          @AuthenticationPrincipal Jwt jwt
+    public ResponseEntity<AddActionResponse> addAction(@PathVariable UUID changeId,
+                                                       @Valid @RequestBody AddActionRequest request,
+                                                       @AuthenticationPrincipal Jwt jwt
     ) {
         String changeLeadId = jwt.getSubject();
         UUID actionId = handler.handle(new AddActionCommand(
@@ -66,6 +66,6 @@ public class AddActionController {
                 request.description(),
                 request.rollbackPlan()
         ));
-        return ResponseEntity.status(HttpStatus.CREATED).body(actionId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new AddActionResponse(actionId));
     }
 }

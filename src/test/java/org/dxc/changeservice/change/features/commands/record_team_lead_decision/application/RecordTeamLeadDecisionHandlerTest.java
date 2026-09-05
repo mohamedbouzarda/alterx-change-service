@@ -45,7 +45,7 @@ class RecordTeamLeadDecisionHandlerTest {
     void given_action_in_review_when_team_lead_approves_then_action_becomes_ready_for_execution() {
         Action action = action("Decision action");
         Change change = teamReviewChangeWith(action);
-        change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
+        change.assignTeamLeadsToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
         change.clearDomainEvents();
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
 

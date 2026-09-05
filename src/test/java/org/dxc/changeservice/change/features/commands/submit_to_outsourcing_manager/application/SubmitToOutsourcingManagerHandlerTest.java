@@ -48,7 +48,7 @@ class SubmitToOutsourcingManagerHandlerTest {
     void given_team_review_change_with_ready_actions_when_submit_to_outsourcing_then_change_enters_outsourcing_review() {
         Action action = action("Ready action");
         Change change = teamReviewChangeWith(action);
-        change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
+        change.assignTeamLeadsToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
         change.recordTeamLeadDecisionOnAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID), ReviewDecision.APPROVED, "Ready");
         change.clearDomainEvents();
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));

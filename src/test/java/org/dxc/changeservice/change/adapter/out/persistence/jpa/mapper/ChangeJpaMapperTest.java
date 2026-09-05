@@ -29,7 +29,7 @@ class ChangeJpaMapperTest {
         change.addActions(action);
         change.addAttachments(attachment);
         change.startTeamReview();
-        change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(FeatureTestFixtures.TEAM_LEAD_ID));
+        change.assignTeamLeadsToAction(action.getId(), TeamLeadId.of(FeatureTestFixtures.TEAM_LEAD_ID));
         change.recordTeamLeadDecisionOnAction(
                 action.getId(),
                 TeamLeadId.of(FeatureTestFixtures.TEAM_LEAD_ID),

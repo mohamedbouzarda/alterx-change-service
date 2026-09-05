@@ -48,14 +48,14 @@ public class CreateChangeController {
             operationId = "createChange"
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Change created.", content = @Content(schema = @Schema(implementation = UUID.class))),
+            @ApiResponse(responseCode = "201", description = "Change created.", content = @Content(schema = @Schema(implementation = CreateChangeResponse.class))),
             @ApiResponse(responseCode = "400", description = "Invalid request.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping
-    public ResponseEntity<UUID> createChange(@Valid @RequestBody CreateChangeRequest request,
-                                             @AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<CreateChangeResponse> createChange(@Valid @RequestBody CreateChangeRequest request,
+                                                             @AuthenticationPrincipal Jwt jwt) {
         String changeLeadId = jwt.getSubject();
         String ownerCampusId = jwt.getClaimAsString("campus_id");
         UUID changeId = handler.handle(new CreateChangeCommand(
@@ -67,6 +67,6 @@ public class CreateChangeController {
                 request.probability(),
                 request.impactLevel()
         ));
-        return ResponseEntity.status(HttpStatus.CREATED).body(changeId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new CreateChangeResponse(changeId));
     }
 }

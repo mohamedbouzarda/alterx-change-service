@@ -51,15 +51,15 @@ public class AddAttachmentController {
             operationId = "addAttachment"
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Attachment uploaded.", content = @Content(schema = @Schema(implementation = UUID.class))),
+            @ApiResponse(responseCode = "201", description = "Attachment uploaded.", content = @Content(schema = @Schema(implementation = AddAttachmentResponse.class))),
             @ApiResponse(responseCode = "400", description = "Invalid request.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping(path = "/{changeId}/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<UUID> addAttachment(@PathVariable UUID changeId,
-                                              @ValidFile @RequestPart("file") MultipartFile file,
-                                              @AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<AddAttachmentResponse> addAttachment(@PathVariable UUID changeId,
+                                                              @ValidFile @RequestPart("file") MultipartFile file,
+                                                              @AuthenticationPrincipal Jwt jwt) {
         String changeLeadId = jwt.getSubject();
         String originalFilename = file.getOriginalFilename();
         assert originalFilename != null;
@@ -73,6 +73,6 @@ public class AddAttachmentController {
                 extension,
                 MultipartFileUtils.getBytesOrThrow(file)
         ));
-        return ResponseEntity.status(HttpStatus.CREATED).body(attachmentId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new AddAttachmentResponse(attachmentId));
     }
 }

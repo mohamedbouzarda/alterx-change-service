@@ -54,13 +54,13 @@ public class AddAttachmentsController {
             operationId = "addAttachments"
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Attachments uploaded.", content = @Content(array = @ArraySchema(schema = @Schema(implementation = UUID.class)))),
+            @ApiResponse(responseCode = "201", description = "Attachments uploaded.", content = @Content(schema = @Schema(implementation = AddAttachmentsResponse.class))),
             @ApiResponse(responseCode = "400", description = "Invalid request.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping(path = "/{changeId}/attachments/bulk", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<List<UUID>> addAttachments(@PathVariable UUID changeId,
+    public ResponseEntity<AddAttachmentsResponse> addAttachments(@PathVariable UUID changeId,
                                                      @ValidFiles @RequestPart("files") MultipartFile[] files,
                                                      @AuthenticationPrincipal Jwt jwt) {
         String changeLeadId = jwt.getSubject();
@@ -77,6 +77,6 @@ public class AddAttachmentsController {
             );
         }).toList();
         List<UUID> attachmentsIds = handler.handle(new AddAttachmentsCommand(changeId, changeLeadId, items));
-        return ResponseEntity.status(HttpStatus.CREATED).body(attachmentsIds);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new AddAttachmentsResponse(attachmentsIds));
     }
 }

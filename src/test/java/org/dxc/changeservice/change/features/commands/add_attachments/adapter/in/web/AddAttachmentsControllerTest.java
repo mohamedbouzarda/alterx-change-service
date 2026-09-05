@@ -46,8 +46,8 @@ class AddAttachmentsControllerTest extends WebAdapterTestSupport {
                         .file(new MockMultipartFile("files", "diagram.PNG", "image/png", "b".getBytes(StandardCharsets.UTF_8)))
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD")))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$[0]").value(firstAttachmentId.toString()))
-                .andExpect(jsonPath("$[1]").value(secondAttachmentId.toString()));
+                .andExpect(jsonPath("$.attachmentIds[0]").value(firstAttachmentId.toString()))
+                .andExpect(jsonPath("$.attachmentIds[1]").value(secondAttachmentId.toString()));
 
         ArgumentCaptor<AddAttachmentsCommand> captor = ArgumentCaptor.forClass(AddAttachmentsCommand.class);
         verify(handler).handle(captor.capture());

@@ -116,6 +116,48 @@ public final class ReviewAssignmentCollection {
         pendingIndex.remove(teamLeadId);
     }
 
+    /**
+     * Removes pending assignments for the given team leads (unassignment rollback).
+     * <p>
+     * Only pending assignments may be removed. Attempting to remove an assignment
+     * that has already recorded a decision or does not exist throws {@link InvalidAssignmentStateException}.
+     * All validation happens before mutating history or indexes to maintain atomicity.
+     *
+     * @param teamLeadIds team leads to unassign
+     * @return unassigned review assignments
+     */
+    public List<ReviewAssignment> removePendingAssignments(TeamLeadId... teamLeadIds) {
+        if (teamLeadIds == null || teamLeadIds.length == 0) {
+            throw new InvalidValueObjectException("Team lead IDs must not be null or empty.");
+        }
+        List<ReviewAssignment> toRemove = new ArrayList<>();
+        Set<TeamLeadId> seen = new HashSet<>();
+        for (TeamLeadId teamLeadId : teamLeadIds) {
+            if (teamLeadId == null) {
+                throw new InvalidValueObjectException("Team lead ID must not be null.");
+            }
+            if (!seen.add(teamLeadId)) {
+                throw new InvalidValueObjectException("Duplicate team lead ID in unassign request: " + teamLeadId.value());
+            }
+            ReviewAssignment assignment = pendingIndex.get(teamLeadId);
+            if (assignment == null) {
+                throw new InvalidAssignmentStateException(
+                        "Cannot unassign: no pending assignment found for team lead [" + teamLeadId.value() + "].");
+            }
+            toRemove.add(assignment);
+        }
+
+        for (ReviewAssignment assignment : toRemove) {
+            pendingIndex.remove(assignment.getTeamLeadId());
+            assignments.removeIf(a -> a.getId().equals(assignment.getId()));
+            PreviousAssignmentId prev = assignment.getPreviousAssignmentId();
+            if (prev != null) {
+                replacementIndex.remove(prev);
+            }
+        }
+        return toRemove;
+    }
+
     // -------------------------------------------------------------------------
     // Query
     // -------------------------------------------------------------------------

@@ -50,15 +50,15 @@ public class AddActionsController {
             operationId = "addActions"
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Actions created.", content = @Content(array = @ArraySchema(schema = @Schema(implementation = UUID.class)))),
+            @ApiResponse(responseCode = "201", description = "Actions created.", content = @Content(schema = @Schema(implementation = AddActionsResponse.class))),
             @ApiResponse(responseCode = "400", description = "Invalid request.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping("/{changeId}/actions/bulk")
-    public ResponseEntity<List<UUID>> addActions(@PathVariable UUID changeId,
-                                                 @Valid @RequestBody AddActionsRequest request,
-                                                 @AuthenticationPrincipal Jwt jwt
+    public ResponseEntity<AddActionsResponse> addActions(@PathVariable UUID changeId,
+                                                         @Valid @RequestBody AddActionsRequest request,
+                                                         @AuthenticationPrincipal Jwt jwt
     ) {
         String changeLeadId = jwt.getSubject();
         List<UUID> actionsIds = handler.handle(new AddActionsCommand(
@@ -70,6 +70,6 @@ public class AddActionsController {
                         action.rollbackPlan()
                 )).toList()
         ));
-        return ResponseEntity.status(HttpStatus.CREATED).body(actionsIds);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new AddActionsResponse(actionsIds));
     }
 }

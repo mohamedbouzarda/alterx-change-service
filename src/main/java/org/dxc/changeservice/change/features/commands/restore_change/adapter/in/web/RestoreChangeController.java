@@ -48,13 +48,13 @@ public class RestoreChangeController {
             operationId = "restoreChange"
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Change restored.", content = @Content(schema = @Schema(implementation = UUID.class))),
+            @ApiResponse(responseCode = "200", description = "Change restored.", content = @Content(schema = @Schema(implementation = RestoreChangeResponse.class))),
             @ApiResponse(responseCode = "400", description = "Invalid request.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping("/{changeId}/restore")
-    public ResponseEntity<UUID> restoreChange(
+    public ResponseEntity<RestoreChangeResponse> restoreChange(
             @PathVariable UUID changeId,
             @AuthenticationPrincipal Jwt jwt
     ) {
@@ -62,6 +62,6 @@ public class RestoreChangeController {
         handler.handle(
                 new RestoreChangeCommand(changeId, deletedByUserId)
         );
-        return ResponseEntity.ok(changeId);
+        return ResponseEntity.ok(new RestoreChangeResponse(changeId));
     }
 }

@@ -53,8 +53,8 @@ class AddActionsControllerTest extends WebAdapterTestSupport {
                                 new AddActionsRequest.ActionRequest("Smoke test", "Verify health", "Escalate")
                         )))))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$[0]").value(firstActionId.toString()))
-                .andExpect(jsonPath("$[1]").value(secondActionId.toString()));
+                .andExpect(jsonPath("$.actionIds[0]").value(firstActionId.toString()))
+                .andExpect(jsonPath("$.actionIds[1]").value(secondActionId.toString()));
 
         ArgumentCaptor<AddActionsCommand> captor = ArgumentCaptor.forClass(AddActionsCommand.class);
         verify(handler).handle(captor.capture());

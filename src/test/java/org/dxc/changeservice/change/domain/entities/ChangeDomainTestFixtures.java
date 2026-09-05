@@ -45,7 +45,7 @@ final class ChangeDomainTestFixtures {
     static Change outsourcingReviewChangeWithApprovedAction() {
         Action action = action("Configure gateway");
         Change change = teamReviewChangeWith(action);
-        change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
+        change.assignTeamLeadsToAction(action.getId(), TEAM_LEAD_ID);
         change.recordTeamLeadDecisionOnAction(action.getId(), TEAM_LEAD_ID, ReviewDecision.APPROVED, "Ready");
         change.submitToOutsourcingManager();
         return change;
@@ -53,7 +53,7 @@ final class ChangeDomainTestFixtures {
 
     static Change readyForImplementationChangeWithApprovedAction(Action action) {
         Change change = teamReviewChangeWith(action);
-        change.assignTeamLeadToAction(action.getId(), TEAM_LEAD_ID);
+        change.assignTeamLeadsToAction(action.getId(), TEAM_LEAD_ID);
         change.recordTeamLeadDecisionOnAction(action.getId(), TEAM_LEAD_ID, ReviewDecision.APPROVED, "Ready");
         change.submitToOutsourcingManager();
         change.recordOutsourcingManagerDecision(ReviewDecision.APPROVED, "Approved");

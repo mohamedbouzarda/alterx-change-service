@@ -5,8 +5,10 @@ import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.exceptions.InvalidAssignmentStateException;
 import org.dxc.changeservice.change.domain.valueobjects.*;
 import org.dxc.changeservice.shared.domain.exceptions.InvalidEntityStateTransitionException;
+import org.dxc.changeservice.shared.domain.exceptions.InvalidValueObjectException;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -95,20 +97,53 @@ public final class Action {
     // -------------------------------------------------------------------------
 
     /**
-     * Assigns a team lead to review and implement this Action.
+     * Assigns one or more team leads to review and implement this Action.
      * Additional reviewers may be assigned throughout team review, including
      * after earlier approvals, until the Change is submitted.
      */
-    ReviewAssignment assignTeamLead(TeamLeadId teamLeadId) {
-        requireOneOf("assign team lead to action",
+    List<ReviewAssignment> assignTeamLeads(TeamLeadId... teamLeadIds) {
+        if (teamLeadIds == null || teamLeadIds.length == 0) {
+            throw new InvalidValueObjectException("Team lead IDs must not be null or empty.");
+        }
+        requireOneOf("assign team leads to action",
                 ActionStatus.DRAFT,
                 ActionStatus.PENDING_ASSIGNMENT,
                 ActionStatus.IN_REVIEW,
                 ActionStatus.READY_FOR_EXECUTION);
-        ReviewAssignment assignment = ReviewAssignment.create(teamLeadId);
-        teamLeadAssignments.add(assignment);
+        List<ReviewAssignment> created = new ArrayList<>(teamLeadIds.length);
+        for (TeamLeadId teamLeadId : teamLeadIds) {
+            if (teamLeadId == null) {
+                throw new InvalidValueObjectException("Team lead ID must not be null.");
+            }
+            ReviewAssignment assignment = ReviewAssignment.create(teamLeadId);
+            teamLeadAssignments.add(assignment);
+            created.add(assignment);
+        }
         this.status = ActionStatus.IN_REVIEW;
-        return assignment;
+        return created;
+    }
+
+    /**
+     * Unassigns one or more pending team leads from this Action (rollback).
+     * Only permitted while the Action is IN_REVIEW.
+     * Recalculates status:
+     * - If no active assignments remain -> PENDING_ASSIGNMENT
+     * - If remaining active assignments are all approved -> READY_FOR_EXECUTION
+     * - Otherwise -> remains IN_REVIEW
+     */
+    List<ReviewAssignment> unassignTeamLeads(TeamLeadId... teamLeadIds) {
+        requireOneOf("unassign team leads from action", ActionStatus.IN_REVIEW);
+        List<ReviewAssignment> removed = teamLeadAssignments.removePendingAssignments(teamLeadIds);
+        recalculateStatusAfterUnassignment();
+        return removed;
+    }
+
+    private void recalculateStatusAfterUnassignment() {
+        if (teamLeadAssignments.activeAssignments().isEmpty()) {
+            this.status = ActionStatus.PENDING_ASSIGNMENT;
+        } else {
+            recalculateReviewStatus();
+        }
     }
 
     /**

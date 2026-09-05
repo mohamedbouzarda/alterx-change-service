@@ -55,7 +55,7 @@ public class AssignTeamLeadHandler implements IAssignTeamLeadHandler {
         }
 
         if (command.previousAssignmentId() == null) {
-            change.assignTeamLeadToAction(command.actionId(), teamLeadId);
+            change.assignTeamLeadsToAction(command.actionId(), teamLeadId);
         } else {
             change.replaceRejectedTeamLeadOnAction(
                     command.actionId(),

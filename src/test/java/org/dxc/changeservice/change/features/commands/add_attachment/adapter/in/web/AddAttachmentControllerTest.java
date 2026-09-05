@@ -21,6 +21,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @DisplayName("AddAttachmentController web adapter")
@@ -47,7 +48,7 @@ class AddAttachmentControllerTest extends WebAdapterTestSupport {
                                 "content".getBytes(StandardCharsets.UTF_8)))
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD")))
                 .andExpect(status().isCreated())
-                .andExpect(content().string("\"" + attachmentId + "\""));
+                .andExpect(jsonPath("$.attachmentId").value(attachmentId.toString()));
 
         ArgumentCaptor<AddAttachmentCommand> captor = ArgumentCaptor.forClass(AddAttachmentCommand.class);
         verify(handler).handle(captor.capture());

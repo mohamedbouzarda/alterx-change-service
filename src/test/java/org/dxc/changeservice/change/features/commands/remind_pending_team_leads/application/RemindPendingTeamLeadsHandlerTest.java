@@ -45,7 +45,7 @@ class RemindPendingTeamLeadsHandlerTest {
     void given_pending_assignments_when_remind_pending_team_leads_then_reminder_event_is_published() {
         Action action = action("Reminder action");
         Change change = teamReviewChangeWith(action);
-        change.assignTeamLeadToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
+        change.assignTeamLeadsToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
         change.clearDomainEvents();
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
 

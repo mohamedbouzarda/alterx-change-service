@@ -432,19 +432,40 @@ public final class Change extends AbstractAggregateRoot<UUID> {
     // =========================================================================
 
     /**
-     * Assigns a team lead to an Action for review.
+     * Assigns one or more team leads to an Action for review.
      * Only permitted while the Change is in TEAM_REVIEW.
      *
-     * @param actionId   action identifier
-     * @param teamLeadId assigned Team Lead identifier
+     * @param actionId    action identifier
+     * @param teamLeadIds assigned Team Lead identifiers
      */
-    public void assignTeamLeadToAction(UUID actionId, TeamLeadId teamLeadId) {
-        requireOneOf("assign team lead to action", ChangeStatus.TEAM_REVIEW);
-        ReviewAssignment assignment = findActionOrThrow(actionId).assignTeamLead(teamLeadId);
-        raiseDomainEvents(new TeamLeadAssignedToActionEvent(
-                id, key, actionId, assignment.getId(), null, teamLeadId,
-                TeamLeadAssignmentReason.INITIAL_ASSIGNMENT,
-                Instant.now()));
+    public void assignTeamLeadsToAction(UUID actionId, TeamLeadId... teamLeadIds) {
+        requireOneOf("assign team leads to action", ChangeStatus.TEAM_REVIEW);
+        List<ReviewAssignment> assignments = findActionOrThrow(actionId).assignTeamLeads(teamLeadIds);
+        Instant now = Instant.now();
+        for (ReviewAssignment assignment : assignments) {
+            raiseDomainEvents(new TeamLeadAssignedToActionEvent(
+                    id, key, actionId, assignment.getId(), null, assignment.getTeamLeadId(),
+                    TeamLeadAssignmentReason.INITIAL_ASSIGNMENT,
+                    now));
+        }
+    }
+
+    /**
+     * Unassigns one or more pending team leads from an Action (rollback of mistaken assignment).
+     * Only permitted while the Change is in TEAM_REVIEW.
+     *
+     * @param actionId    action identifier
+     * @param teamLeadIds team leads to unassign
+     */
+    public void unassignTeamLeadsFromAction(UUID actionId, TeamLeadId... teamLeadIds) {
+        requireOneOf("unassign team leads from action", ChangeStatus.TEAM_REVIEW);
+        Action action = findActionOrThrow(actionId);
+        List<ReviewAssignment> removed = action.unassignTeamLeads(teamLeadIds);
+        List<TeamLeadId> unassignedIds = removed.stream()
+                .map(ReviewAssignment::getTeamLeadId)
+                .toList();
+        raiseDomainEvents(new TeamLeadsUnassignedFromActionEvent(
+                id, key, action.getId(), unassignedIds, Instant.now()));
     }
 
     /**

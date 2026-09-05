@@ -216,4 +216,71 @@ class ReviewAssignmentCollectionTest {
                 .isInstanceOf(DuplicateEntityException.class)
                 .hasMessageContaining("has more than one replacement");
     }
+
+    @Test
+    void given_pending_assignment_when_unassigned_then_it_is_removed_from_pending_index_and_history() {
+        TeamLeadId teamLeadId = TeamLeadId.of("team-lead-1");
+        ReviewAssignment assignment = ReviewAssignment.create(teamLeadId);
+        ReviewAssignmentCollection collection = ReviewAssignmentCollection.empty();
+        collection.add(assignment);
+
+        List<ReviewAssignment> removed = collection.removePendingAssignments(teamLeadId);
+
+        assertThat(removed).containsExactly(assignment);
+        assertThat(collection.isEmpty()).isTrue();
+        assertThat(collection.findPendingByTeamLeadId(teamLeadId)).isEmpty();
+    }
+
+    @Test
+    void given_bulk_pending_assignments_when_unassigned_then_all_are_removed() {
+        TeamLeadId lead1 = TeamLeadId.of("team-lead-1");
+        TeamLeadId lead2 = TeamLeadId.of("team-lead-2");
+        ReviewAssignmentCollection collection = ReviewAssignmentCollection.empty();
+        collection.add(ReviewAssignment.create(lead1));
+        collection.add(ReviewAssignment.create(lead2));
+
+        List<ReviewAssignment> removed = collection.removePendingAssignments(lead1, lead2);
+
+        assertThat(removed).hasSize(2);
+        assertThat(collection.isEmpty()).isTrue();
+        assertThat(collection.findPendingByTeamLeadId(lead1)).isEmpty();
+        assertThat(collection.findPendingByTeamLeadId(lead2)).isEmpty();
+    }
+
+    @Test
+    void given_decided_assignment_when_unassigned_then_invalid_assignment_state_exception_is_thrown() {
+        TeamLeadId lead = TeamLeadId.of("team-lead-1");
+        ReviewAssignment closed = ReviewAssignment.reconstitute(
+                UUID.randomUUID(), lead, REVIEWED_AT, null,
+                ReviewDecision.APPROVED, REVIEWED_AT, "Approved");
+        ReviewAssignmentCollection collection = ReviewAssignmentCollection.of(List.of(closed));
+
+        assertThatThrownBy(() -> collection.removePendingAssignments(lead))
+                .isInstanceOf(InvalidAssignmentStateException.class)
+                .hasMessageContaining("no pending assignment found");
+    }
+
+    @Test
+    void given_replacement_assignment_when_unassigned_then_previous_can_be_replaced_again() {
+        TeamLeadId originalLead = TeamLeadId.of("team-lead-1");
+        TeamLeadId replacementLead = TeamLeadId.of("team-lead-2");
+        TeamLeadId nextReplacementLead = TeamLeadId.of("team-lead-3");
+        ReviewAssignment original = ReviewAssignment.reconstitute(
+                UUID.randomUUID(), originalLead, REVIEWED_AT, null,
+                ReviewDecision.REJECTED, REVIEWED_AT, "Rejected");
+        ReviewAssignmentCollection collection = ReviewAssignmentCollection.of(List.of(original));
+
+        ReviewAssignment replacement = ReviewAssignment.createReplacement(
+                replacementLead, PreviousAssignmentId.of(original.getId()));
+        collection.add(replacement);
+
+        collection.removePendingAssignments(replacementLead);
+
+        // Can now replace the original rejected assignment again
+        ReviewAssignment nextReplacement = ReviewAssignment.createReplacement(
+                nextReplacementLead, PreviousAssignmentId.of(original.getId()));
+        collection.add(nextReplacement);
+
+        assertThat(collection.findPendingByTeamLeadId(nextReplacementLead)).contains(nextReplacement);
+    }
 }

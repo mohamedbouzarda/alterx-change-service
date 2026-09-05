@@ -21,6 +21,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @DisplayName("AddActionController web adapter")
@@ -50,7 +51,7 @@ class AddActionControllerTest extends WebAdapterTestSupport {
                                 "Deploy new API version.",
                                 "Rollback to previous deployment."))))
                 .andExpect(status().isCreated())
-                .andExpect(content().string("\"" + actionId + "\""));
+                .andExpect(jsonPath("$.actionId").value(actionId.toString()));
 
         ArgumentCaptor<AddActionCommand> captor = ArgumentCaptor.forClass(AddActionCommand.class);
         verify(handler).handle(captor.capture());

@@ -271,7 +271,8 @@ classDiagram
         +addAction(title: Title, desc: Description, rollback: RollbackPlan): UUID
         +updateAction(actionId: UUID, title: Title, desc: Description, rollback: RollbackPlan): void
         +removeAction(actionId: UUID): void
-        +assignTeamLeadToAction(actionId: UUID, teamLeadId: TeamLeadId): UUID
+        +assignTeamLeadsToAction(actionId: UUID, teamLeadIds: TeamLeadId...): void
+        +unassignTeamLeadsFromAction(actionId: UUID, teamLeadIds: TeamLeadId...): void
         +recordTeamLeadDecision(actionId: UUID, assignmentId: UUID, leadId: TeamLeadId, decision: ReviewDecision, justification: String): void
         +autoRejectExpiredAssignments(now: Instant): int
         +submitToOutsourcingReview(): void

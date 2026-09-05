@@ -68,8 +68,7 @@ class UpdateActionHandlerTest {
         Change change = teamReviewChangeWith(action);
         TeamLeadId firstLead = TeamLeadId.of(TEAM_LEAD_ID);
         TeamLeadId secondLead = TeamLeadId.of("second-team-lead");
-        change.assignTeamLeadToAction(action.getId(), firstLead);
-        change.assignTeamLeadToAction(action.getId(), secondLead);
+        change.assignTeamLeadsToAction(action.getId(), firstLead, secondLead);
         change.recordTeamLeadDecisionOnAction(
                 action.getId(), firstLead, ReviewDecision.REQUEST_REWORK, "Clarify description");
         change.recordTeamLeadDecisionOnAction(
