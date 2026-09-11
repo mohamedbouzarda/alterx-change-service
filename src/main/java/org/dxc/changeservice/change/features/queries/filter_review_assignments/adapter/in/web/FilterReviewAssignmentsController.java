@@ -34,7 +34,7 @@ import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
 @Tag(name = "Review Assignments", description = "Operations for assigning team leads and recording review decisions.")
 @RestController
 @RequestMapping("/changes/{changeId}/actions/{actionId}/review-assignments")
-@RolesAllowed({"CHANGE_LEAD", "TEAM_LEAD", "CHANGE_MANAGER", "OUTSOURCING_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER"})
+@RolesAllowed({"CHANGE_LEAD", "TEAM_LEAD", "CHANGE_MANAGER", "OUTSOURCING_MANAGER", "INCIDENT_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER"})
 @Validated
 public class FilterReviewAssignmentsController {
     private final IFilterReviewAssignmentsHandler handler;

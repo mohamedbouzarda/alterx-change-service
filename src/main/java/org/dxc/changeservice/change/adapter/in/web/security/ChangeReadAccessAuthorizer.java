@@ -23,6 +23,7 @@ public class ChangeReadAccessAuthorizer {
     private static final String TEAM_LEAD = "ROLE_TEAM_LEAD";
     private static final String OUTSOURCING_MANAGER = "ROLE_OUTSOURCING_MANAGER";
     private static final String CHANGE_MANAGER = "ROLE_CHANGE_MANAGER";
+    private static final String INCIDENT_MANAGER = "ROLE_INCIDENT_MANAGER";
 
     private final IGetChangeByIdHandler getChangeByIdHandler;
     private final IChangeTeamLeadAssignment teamLeadAssignment;
@@ -85,7 +86,8 @@ public class ChangeReadAccessAuthorizer {
         boolean canReadOwnChanges = hasRole(authentication, CHANGE_LEAD);
         boolean canReadClientCampusChanges = hasRole(authentication, OUTSOURCING_MANAGER)
                 && hasCampus(callerCampusId);
-        boolean canReadOwnerCampusChanges = hasRole(authentication, CHANGE_MANAGER)
+        boolean canReadOwnerCampusChanges = (hasRole(authentication, CHANGE_MANAGER)
+                || hasRole(authentication, INCIDENT_MANAGER))
                 && hasCampus(callerCampusId);
         boolean canReadAssignedTeamLeadChanges = hasRole(authentication, TEAM_LEAD);
 

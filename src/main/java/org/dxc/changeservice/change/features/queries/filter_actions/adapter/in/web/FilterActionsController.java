@@ -34,7 +34,7 @@ import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
 @Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
 @RestController
 @RequestMapping("/changes/{changeId}/actions")
-@RolesAllowed({"CHANGE_LEAD", "TEAM_LEAD", "CHANGE_MANAGER", "OUTSOURCING_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER"})
+@RolesAllowed({"CHANGE_LEAD", "TEAM_LEAD", "CHANGE_MANAGER", "OUTSOURCING_MANAGER", "INCIDENT_MANAGER", "CHANGE_SERVICE_INTERNAL_CALLER"})
 @Validated
 public class FilterActionsController {
     private final IFilterActionsHandler handler;

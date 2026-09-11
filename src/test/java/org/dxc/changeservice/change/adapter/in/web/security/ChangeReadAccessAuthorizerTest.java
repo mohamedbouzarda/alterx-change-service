@@ -60,6 +60,31 @@ class ChangeReadAccessAuthorizerTest {
     }
 
     @Test
+    void given_incident_manager_with_matching_owner_campus_when_change_is_read_then_access_is_granted() {
+        boolean allowed = authorizer().readScope(
+                jwt("incident-manager-1", "owner-campus-1"), authentication("INCIDENT_MANAGER"))
+                .allows("change-lead-1", "client-campus-1", "owner-campus-1");
+
+        assertThat(allowed).isTrue();
+    }
+
+    @Test
+    void given_incident_manager_with_different_owner_campus_when_change_is_read_then_access_is_denied() {
+        boolean allowed = authorizer().readScope(
+                jwt("incident-manager-1", "other-campus"), authentication("INCIDENT_MANAGER"))
+                .allows("change-lead-1", "client-campus-1", "owner-campus-1");
+
+        assertThat(allowed).isFalse();
+    }
+
+    @Test
+    void given_incident_manager_with_blank_campus_id_when_read_scope_is_created_then_authorization_denied_is_thrown() {
+        assertThatThrownBy(() -> authorizer().readScope(
+                jwt("incident-manager-1", "   "), authentication("INCIDENT_MANAGER")))
+                .isInstanceOf(AuthorizationDeniedException.class);
+    }
+
+    @Test
     void given_change_lead_reading_their_own_change_when_change_is_read_then_access_is_granted() {
         boolean allowed = authorizer().readScope(
                 jwt("change-lead-1", "any-campus"), authentication("CHANGE_LEAD"))
@@ -117,7 +142,7 @@ class ChangeReadAccessAuthorizerTest {
     @Test
     void given_caller_without_any_matching_roles_when_read_scope_is_created_then_authorization_denied_is_thrown() {
         assertThatThrownBy(() -> authorizer().readScope(
-                jwt("random-user", "campus-1"), authentication("INCIDENT_MANAGER")))
+                jwt("random-user", "campus-1"), authentication("UNKNOWN_ROLE")))
                 .isInstanceOf(AuthorizationDeniedException.class)
                 .hasMessageContaining("not allowed to read this change");
     }
