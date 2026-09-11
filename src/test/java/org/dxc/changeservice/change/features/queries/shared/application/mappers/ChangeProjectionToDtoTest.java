@@ -1,4 +1,4 @@
-package org.dxc.changeservice.change.features.queries.shared.mappers;
+package org.dxc.changeservice.change.features.queries.shared.application.mappers;
 
 import org.dxc.changeservice.change.domain.enums.ChangeStatus;
 import org.dxc.changeservice.change.domain.enums.ImpactLevel;
@@ -6,7 +6,6 @@ import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
 import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse;
 import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeSummaryResponse;
-import org.dxc.changeservice.change.features.queries.shared.application.mappers.ChangeProjectionToDto;
 import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeDetailProjection;
 import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeSummaryProjection;
 import org.junit.jupiter.api.DisplayName;
