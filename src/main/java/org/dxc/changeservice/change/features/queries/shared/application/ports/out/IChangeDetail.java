@@ -8,7 +8,7 @@ import java.util.UUID;
 /**
  * Read-side port for retrieving a Change's core detail and child counts.
  */
-public interface IChangeDetailQuery {
+public interface IChangeDetail {
     Optional<ChangeDetailProjection> findById(UUID changeId);
 
     Optional<ChangeDetailProjection> findByKey(String changeKey);

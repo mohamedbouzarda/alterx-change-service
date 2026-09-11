@@ -1,6 +1,6 @@
 package org.dxc.changeservice.change.features.queries.check_change_existence.application;
 
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistence;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ import static org.mockito.Mockito.when;
 class CheckChangeExistenceHandlerTest {
 
     @Mock
-    private IChangeExistenceQuery changeExistenceQuery;
+    private IChangeExistence changeExistence;
 
     @InjectMocks
     private CheckChangeExistenceHandler handler;
@@ -28,7 +28,7 @@ class CheckChangeExistenceHandlerTest {
     @Test
     void given_existing_active_change_when_checked_then_handler_completes() {
         UUID changeId = UUID.randomUUID();
-        when(changeExistenceQuery.existsById(changeId)).thenReturn(true);
+        when(changeExistence.existsById(changeId)).thenReturn(true);
 
         assertThatCode(() -> handler.handle(new CheckChangeExistenceQuery(changeId)))
                 .doesNotThrowAnyException();
@@ -37,7 +37,7 @@ class CheckChangeExistenceHandlerTest {
     @Test
     void given_missing_or_deleted_change_when_checked_then_resource_not_found_is_thrown() {
         UUID changeId = UUID.randomUUID();
-        when(changeExistenceQuery.existsById(changeId)).thenReturn(false);
+        when(changeExistence.existsById(changeId)).thenReturn(false);
 
         assertThatThrownBy(() -> handler.handle(new CheckChangeExistenceQuery(changeId)))
                 .isInstanceOf(ResourceNotFoundException.class);

@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.adapter.in.web.security;
 
 import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse;
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeTeamLeadAssignmentQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeTeamLeadAssignment;
 import org.dxc.changeservice.change.features.queries.filter_changes.application.ChangeReadScope;
 import org.dxc.changeservice.change.features.queries.get_change_by_id.application.GetChangeByIdQuery;
 import org.dxc.changeservice.change.features.queries.get_change_by_id.application.port.in.IGetChangeByIdHandler;
@@ -25,14 +25,14 @@ public class ChangeReadAccessAuthorizer {
     private static final String CHANGE_MANAGER = "ROLE_CHANGE_MANAGER";
 
     private final IGetChangeByIdHandler getChangeByIdHandler;
-    private final IChangeTeamLeadAssignmentQuery teamLeadAssignmentQuery;
+    private final IChangeTeamLeadAssignment teamLeadAssignment;
 
     public ChangeReadAccessAuthorizer(
             IGetChangeByIdHandler getChangeByIdHandler,
-            IChangeTeamLeadAssignmentQuery teamLeadAssignmentQuery
+            IChangeTeamLeadAssignment teamLeadAssignment
     ) {
         this.getChangeByIdHandler = getChangeByIdHandler;
-        this.teamLeadAssignmentQuery = teamLeadAssignmentQuery;
+        this.teamLeadAssignment = teamLeadAssignment;
     }
 
     /**
@@ -51,7 +51,7 @@ public class ChangeReadAccessAuthorizer {
             return;
         }
         if (scope.allowAssignedTeamLeadChanges()
-                && teamLeadAssignmentQuery.hasCurrentAssignment(changeId, scope.callerId())) {
+                && teamLeadAssignment.hasCurrentAssignment(changeId, scope.callerId())) {
             return;
         }
         throw new AuthorizationDeniedException("The caller is not allowed to read this change");

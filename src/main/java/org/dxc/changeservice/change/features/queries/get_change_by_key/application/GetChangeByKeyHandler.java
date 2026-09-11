@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.features.queries.get_change_by_key.applicat
 
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.features.queries.shared.application.mappers.ChangeProjectionToDto;
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeDetailQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeDetail;
 import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse;
 import org.dxc.changeservice.change.features.queries.get_change_by_key.application.port.in.IGetChangeByKeyHandler;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
@@ -12,16 +12,16 @@ import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundExcep
  */
 public class GetChangeByKeyHandler implements IGetChangeByKeyHandler {
 
-    private final IChangeDetailQuery changeDetailQuery;
+    private final IChangeDetail changeDetail;
 
-    public GetChangeByKeyHandler(IChangeDetailQuery changeDetailQuery) {
-        this.changeDetailQuery = changeDetailQuery;
+    public GetChangeByKeyHandler(IChangeDetail changeDetail) {
+        this.changeDetail = changeDetail;
     }
 
     @Override
     public ChangeDetailResponse handle(GetChangeByKeyQuery query) {
         ChangeKey key = ChangeKey.of(query.key());
-        return changeDetailQuery.findByKey(key.value())
+        return changeDetail.findByKey(key.value())
                 .map(ChangeProjectionToDto::toDetailResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Change", query.key()));
     }

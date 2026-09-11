@@ -5,7 +5,7 @@ import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
 import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse;
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeDetailQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeDetail;
 import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeDetailProjection;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.junit.jupiter.api.DisplayName;
@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 class GetChangeByIdHandlerTest {
 
     @Mock
-    private IChangeDetailQuery changeDetailQuery;
+    private IChangeDetail changeDetail;
 
     @InjectMocks
     private GetChangeByIdHandler handler;
@@ -36,7 +36,7 @@ class GetChangeByIdHandlerTest {
     @Test
     void given_existing_change_when_get_by_id_then_detail_response_is_returned() {
         UUID changeId = UUID.randomUUID();
-        when(changeDetailQuery.findById(changeId)).thenReturn(Optional.of(detailProjection(changeId)));
+        when(changeDetail.findById(changeId)).thenReturn(Optional.of(detailProjection(changeId)));
 
         ChangeDetailResponse response = handler.handle(new GetChangeByIdQuery(changeId));
 
@@ -49,7 +49,7 @@ class GetChangeByIdHandlerTest {
     @Test
     void given_missing_change_when_get_by_id_then_resource_not_found_is_thrown() {
         UUID changeId = UUID.randomUUID();
-        when(changeDetailQuery.findById(changeId)).thenReturn(Optional.empty());
+        when(changeDetail.findById(changeId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> handler.handle(new GetChangeByIdQuery(changeId)))
                 .isInstanceOf(ResourceNotFoundException.class);

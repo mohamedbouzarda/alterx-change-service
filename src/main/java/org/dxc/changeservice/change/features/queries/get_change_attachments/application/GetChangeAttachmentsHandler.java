@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.features.queries.get_change_attachments.app
 
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.dtos.AttachmentResponse;
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.mappers.AttachmentProjectionToDto;
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistence;
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.port.in.IGetChangeAttachmentsHandler;
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.port.out.IGetChangeAttachments;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
@@ -13,20 +13,20 @@ import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
  */
 public class GetChangeAttachmentsHandler implements IGetChangeAttachmentsHandler {
 
-    private final IChangeExistenceQuery changeExistenceQuery;
+    private final IChangeExistence changeExistence;
     private final IGetChangeAttachments getChangeAttachments;
 
     public GetChangeAttachmentsHandler(
-            IChangeExistenceQuery changeExistenceQuery,
+            IChangeExistence changeExistence,
             IGetChangeAttachments getChangeAttachments
     ) {
-        this.changeExistenceQuery = changeExistenceQuery;
+        this.changeExistence = changeExistence;
         this.getChangeAttachments = getChangeAttachments;
     }
 
     @Override
     public PageResponse<AttachmentResponse> handle(GetChangeAttachmentsQuery query) {
-        if (!changeExistenceQuery.existsById(query.changeId())) {
+        if (!changeExistence.existsById(query.changeId())) {
             throw new ResourceNotFoundException("Change", query.changeId());
         }
 

@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.adapter.in.web.security;
 
 import org.dxc.changeservice.change.features.queries.get_change_by_id.application.port.in.IGetChangeByIdHandler;
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeTeamLeadAssignmentQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeTeamLeadAssignment;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,7 +30,7 @@ class ChangeReadAccessAuthorizerTest {
     private IGetChangeByIdHandler getChangeByIdHandler;
 
     @Mock
-    private IChangeTeamLeadAssignmentQuery teamLeadAssignmentQuery;
+    private IChangeTeamLeadAssignment teamLeadAssignment;
 
     @Test
     void given_outsourcing_manager_with_matching_client_campus_when_change_is_read_then_access_is_granted() {
@@ -87,7 +87,7 @@ class ChangeReadAccessAuthorizerTest {
     @Test
     void given_team_lead_with_current_assignment_when_change_is_read_then_access_is_granted() {
         UUID changeId = UUID.randomUUID();
-        when(teamLeadAssignmentQuery.hasCurrentAssignment(changeId, "team-lead-1")).thenReturn(true);
+        when(teamLeadAssignment.hasCurrentAssignment(changeId, "team-lead-1")).thenReturn(true);
 
         assertThatCode(() -> authorizer().authorize(
                 jwt("team-lead-1", null),
@@ -102,7 +102,7 @@ class ChangeReadAccessAuthorizerTest {
     @Test
     void given_team_lead_without_current_assignment_when_change_is_read_then_access_is_denied() {
         UUID changeId = UUID.randomUUID();
-        when(teamLeadAssignmentQuery.hasCurrentAssignment(changeId, "team-lead-1")).thenReturn(false);
+        when(teamLeadAssignment.hasCurrentAssignment(changeId, "team-lead-1")).thenReturn(false);
 
         assertThatThrownBy(() -> authorizer().authorize(
                 jwt("team-lead-1", null),
@@ -162,7 +162,7 @@ class ChangeReadAccessAuthorizerTest {
     }
 
     private ChangeReadAccessAuthorizer authorizer() {
-        return new ChangeReadAccessAuthorizer(getChangeByIdHandler, teamLeadAssignmentQuery);
+        return new ChangeReadAccessAuthorizer(getChangeByIdHandler, teamLeadAssignment);
     }
 
     private Jwt jwt(String subject, String campusId) {

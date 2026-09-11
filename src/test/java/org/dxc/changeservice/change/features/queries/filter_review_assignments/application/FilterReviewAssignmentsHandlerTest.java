@@ -3,7 +3,7 @@ package org.dxc.changeservice.change.features.queries.filter_review_assignments.
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.dtos.ReviewAssignmentSummaryResponse;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.port.out.IActionBelongsToChangeQuery;
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistence;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.projections.ReviewAssignmentSummaryProjection;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.port.out.IFilterReviewAssignments;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 class FilterReviewAssignmentsHandlerTest {
 
     @Mock
-    private IChangeExistenceQuery changeExistenceQuery;
+    private IChangeExistence changeExistence;
 
     @Mock
     private IActionBelongsToChangeQuery actionBelongsToChangeQuery;
@@ -59,7 +59,7 @@ class FilterReviewAssignmentsHandlerTest {
         when(projection.getAssignedAt()).thenReturn(Instant.parse("2026-05-25T08:00:00Z"));
         when(projection.getReviewDecision()).thenReturn(ReviewDecision.APPROVED);
         when(projection.getJustification()).thenReturn("Approved");
-        when(changeExistenceQuery.existsById(changeId)).thenReturn(true);
+        when(changeExistence.existsById(changeId)).thenReturn(true);
         when(actionBelongsToChangeQuery.existsByIdAndChangeId(actionId, changeId)).thenReturn(true);
         when(filterReviewAssignments.filter(changeId, actionId, filter, pageQuery))
                 .thenReturn(new PageResult<>(List.of(projection), 0, 10, 1, pageQuery.sorts()));
@@ -92,7 +92,7 @@ class FilterReviewAssignmentsHandlerTest {
         ReviewAssignmentFilter filter = ReviewAssignmentFilter.builder().teamLeadId("team-lead-2").build();
         UUID changeId = UUID.randomUUID();
         UUID actionId = UUID.randomUUID();
-        when(changeExistenceQuery.existsById(changeId)).thenReturn(true);
+        when(changeExistence.existsById(changeId)).thenReturn(true);
         when(actionBelongsToChangeQuery.existsByIdAndChangeId(actionId, changeId)).thenReturn(true);
         when(filterReviewAssignments.filter(changeId, actionId, filter, pageQuery))
                 .thenReturn(new PageResult<>(List.of(), 1, 20, 45, pageQuery.sorts()));
@@ -118,7 +118,7 @@ class FilterReviewAssignmentsHandlerTest {
         UUID changeId = UUID.randomUUID();
         UUID actionId = UUID.randomUUID();
         ReviewAssignmentFilter filter = ReviewAssignmentFilter.empty();
-        when(changeExistenceQuery.existsById(changeId)).thenReturn(true);
+        when(changeExistence.existsById(changeId)).thenReturn(true);
         when(actionBelongsToChangeQuery.existsByIdAndChangeId(actionId, changeId)).thenReturn(false);
 
         assertThatThrownBy(() -> handler.handle(

@@ -1,6 +1,6 @@
 package org.dxc.changeservice.change.features.queries.get_change_attachments.application;
 
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistence;
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.projections.AttachmentSummaryProjection;
 import org.dxc.changeservice.change.features.queries.get_change_attachments.application.port.out.IGetChangeAttachments;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 class GetChangeAttachmentsHandlerTest {
 
     @Mock
-    private IChangeExistenceQuery changeExistenceQuery;
+    private IChangeExistence changeExistence;
 
     @Mock
     private IGetChangeAttachments getChangeAttachments;
@@ -41,7 +41,7 @@ class GetChangeAttachmentsHandlerTest {
     void given_existing_change_when_attachments_are_listed_then_safe_metadata_is_returned() {
         UUID changeId = UUID.randomUUID();
         UUID attachmentId = UUID.randomUUID();
-        when(changeExistenceQuery.existsById(changeId)).thenReturn(true);
+        when(changeExistence.existsById(changeId)).thenReturn(true);
         when(getChangeAttachments.findByChangeId(changeId, PageQuery.of(0, 20))).thenReturn(
                 new PageResult<>(List.of(attachmentProjection(attachmentId)), 0, 20, 1, List.of()));
 
@@ -59,7 +59,7 @@ class GetChangeAttachmentsHandlerTest {
     @Test
     void given_missing_change_when_attachments_are_listed_then_not_found_is_returned_without_querying_attachments() {
         UUID changeId = UUID.randomUUID();
-        when(changeExistenceQuery.existsById(changeId)).thenReturn(false);
+        when(changeExistence.existsById(changeId)).thenReturn(false);
 
         assertThatThrownBy(() -> handler.handle(new GetChangeAttachmentsQuery(changeId, PageQuery.of(0, 20))))
                 .isInstanceOf(ResourceNotFoundException.class);

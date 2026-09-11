@@ -2,7 +2,7 @@ package org.dxc.changeservice.change.features.queries.filter_actions.application
 
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.dtos.ActionSummaryResponse;
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistence;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.projections.ActionSummaryProjection;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.out.IFilterActions;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
@@ -34,7 +34,7 @@ import static org.mockito.Mockito.when;
 class FilterActionsHandlerTest {
 
     @Mock
-    private IChangeExistenceQuery changeExistenceQuery;
+    private IChangeExistence changeExistence;
 
     @Mock
     private IFilterActions filterActions;
@@ -55,7 +55,7 @@ class FilterActionsHandlerTest {
         when(projection.getCreatedAt()).thenReturn(Instant.parse("2026-05-25T08:00:00Z"));
         when(projection.getAssignmentCount()).thenReturn(1L);
         when(projection.getPendingAssignmentCount()).thenReturn(1L);
-        when(changeExistenceQuery.existsById(changeId)).thenReturn(true);
+        when(changeExistence.existsById(changeId)).thenReturn(true);
         when(filterActions.filter(changeId, filter, pageQuery))
                 .thenReturn(new PageResult<>(List.of(projection), 0, 10, 1, pageQuery.sorts()));
 
@@ -85,7 +85,7 @@ class FilterActionsHandlerTest {
         PageQuery pageQuery = new PageQuery(2, 5, List.of(SortQuery.desc("createdAt")));
         ActionFilter filter = ActionFilter.builder().status(ActionStatus.DONE).build();
         UUID changeId = UUID.randomUUID();
-        when(changeExistenceQuery.existsById(changeId)).thenReturn(true);
+        when(changeExistence.existsById(changeId)).thenReturn(true);
         when(filterActions.filter(changeId, filter, pageQuery))
                 .thenReturn(new PageResult<>(List.of(), 2, 5, 16, pageQuery.sorts()));
 
@@ -108,7 +108,7 @@ class FilterActionsHandlerTest {
     void given_unknown_change_when_listing_nested_actions_then_not_found_is_returned() {
         UUID changeId = UUID.randomUUID();
         ActionFilter filter = ActionFilter.empty();
-        when(changeExistenceQuery.existsById(changeId)).thenReturn(false);
+        when(changeExistence.existsById(changeId)).thenReturn(false);
 
         assertThatThrownBy(() -> handler.handle(new FilterActionsQuery(changeId, filter, PageQuery.of(0, 20))))
                 .isInstanceOf(ResourceNotFoundException.class);

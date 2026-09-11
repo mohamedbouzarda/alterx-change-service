@@ -5,7 +5,7 @@ import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
 import org.dxc.changeservice.change.features.queries.shared.application.dtos.ChangeDetailResponse;
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeDetailQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeDetail;
 import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeDetailProjection;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.junit.jupiter.api.DisplayName;
@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 class GetChangeByKeyHandlerTest {
 
     @Mock
-    private IChangeDetailQuery changeDetailQuery;
+    private IChangeDetail changeDetail;
 
     @InjectMocks
     private GetChangeByKeyHandler handler;
@@ -36,7 +36,7 @@ class GetChangeByKeyHandlerTest {
     @Test
     void given_existing_change_key_when_get_by_key_then_detail_response_is_returned() {
         UUID changeId = UUID.randomUUID();
-        when(changeDetailQuery.findByKey("CHG-202605-0001")).thenReturn(Optional.of(detailProjection(changeId)));
+        when(changeDetail.findByKey("CHG-202605-0001")).thenReturn(Optional.of(detailProjection(changeId)));
 
         ChangeDetailResponse response = handler.handle(new GetChangeByKeyQuery("CHG-202605-0001"));
 
@@ -47,7 +47,7 @@ class GetChangeByKeyHandlerTest {
 
     @Test
     void given_missing_change_key_when_get_by_key_then_resource_not_found_is_thrown() {
-        when(changeDetailQuery.findByKey("CHG-202605-9999")).thenReturn(Optional.empty());
+        when(changeDetail.findByKey("CHG-202605-9999")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> handler.handle(new GetChangeByKeyQuery("CHG-202605-9999")))
                 .isInstanceOf(ResourceNotFoundException.class);

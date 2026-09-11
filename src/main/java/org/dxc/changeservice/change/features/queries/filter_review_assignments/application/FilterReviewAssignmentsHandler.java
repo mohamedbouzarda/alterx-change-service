@@ -1,6 +1,6 @@
 package org.dxc.changeservice.change.features.queries.filter_review_assignments.application;
 
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistence;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.dtos.ReviewAssignmentSummaryResponse;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.mappers.ReviewAssignmentProjectionToDto;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.port.in.IFilterReviewAssignmentsHandler;
@@ -15,22 +15,22 @@ import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
 public class FilterReviewAssignmentsHandler implements IFilterReviewAssignmentsHandler {
 
     private final IFilterReviewAssignments filterReviewAssignments;
-    private final IChangeExistenceQuery changeExistenceQuery;
+    private final IChangeExistence changeExistence;
     private final IActionBelongsToChangeQuery actionBelongsToChangeQuery;
 
     public FilterReviewAssignmentsHandler(
             IFilterReviewAssignments filterReviewAssignments,
-            IChangeExistenceQuery changeExistenceQuery,
+            IChangeExistence changeExistence,
             IActionBelongsToChangeQuery actionBelongsToChangeQuery
     ) {
         this.filterReviewAssignments = filterReviewAssignments;
-        this.changeExistenceQuery = changeExistenceQuery;
+        this.changeExistence = changeExistence;
         this.actionBelongsToChangeQuery = actionBelongsToChangeQuery;
     }
 
     @Override
     public PageResponse<ReviewAssignmentSummaryResponse> handle(FilterReviewAssignmentsQuery query) {
-        if (!changeExistenceQuery.existsById(query.changeId())) {
+        if (!changeExistence.existsById(query.changeId())) {
             throw new ResourceNotFoundException("Change", query.changeId());
         }
         if (!actionBelongsToChangeQuery.existsByIdAndChangeId(query.actionId(), query.changeId())) {

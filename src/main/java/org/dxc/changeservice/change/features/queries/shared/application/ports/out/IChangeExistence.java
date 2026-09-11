@@ -5,7 +5,7 @@ import java.util.UUID;
 /**
  * Read-side port for checking whether an active Change exists.
  */
-public interface IChangeExistenceQuery {
+public interface IChangeExistence {
 
     /**
      * Checks whether an active Change has the supplied identifier.

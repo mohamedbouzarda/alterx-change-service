@@ -1,6 +1,6 @@
 package org.dxc.changeservice.change.features.queries.filter_actions.application;
 
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistenceQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeExistence;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.dtos.ActionSummaryResponse;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.mappers.ActionSummaryProjectionToDto;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.port.in.IFilterActionsHandler;
@@ -14,19 +14,19 @@ import org.dxc.changeservice.shared.pagination.dtos.PageResponse;
 public class FilterActionsHandler implements IFilterActionsHandler {
 
     private final IFilterActions filterActions;
-    private final IChangeExistenceQuery changeExistenceQuery;
+    private final IChangeExistence changeExistence;
 
     public FilterActionsHandler(
             IFilterActions filterActions,
-            IChangeExistenceQuery changeExistenceQuery
+            IChangeExistence changeExistence
     ) {
         this.filterActions = filterActions;
-        this.changeExistenceQuery = changeExistenceQuery;
+        this.changeExistence = changeExistence;
     }
 
     @Override
     public PageResponse<ActionSummaryResponse> handle(FilterActionsQuery query) {
-        if (!changeExistenceQuery.existsById(query.changeId())) {
+        if (!changeExistence.existsById(query.changeId())) {
             throw new ResourceNotFoundException("Change", query.changeId());
         }
 

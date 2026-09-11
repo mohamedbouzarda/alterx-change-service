@@ -1,7 +1,7 @@
 package org.dxc.changeservice.change.features.queries.shared.adapter.out.persistence.jpa;
 
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories.IChangeJpaRepository;
-import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeDetailQuery;
+import org.dxc.changeservice.change.features.queries.shared.application.ports.out.IChangeDetail;
 import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeDetailProjection;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +13,7 @@ import java.util.UUID;
  * JPA adapter for lightweight Change detail reads.
  */
 @Repository
-public class ChangeDetailJpa implements IChangeDetailQuery {
+public class ChangeDetailJpa implements IChangeDetail {
 
     private final IChangeJpaRepository changeJpaRepository;
 
