@@ -1,12 +1,15 @@
 package org.dxc.changeservice.shared.adapter.out.storage;
 
 import io.minio.BucketExistsArgs;
+import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -97,6 +100,34 @@ class S3CompatibleFileStorageTest {
         storage.delete("change-1/missing.pdf");
 
         verify(minioClient).removeObject(any(RemoveObjectArgs.class));
+    }
+
+    @Test
+    void given_valid_storage_path_and_filename_when_generate_presigned_download_url_then_signed_url_is_returned() throws Exception {
+        MinioClient minioClient = mock(MinioClient.class);
+        when(minioClient.getPresignedObjectUrl(any(GetPresignedObjectUrlArgs.class)))
+                .thenReturn("https://storage.example.com/change-service-attachments/change-1/spec.pdf?sig=xyz");
+        S3CompatibleFileStorage storage = new S3CompatibleFileStorage(minioClient, "change-service-attachments");
+
+        String url = storage.generatePresignedDownloadUrl("change-1/spec.pdf", "spec.pdf", Duration.ofMinutes(15));
+
+        assertThat(url).isEqualTo("https://storage.example.com/change-service-attachments/change-1/spec.pdf?sig=xyz");
+        verify(minioClient).getPresignedObjectUrl(argThat(args ->
+                "change-service-attachments".equals(args.bucket())
+                        && "change-1/spec.pdf".equals(args.object())));
+    }
+
+    @Test
+    void given_minio_client_throws_exception_when_generate_presigned_download_url_then_runtime_exception_is_thrown() throws Exception {
+        MinioClient minioClient = mock(MinioClient.class);
+        doThrow(new RuntimeException("Signing failure"))
+                .when(minioClient)
+                .getPresignedObjectUrl(any(GetPresignedObjectUrlArgs.class));
+        S3CompatibleFileStorage storage = new S3CompatibleFileStorage(minioClient, "change-service-attachments");
+
+        assertThatThrownBy(() -> storage.generatePresignedDownloadUrl("change-1/spec.pdf", "spec.pdf", Duration.ofMinutes(15)))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Failed to generate download URL for: spec.pdf");
     }
 
     private static boolean hasExpectedUploadArgs(PutObjectArgs args, String objectKey, String contentType) {

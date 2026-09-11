@@ -1,5 +1,6 @@
 package org.dxc.changeservice.shared.adapter.out.storage;
 import io.minio.*;
+import io.minio.http.Method;
 import org.dxc.changeservice.shared.application.ports.out.IFileStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,8 +16,11 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
+import java.time.Duration;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 /**
  * S3-compatible object-storage adapter backed by the MinIO Java client.
  */
@@ -92,6 +96,43 @@ public class S3CompatibleFileStorage implements IFileStorage {
         } catch (Exception e) {
             log.error("Failed to delete file from object storage: {}", storagePath, e);
         }
+    }
+
+    /**
+     * Generates a temporary signed GET URL directly targeting object storage.
+     * Overrides Content-Disposition so the browser downloads with the original filename.
+     *
+     * @param storagePath opaque storage key
+     * @param filename original filename for Content-Disposition header
+     * @param expiry TTL duration
+     * @return cryptographically signed download URL
+     */
+    @Override
+    public String generatePresignedDownloadUrl(String storagePath, String filename, Duration expiry) {
+        try {
+            return minioClient.getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder()
+                            .method(Method.GET)
+                            .bucket(bucketName)
+                            .object(storagePath)
+                            .expiry((int) expiry.toSeconds(), TimeUnit.SECONDS)
+                            .extraQueryParams(Map.of(
+                                    "response-content-disposition",
+                                    "attachment; filename=\"" + sanitizeFilename(filename) + "\""
+                            ))
+                            .build()
+            );
+        } catch (Exception e) {
+            log.error("Failed to generate presigned download URL for: {}", storagePath, e);
+            throw new RuntimeException("Failed to generate download URL for: " + filename, e);
+        }
+    }
+
+    private static String sanitizeFilename(String filename) {
+        if (filename == null || filename.isBlank()) {
+            return "attachment.bin";
+        }
+        return filename.replace("\"", "\\\"");
     }
 
     private void ensureBucketExists() {

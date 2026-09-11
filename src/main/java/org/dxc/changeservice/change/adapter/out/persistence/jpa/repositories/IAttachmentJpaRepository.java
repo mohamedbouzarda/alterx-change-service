@@ -31,4 +31,21 @@ public interface IAttachmentJpaRepository extends JpaRepository<AttachmentJpaEnt
             @Param("changeId") UUID changeId,
             Pageable pageable
     );
+
+    @Query("""
+            SELECT
+                a.id          AS id,
+                a.name        AS name,
+                a.extension   AS extension,
+                a.storagePath AS storagePath
+            FROM AttachmentJpaEntity a
+            WHERE a.id = :attachmentId
+              AND a.change.id = :changeId
+              AND a.change.isDeleted = false
+              AND a.isDeleted = false
+            """)
+    java.util.Optional<org.dxc.changeservice.change.features.queries.get_attachment_by_id.application.projections.AttachmentMetadataProjection> findMetadataByChangeIdAndAttachmentId(
+            @Param("changeId") UUID changeId,
+            @Param("attachmentId") UUID attachmentId
+    );
 }
