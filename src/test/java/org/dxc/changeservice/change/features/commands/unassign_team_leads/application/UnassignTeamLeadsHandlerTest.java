@@ -58,8 +58,13 @@ class UnassignTeamLeadsHandlerTest {
 
     @Test
     void given_empty_team_leads_list_when_unassigned_then_invalid_value_object_exception_is_thrown() {
+        Action action = action("Action with assignment");
+        Change change = teamReviewChangeWith(action);
+        change.assignTeamLeadsToAction(action.getId(), TeamLeadId.of(TEAM_LEAD_ID));
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+
         assertThatThrownBy(() -> handler.handle(new UnassignTeamLeadsCommand(
-                UUID.randomUUID(), CHANGE_LEAD_ID, UUID.randomUUID(), List.of())))
+                change.getId(), CHANGE_LEAD_ID, action.getId(), List.of())))
                 .isInstanceOf(InvalidValueObjectException.class)
                 .hasMessageContaining("Team lead IDs must not be null or empty");
     }

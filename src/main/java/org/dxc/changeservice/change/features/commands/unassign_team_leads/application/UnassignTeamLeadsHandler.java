@@ -25,10 +25,6 @@ public class UnassignTeamLeadsHandler implements IUnassignTeamLeadsHandler {
 
     @Override
     public void handle(UnassignTeamLeadsCommand command) {
-        if (command.teamLeadIds() == null || command.teamLeadIds().isEmpty()) {
-            throw new InvalidValueObjectException("Team lead IDs must not be null or empty.");
-        }
-
         Change change = changeRepository.findById(command.changeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Change", command.changeId()));
 

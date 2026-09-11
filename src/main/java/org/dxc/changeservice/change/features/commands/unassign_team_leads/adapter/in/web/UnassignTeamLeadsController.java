@@ -23,7 +23,7 @@ import java.util.UUID;
  * Web adapter exposing the unassign team leads use case.
  */
 @Tag(name = "Review Assignments", description = "Operations for assigning team leads and recording review decisions.")
-@RequestMapping("/changes")
+@RequestMapping("/changes/{changeId}/actions/{actionId}/team-lead-assignments")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
@@ -44,7 +44,7 @@ public class UnassignTeamLeadsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    @DeleteMapping("/{changeId}/actions/{actionId}/team-lead-assignments")
+    @DeleteMapping
     public ResponseEntity<Void> unassignTeamLeads(@PathVariable UUID changeId,
                                                   @PathVariable UUID actionId,
                                                   @Valid @RequestBody UnassignTeamLeadsRequest request,
