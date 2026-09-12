@@ -32,7 +32,7 @@ class RemindPendingTeamLeadsControllerTest extends WebAdapterTestSupport {
     void given_authenticated_change_lead_when_pending_team_leads_are_reminded_then_command_is_forwarded() throws Exception {
         UUID changeId = UUID.randomUUID();
 
-        mockMvc.perform(post("/api/v1/changes/{changeId}/remindPendingTeamLeads", changeId)
+        mockMvc.perform(post("/api/v1/changes/{changeId}/remind-pending-team-lead", changeId)
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD")))
                 .andExpect(status().isNoContent());
 

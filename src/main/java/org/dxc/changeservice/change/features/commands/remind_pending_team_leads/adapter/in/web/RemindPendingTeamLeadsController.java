@@ -53,7 +53,7 @@ public class RemindPendingTeamLeadsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    @PostMapping("/{changeId}/remindPendingTeamLeads")
+    @PostMapping("/{changeId}/remind-pending-team-lead")
     public ResponseEntity<Void> remindPendingTeamLeads(@PathVariable UUID changeId,
                                                         @AuthenticationPrincipal Jwt jwt) {
         String changeLeadId = jwt.getSubject();

@@ -24,7 +24,7 @@ import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
  *
  */
 @Tag(name = "Review Assignments", description = "Operations for assigning team leads and recording review decisions.")
-@RequestMapping("/changes")
+@RequestMapping("/changes/{changeId}/actions/{actionId}/team-lead-assignment")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
@@ -53,7 +53,7 @@ public class AssignTeamLeadController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    @PostMapping("/{changeId}/actions/{actionId}/team-lead-assignment")
+    @PostMapping
     public ResponseEntity<Void> assignTeamLead(@PathVariable UUID changeId,
                                                @PathVariable UUID actionId,
                                                @Valid @RequestBody AssignTeamLeadRequest request,
@@ -63,8 +63,7 @@ public class AssignTeamLeadController {
                 changeId,
                 changeLeadId,
                 actionId,
-                request.teamLeadId(),
-                request.previousAssignmentId()));
+                request.teamLeadId()));
         return ResponseEntity.noContent().build();
     }
 }

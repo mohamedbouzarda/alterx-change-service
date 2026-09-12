@@ -6,9 +6,9 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17.10-blue?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-3.x-red?logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
 [![Keycloak](https://img.shields.io/badge/Keycloak-JWT_OIDC-red?logo=keycloak&logoColor=white)](https://www.keycloak.org/)
-[![Coverage 93.2%](https://img.shields.io/badge/Line_Coverage-93.2%25-brightgreen?logo=jacoco&logoColor=white)](target/site/jacoco/index.html)
-[![Branch Coverage 83.3%](https://img.shields.io/badge/Branch_Coverage-83.3%25-brightgreen?logo=jacoco&logoColor=white)](target/site/jacoco/index.html)
-[![Tests 566 Passing](https://img.shields.io/badge/Tests-566_Passed-brightgreen?logo=junit5&logoColor=white)](src/test/java)
+[![Coverage 94.8%](https://img.shields.io/badge/Line_Coverage-94.8%25-brightgreen?logo=jacoco&logoColor=white)](target/site/jacoco/index.html)
+[![Branch Coverage 84.4%](https://img.shields.io/badge/Branch_Coverage-84.4%25-brightgreen?logo=jacoco&logoColor=white)](target/site/jacoco/index.html)
+[![Tests 625 Passing](https://img.shields.io/badge/Tests-625_Passed-brightgreen?logo=junit5&logoColor=white)](src/test/java)
 
 `change-service` is the core Change Management microservice of the **AlterX** enterprise platform. It serves as the authoritative aggregate orchestrator for IT and infrastructure change requests, governing change lifecycles from draft creation through team reviews, outsourcing approvals, scheduling handoffs, multi-team execution, and audit trail completion.
 
@@ -694,6 +694,8 @@ All endpoints require a valid Keycloak Bearer JWT unless public docs are explici
 | `GET` | `/api/v1/changes` | Paginated search & filter for Changes (server-scoped) | `Authenticated` |
 | `GET` | `/api/v1/changes/{changeId}` | Get Change details by UUID | `Authenticated` |
 | `GET` | `/api/v1/changes/by-key/{key}`| Get Change details by business key (`CHG-YYYYMM-NNNN`) | `Authenticated` |
+| `GET` | `/api/v1/changes/ids?clientCampusId={campusId}` | Get active Change IDs by client campus | `CHANGE_SERVICE_INTERNAL_CALLER` |
+| `GET` | `/api/v1/changes/ids?ownerCampusId={campusId}` | Get active Change IDs by owner campus | `CHANGE_SERVICE_INTERNAL_CALLER` |
 | `PUT` | `/api/v1/changes/{changeId}` | Update Change title, description, or risk assessment | `ChangeLead` |
 | `POST` | `/api/v1/changes/{changeId}/team-review` | Start Team Review phase | `ChangeLead` |
 | `POST` | `/api/v1/changes/{changeId}/submit-to-review` | Submit Change to Outsourcing Manager | `ChangeLead` |
@@ -708,30 +710,38 @@ All endpoints require a valid Keycloak Bearer JWT unless public docs are explici
 | Method | Path | Description | Required Role |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/v1/changes/{changeId}/actions` | Add a single Action to Change | `ChangeLead` |
-| `POST` | `/api/v1/changes/{changeId}/actions/batch` | Add multiple Actions in a single transaction | `ChangeLead` |
+| `POST` | `/api/v1/changes/{changeId}/actions/bulk` | Add multiple Actions in a single transaction | `ChangeLead` |
 | `GET` | `/api/v1/changes/{changeId}/actions` | Paginated list of Actions within Change | `Authenticated` |
 | `GET` | `/api/v1/changes/{changeId}/actions/{actionId}` | Get single Action details | `Authenticated` |
 | `PUT` | `/api/v1/changes/{changeId}/actions/{actionId}` | Update Action title, description, rollback plan | `ChangeLead` |
-| `DELETE`| `/api/v1/changes/{changeId}/actions/{actionId}` | Remove Action from Change | `ChangeLead` |
+| `DELETE`| `/api/v1/changes/{changeId}/actions/{actionId}` | Remove single Action from Change | `ChangeLead` |
+| `DELETE`| `/api/v1/changes/{changeId}/actions/bulk` | Remove multiple Actions in bulk | `ChangeLead` |
 | `POST` | `/api/v1/changes/{changeId}/actions/{actionId}/done` | Mark Action as DONE | `TeamLead` |
 
 ### Review Assignment Endpoints
 
 | Method | Path | Description | Required Role |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/changes/{changeId}/actions/{actionId}/review-assignments` | Assign Action to a Team Lead | `ChangeLead` |
+| `POST` | `/api/v1/changes/{changeId}/actions/{actionId}/team-lead-assignment` | Assign Action to a single Team Lead | `ChangeLead` |
+| `POST` | `/api/v1/changes/{changeId}/actions/{actionId}/team-lead-assignment/bulk` | Assign Action to multiple Team Leads in bulk | `ChangeLead` |
+| `DELETE`| `/api/v1/changes/{changeId}/actions/{actionId}/team-lead-unassignment` | Unassign a single Team Lead from Action | `ChangeLead` |
+| `DELETE`| `/api/v1/changes/{changeId}/actions/{actionId}/team-lead-unassignment/bulk` | Unassign multiple Team Leads in bulk | `ChangeLead` |
+| `POST` | `/api/v1/changes/{changeId}/actions/{actionId}/team-lead-replacement` | Replace a rejected Team Lead | `ChangeLead` |
+| `POST` | `/api/v1/changes/{changeId}/actions/{actionId}/team-lead-replacement/bulk` | Replace multiple rejected Team Leads in bulk | `ChangeLead` |
+| `POST` | `/api/v1/changes/{changeId}/actions/{actionId}/team-lead-decision` | Record Team Lead review decision | `TeamLead` |
 | `GET` | `/api/v1/changes/{changeId}/actions/{actionId}/review-assignments` | Filter assignments for Action | `Authenticated` |
-| `POST` | `/api/v1/changes/{changeId}/actions/{actionId}/review-assignments/{assignmentId}/decisions` | Record Team Lead review decision | `TeamLead` |
-| `POST` | `/api/v1/changes/{changeId}/remind-pending-team-leads` | Trigger review reminder notifications | `ChangeLead` |
+| `POST` | `/api/v1/changes/{changeId}/remind-pending-team-lead` | Trigger review reminder notifications | `ChangeLead` |
 
 ### Attachment Endpoints
 
 | Method | Path | Description | Required Role |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/v1/changes/{changeId}/attachments` (Multipart) | Upload single attachment file | `ChangeLead` |
-| `POST` | `/api/v1/changes/{changeId}/attachments/batch` (Multipart) | Upload multiple attachment files | `ChangeLead` |
+| `POST` | `/api/v1/changes/{changeId}/attachments/bulk` (Multipart) | Upload multiple attachment files in bulk | `ChangeLead` |
 | `GET` | `/api/v1/changes/{changeId}/attachments` | List attachment metadata for Change | `Authenticated` |
-| `DELETE`| `/api/v1/changes/{changeId}/attachments/{attachmentId}` | Delete attachment from Change and S3 | `ChangeLead` |
+| `GET` | `/api/v1/changes/{changeId}/attachments/{attachmentId}` | Download attachment content by ID | `Authenticated` |
+| `DELETE`| `/api/v1/changes/{changeId}/attachments/{attachmentId}` | Delete single attachment from Change and S3 | `ChangeLead` |
+| `DELETE`| `/api/v1/changes/{changeId}/attachments/bulk` | Delete multiple attachments from Change and S3 in bulk | `ChangeLead` |
 
 ---
 

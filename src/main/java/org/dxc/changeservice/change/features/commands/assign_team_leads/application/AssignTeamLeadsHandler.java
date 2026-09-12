@@ -11,9 +11,7 @@ import org.dxc.changeservice.change.features.commands.assign_team_leads.applicat
 import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
-import org.dxc.changeservice.shared.domain.exceptions.InvalidValueObjectException;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -34,29 +32,24 @@ public class AssignTeamLeadsHandler implements IAssignTeamLeadsHandler {
 
     @Override
     public void handle(AssignTeamLeadsCommand command) {
-        if (command.teamLeadIds() == null || command.teamLeadIds().isEmpty()) {
-            throw new InvalidValueObjectException("Team lead IDs must not be null or empty.");
-        }
-
         Change change = changeRepository.findById(command.changeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Change", command.changeId()));
 
-        if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId()))) {
+        if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId())))
             throw new ForbiddenResourceAccessException("assign team leads", "change");
-        }
 
-        List<TeamLeadId> teamLeadIds = new ArrayList<>();
-        for (String teamLeadIdStr : command.teamLeadIds()) {
-            TeamLeadId teamLeadId = TeamLeadId.of(teamLeadIdStr);
-            UserAccessContext accessContext = userAccessContextQuery.findAccessContextByUserId(teamLeadId.value())
-                    .orElseThrow(() -> new ResourceNotFoundException("User", teamLeadId.value()));
-            if (!accessContext.id().equals(teamLeadId.value())
-                    || !accessContext.active()
-                    || !accessContext.roles().contains("TEAM_LEAD")) {
-                throw new TeamLeadNotEligibleException(teamLeadId.value());
-            }
-            teamLeadIds.add(teamLeadId);
-        }
+        List<TeamLeadId> teamLeadIds = command.teamLeadIds().stream()
+                .map(TeamLeadId::of)
+                .map(teamLeadId -> {
+                    UserAccessContext accessContext = userAccessContextQuery.findAccessContextByUserId(teamLeadId.value())
+                            .orElseThrow(() -> new ResourceNotFoundException("User", teamLeadId.value()));
+                    if (!accessContext.id().equals(teamLeadId.value())
+                            || !accessContext.active()
+                            || !accessContext.roles().contains("TEAM_LEAD"))
+                        throw new TeamLeadNotEligibleException(teamLeadId.value());
+                    return teamLeadId;
+                })
+                .toList();
 
         change.assignTeamLeadsToAction(command.actionId(), teamLeadIds.toArray(new TeamLeadId[0]));
         changeRepository.save(change);

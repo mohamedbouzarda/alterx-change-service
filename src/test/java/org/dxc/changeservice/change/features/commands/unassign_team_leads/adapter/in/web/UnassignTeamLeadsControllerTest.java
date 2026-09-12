@@ -40,7 +40,7 @@ class UnassignTeamLeadsControllerTest extends WebAdapterTestSupport {
         UUID actionId = UUID.randomUUID();
         List<String> teamLeadIds = List.of("team-lead-1", "team-lead-2");
 
-        mockMvc.perform(delete("/api/v1/changes/{changeId}/actions/{actionId}/team-lead-assignments", changeId, actionId)
+        mockMvc.perform(delete("/api/v1/changes/{changeId}/actions/{actionId}/team-lead-unassignment/bulk", changeId, actionId)
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsBytes(new UnassignTeamLeadsRequest(teamLeadIds))))
@@ -59,7 +59,7 @@ class UnassignTeamLeadsControllerTest extends WebAdapterTestSupport {
         UUID changeId = UUID.randomUUID();
         UUID actionId = UUID.randomUUID();
 
-        mockMvc.perform(delete("/api/v1/changes/{changeId}/actions/{actionId}/team-lead-assignments", changeId, actionId)
+        mockMvc.perform(delete("/api/v1/changes/{changeId}/actions/{actionId}/team-lead-unassignment/bulk", changeId, actionId)
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsBytes(new UnassignTeamLeadsRequest(List.of()))))

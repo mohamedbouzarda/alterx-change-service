@@ -68,31 +68,6 @@ class AssignTeamLeadHandlerTest {
     }
 
     @Test
-    void given_rejected_assignment_when_replacement_is_assigned_then_lineage_is_preserved() {
-        Action action = action("Replace reviewer");
-        Change change = teamReviewChangeWith(action);
-        TeamLeadId rejectedTeamLeadId = TeamLeadId.of(TEAM_LEAD_ID);
-        change.assignTeamLeadsToAction(action.getId(), rejectedTeamLeadId);
-        change.recordTeamLeadDecisionOnAction(
-                action.getId(), rejectedTeamLeadId, ReviewDecision.REJECTED, "Unavailable");
-        UUID rejectedAssignmentId = action.getTeamLeadAssignments().getFirst().getId();
-        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
-        eligibleTeamLead("replacement-team-lead");
-
-        handler.handle(new AssignTeamLeadCommand(
-                change.getId(), CHANGE_LEAD_ID, action.getId(), "replacement-team-lead",
-                rejectedAssignmentId));
-
-        assertThat(action.getTeamLeadAssignments()).hasSize(2);
-        assertThat(action.getTeamLeadAssignments().get(1)).satisfies(replacement -> {
-            assertThat(replacement.getTeamLeadId()).isEqualTo(TeamLeadId.of("replacement-team-lead"));
-            assertThat(replacement.getPreviousAssignmentId().value()).isEqualTo(rejectedAssignmentId);
-        });
-        verify(changeRepository).save(change);
-        verify(eventPublisher).publishAll(anyList());
-    }
-
-    @Test
     void given_change_owned_by_another_lead_when_assign_team_lead_then_forbidden_is_thrown() {
         Action action = action("Review me");
         Change change = teamReviewChangeWith(action);

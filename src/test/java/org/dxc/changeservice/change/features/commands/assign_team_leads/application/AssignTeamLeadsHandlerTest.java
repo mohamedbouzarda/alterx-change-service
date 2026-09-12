@@ -10,7 +10,6 @@ import org.dxc.changeservice.change.features.commands.assign_team_lead.applicati
 import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
-import org.dxc.changeservice.shared.domain.exceptions.InvalidValueObjectException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -60,14 +59,6 @@ class AssignTeamLeadsHandlerTest {
         assertThat(action.getTeamLeadAssignments()).hasSize(2);
         verify(changeRepository).save(change);
         verify(eventPublisher).publishAll(anyList());
-    }
-
-    @Test
-    void given_empty_team_leads_list_when_assigned_then_invalid_value_object_exception_is_thrown() {
-        assertThatThrownBy(() -> handler.handle(new AssignTeamLeadsCommand(
-                UUID.randomUUID(), CHANGE_LEAD_ID, UUID.randomUUID(), List.of())))
-                .isInstanceOf(InvalidValueObjectException.class)
-                .hasMessageContaining("Team lead IDs must not be null or empty");
     }
 
     @Test

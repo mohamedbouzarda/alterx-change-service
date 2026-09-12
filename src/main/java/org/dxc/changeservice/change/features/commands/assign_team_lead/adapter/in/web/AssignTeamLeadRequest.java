@@ -3,8 +3,6 @@ package org.dxc.changeservice.change.features.commands.assign_team_lead.adapter.
 import jakarta.validation.constraints.NotBlank;
 import org.dxc.changeservice.change.domain.policy.DomainConstraints;
 
-import java.util.UUID;
-
 /**
  * Inbound adapter that triggers the assign team lead request use case.
  *
@@ -14,12 +12,6 @@ import java.util.UUID;
  */
 public record AssignTeamLeadRequest(
         @NotBlank(message = DomainConstraints.TEAM_LEAD_ID_NOT_BLANK_MESSAGE)
-        String teamLeadId,
-        UUID previousAssignmentId
+        String teamLeadId
 ) {
-
-    /** Creates a request for an initial assignment. */
-    public AssignTeamLeadRequest(String teamLeadId) {
-        this(teamLeadId, null);
-    }
 }

@@ -25,7 +25,7 @@ import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
  *
  */
 @Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
-@RequestMapping("/changes")
+@RequestMapping("/changes/{changeId}/actions")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
@@ -53,7 +53,7 @@ public class AddActionController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    @PostMapping("/{changeId}/actions")
+    @PostMapping
     public ResponseEntity<AddActionResponse> addAction(@PathVariable UUID changeId,
                                                        @Valid @RequestBody AddActionRequest request,
                                                        @AuthenticationPrincipal Jwt jwt

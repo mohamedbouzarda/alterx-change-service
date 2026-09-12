@@ -27,9 +27,8 @@ public class UnassignTeamLeadHandler implements IUnassignTeamLeadHandler {
         Change change = changeRepository.findById(command.changeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Change", command.changeId()));
 
-        if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId()))) {
-            throw new ForbiddenResourceAccessException("unassign team leads", "change");
-        }
+        if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId())))
+            throw new ForbiddenResourceAccessException("unassign team lead", "change");
 
         change.unassignTeamLeadsFromAction(command.actionId(), TeamLeadId.of(command.teamLeadId()));
         changeRepository.save(change);

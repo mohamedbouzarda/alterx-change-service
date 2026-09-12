@@ -1,7 +1,8 @@
 package org.dxc.changeservice.change.features.commands.assign_team_lead.application;
 
+import org.dxc.changeservice.change.domain.entities.Change;
+import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
-import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.exceptions.TeamLeadNotEligibleException;
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.in.IAssignTeamLeadHandler;
@@ -10,11 +11,9 @@ import org.dxc.changeservice.change.features.commands.assign_team_lead.applicati
 import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
-import org.dxc.changeservice.change.domain.entities.Change;
-import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 
 /**
- * Assigns an eligible Team Lead to an Action or replaces a rejected assignment.
+ * Assigns an eligible Team Lead to an Action.
  *
  * <p>Change Service owns the assignment rule, while User Service supplies the minimal generic access
  * context used to verify that the assignee is active and holds the {@code TEAM_LEAD} role.</p>
@@ -50,19 +49,10 @@ public class AssignTeamLeadHandler implements IAssignTeamLeadHandler {
                 .orElseThrow(() -> new ResourceNotFoundException("User", teamLeadId.value()));
         if (!accessContext.id().equals(teamLeadId.value())
                 || !accessContext.active()
-                || !accessContext.roles().contains("TEAM_LEAD")) {
+                || !accessContext.roles().contains("TEAM_LEAD"))
             throw new TeamLeadNotEligibleException(teamLeadId.value());
-        }
 
-        if (command.previousAssignmentId() == null) {
-            change.assignTeamLeadsToAction(command.actionId(), teamLeadId);
-        } else {
-            change.replaceRejectedTeamLeadOnAction(
-                    command.actionId(),
-                    PreviousAssignmentId.of(command.previousAssignmentId()),
-                    teamLeadId);
-        }
-
+        change.assignTeamLeadsToAction(command.actionId(), teamLeadId);
         changeRepository.save(change);
         eventPublisher.publishAll(change.pullDomainEvents());
     }

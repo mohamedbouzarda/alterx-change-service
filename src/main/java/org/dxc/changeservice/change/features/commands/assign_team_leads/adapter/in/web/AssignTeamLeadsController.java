@@ -23,7 +23,7 @@ import java.util.UUID;
  * Web adapter exposing the bulk assign team leads use case.
  */
 @Tag(name = "Review Assignments", description = "Operations for assigning team leads and recording review decisions.")
-@RequestMapping("/changes")
+@RequestMapping("/changes/{changeId}/actions/{actionId}/team-lead-assignment/bulk")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
@@ -44,7 +44,7 @@ public class AssignTeamLeadsController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    @PostMapping("/{changeId}/actions/{actionId}/team-lead-assignments/bulk")
+    @PostMapping
     public ResponseEntity<Void> assignTeamLeads(@PathVariable UUID changeId,
                                                 @PathVariable UUID actionId,
                                                 @Valid @RequestBody AssignTeamLeadsRequest request,

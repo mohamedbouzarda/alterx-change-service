@@ -23,7 +23,7 @@ import java.util.UUID;
  * Web adapter exposing the unassign team lead use case.
  */
 @Tag(name = "Review Assignments", description = "Operations for assigning team lead and recording review decisions.")
-@RequestMapping("/changes/{changeId}/actions/{actionId}/team-lead-assignment")
+@RequestMapping("/changes/{changeId}/actions/{actionId}/team-lead-unassignment")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated

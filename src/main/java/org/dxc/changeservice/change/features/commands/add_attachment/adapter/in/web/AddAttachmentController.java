@@ -28,7 +28,7 @@ import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
  *
  */
 @Tag(name = "Attachments", description = "Operations for creating and managing change attachments.")
-@RequestMapping("/changes")
+@RequestMapping("/changes/{changeId}/attachments")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
@@ -56,7 +56,7 @@ public class AddAttachmentController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    @PostMapping(path = "/{changeId}/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<AddAttachmentResponse> addAttachment(@PathVariable UUID changeId,
                                                               @ValidFile @RequestPart("file") MultipartFile file,
                                                               @AuthenticationPrincipal Jwt jwt) {
