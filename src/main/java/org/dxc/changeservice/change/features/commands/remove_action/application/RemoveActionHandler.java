@@ -33,7 +33,7 @@ public class RemoveActionHandler implements IRemoveActionHandler {
         if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId())))
             throw new ForbiddenResourceAccessException("remove action", "change");
 
-        change.removeAction(command.actionId());
+        change.removeActions(command.actionId());
         changeRepository.save(change);
         eventPublisher.publishAll(change.pullDomainEvents());
     }

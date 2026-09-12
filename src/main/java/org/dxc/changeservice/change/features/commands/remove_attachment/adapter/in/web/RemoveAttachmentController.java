@@ -23,7 +23,7 @@ import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
  *
  */
 @Tag(name = "Attachments", description = "Operations for creating and managing change attachments.")
-@RequestMapping("/changes")
+@RequestMapping("/changes/{changeId}/attachments/{attachmentId}")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
@@ -51,7 +51,7 @@ public class RemoveAttachmentController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    @DeleteMapping("/{changeId}/attachments/{attachmentId}")
+    @DeleteMapping
     public ResponseEntity<Void> removeAttachment(@PathVariable UUID changeId,
                                                  @PathVariable UUID attachmentId,
                                                  @AuthenticationPrincipal Jwt jwt) {

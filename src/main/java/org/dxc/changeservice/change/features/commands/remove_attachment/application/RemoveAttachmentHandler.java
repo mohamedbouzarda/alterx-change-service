@@ -41,7 +41,7 @@ public class RemoveAttachmentHandler implements IRemoveAttachmentHandler {
         String storagePath = change.findAttachmentOrThrow(command.attachmentId())
                 .getStoragePath();
 
-        change.removeAttachment(command.attachmentId());
+        change.removeAttachments(command.attachmentId());
         changeRepository.save(change);
         fileStorage.delete(storagePath);
         eventPublisher.publishAll(change.pullDomainEvents());

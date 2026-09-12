@@ -23,7 +23,7 @@ import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
  *
  */
 @Tag(name = "Actions", description = "Operations for creating, querying, and managing change actions.")
-@RequestMapping("/changes")
+@RequestMapping("/changes/{changeId}/actions/{actionId}")
 @RolesAllowed("CHANGE_LEAD")
 @RestController
 @Validated
@@ -51,7 +51,7 @@ public class RemoveActionController {
             @ApiResponse(responseCode = "403", description = "Authenticated user is not authorized to perform this operation.", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Referenced resource was not found.", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    @DeleteMapping("/{changeId}/actions/{actionId}")
+    @DeleteMapping
     public ResponseEntity<Void> removeAction(@PathVariable UUID changeId,
                                              @PathVariable UUID actionId,
                                              @AuthenticationPrincipal Jwt jwt) {
