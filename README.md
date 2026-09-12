@@ -739,7 +739,7 @@ All endpoints require a valid Keycloak Bearer JWT unless public docs are explici
 | `POST` | `/api/v1/changes/{changeId}/attachments` (Multipart) | Upload single attachment file | `ChangeLead` |
 | `POST` | `/api/v1/changes/{changeId}/attachments/bulk` (Multipart) | Upload multiple attachment files in bulk | `ChangeLead` |
 | `GET` | `/api/v1/changes/{changeId}/attachments` | List attachment metadata for Change | `Authenticated` |
-| `GET` | `/api/v1/changes/{changeId}/attachments/{attachmentId}` | Download attachment content by ID | `Authenticated` |
+| `GET` | `/api/v1/changes/{changeId}/attachments/{attachmentId}` | Redirect to a 15-minute signed attachment download URL | `Authenticated` |
 | `DELETE`| `/api/v1/changes/{changeId}/attachments/{attachmentId}` | Delete single attachment from Change and S3 | `ChangeLead` |
 | `DELETE`| `/api/v1/changes/{changeId}/attachments/bulk` | Delete multiple attachments from Change and S3 in bulk | `ChangeLead` |
 

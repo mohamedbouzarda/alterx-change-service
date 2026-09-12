@@ -11,6 +11,7 @@ import org.dxc.changeservice.change.adapter.in.web.security.ChangeReadAccessAuth
 import org.dxc.changeservice.change.features.queries.get_attachment_by_id.application.GetAttachmentByIdQuery;
 import org.dxc.changeservice.change.features.queries.get_attachment_by_id.application.port.in.IGetAttachmentByIdHandler;
 import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -67,6 +68,7 @@ public class GetAttachmentByIdController {
         accessAuthorizer.authorizeChangeId(jwt, authentication, changeId);
         String downloadUrl = handler.handle(new GetAttachmentByIdQuery(changeId, attachmentId));
         return ResponseEntity.status(HttpStatus.TEMPORARY_REDIRECT)
+                .cacheControl(CacheControl.noStore())
                 .location(URI.create(downloadUrl))
                 .build();
     }
