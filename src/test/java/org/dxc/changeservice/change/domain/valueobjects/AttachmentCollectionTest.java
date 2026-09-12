@@ -90,7 +90,11 @@ class AttachmentCollectionTest {
                 .isInstanceOf(InvalidValueObjectException.class)
                 .hasMessage("Attachment must not be null.");
 
-        assertThatThrownBy(() -> collectionForRemove.remove(null))
+        assertThatThrownBy(() -> collectionForRemove.remove((Attachment[]) null))
+                .isInstanceOf(InvalidValueObjectException.class)
+                .hasMessage("Attachment must not be null.");
+
+        assertThatThrownBy(() -> collectionForRemove.remove((Attachment) null))
                 .isInstanceOf(InvalidValueObjectException.class)
                 .hasMessage("Attachment must not be null.");
     }

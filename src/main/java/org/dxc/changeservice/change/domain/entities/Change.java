@@ -389,15 +389,18 @@ public final class Change extends AbstractAggregateRoot<UUID> {
     }
 
     /**
-     * Removes an Action. Only permitted in DRAFT.
+     * Removes one or more Actions from the Change. Permitted in DRAFT and TEAM_REVIEW.
      *
-     * @param actionId action identifier
+     * @param actionIds action identifiers
      */
-    public void removeAction(UUID actionId) {
-        requireOneOf("remove action from change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
-        Action found = findActionOrThrow(actionId);
-        actions.remove(found);
-        raiseDomainEvents(new ActionRemovedEvent(id, actionId, Instant.now()));
+    public void removeActions(UUID... actionIds) {
+        requireOneOf("remove actions from change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
+        List<Action> foundActions = Arrays.stream(actionIds)
+                .map(this::findActionOrThrow)
+                .toList();
+        actions.remove(foundActions.toArray(new Action[0]));
+        Instant now = Instant.now();
+        foundActions.forEach(action -> raiseDomainEvents(new ActionRemovedEvent(id, action.getId(), now)));
     }
 
     // =========================================================================
@@ -442,12 +445,10 @@ public final class Change extends AbstractAggregateRoot<UUID> {
         requireOneOf("assign team leads to action", ChangeStatus.TEAM_REVIEW);
         List<ReviewAssignment> assignments = findActionOrThrow(actionId).assignTeamLeads(teamLeadIds);
         Instant now = Instant.now();
-        for (ReviewAssignment assignment : assignments) {
-            raiseDomainEvents(new TeamLeadAssignedToActionEvent(
-                    id, key, actionId, assignment.getId(), null, assignment.getTeamLeadId(),
-                    TeamLeadAssignmentReason.INITIAL_ASSIGNMENT,
-                    now));
-        }
+        assignments.forEach(assignment -> raiseDomainEvents(new TeamLeadAssignedToActionEvent(
+                id, key, actionId, assignment.getId(), null, assignment.getTeamLeadId(),
+                TeamLeadAssignmentReason.INITIAL_ASSIGNMENT,
+                now)));
     }
 
     /**
@@ -469,23 +470,20 @@ public final class Change extends AbstractAggregateRoot<UUID> {
     }
 
     /**
-     * Replaces a rejected team-lead assignment and preserves its lineage.
-     * The assignment event targets only the replacement Team Lead.
+     * Replaces one or more rejected team-lead assignments and preserves their lineage.
+     * The assignment events target only the replacement Team Leads.
      *
-     * @param actionId              action identifier
-     * @param previousAssignmentId  rejected assignment being replaced
-     * @param replacementTeamLeadId Team Lead responsible for the replacement review
+     * @param actionId     action identifier
+     * @param replacements replacement pairs to apply
      */
-    public void replaceRejectedTeamLeadOnAction(UUID actionId,
-                                                PreviousAssignmentId previousAssignmentId,
-                                                TeamLeadId replacementTeamLeadId) {
-        requireOneOf("replace rejected team lead on action", ChangeStatus.TEAM_REVIEW);
-        ReviewAssignment replacement = findActionOrThrow(actionId)
-                .replaceRejectedTeamLead(previousAssignmentId, replacementTeamLeadId);
-        raiseDomainEvents(new TeamLeadAssignedToActionEvent(
-                id, key, actionId, replacement.getId(), previousAssignmentId.value(),
-                replacementTeamLeadId,
-                TeamLeadAssignmentReason.REJECTED_TEAM_LEAD_REPLACEMENT, Instant.now()));
+    public void replaceRejectedTeamLeadsOnAction(UUID actionId, TeamLeadReplacement... replacements) {
+        requireOneOf("replace rejected team leads on action", ChangeStatus.TEAM_REVIEW);
+        List<ReviewAssignment> added = findActionOrThrow(actionId).replaceRejectedTeamLeads(replacements);
+        Instant now = Instant.now();
+        added.forEach(replacement -> raiseDomainEvents(new TeamLeadAssignedToActionEvent(
+                id, key, actionId, replacement.getId(), replacement.getPreviousAssignmentId().value(),
+                replacement.getTeamLeadId(),
+                TeamLeadAssignmentReason.REJECTED_TEAM_LEAD_REPLACEMENT, now)));
     }
 
     /**
@@ -617,15 +615,18 @@ public final class Change extends AbstractAggregateRoot<UUID> {
 
 
     /**
-     * Removes an attachment while the Change is being prepared or reviewed.
+     * Removes one or more attachments while the Change is being prepared or reviewed.
      *
-     * @param attachmentId attachment identifier
+     * @param attachmentIds attachment identifiers
      */
-    public void removeAttachment(UUID attachmentId) {
-        requireOneOf("remove attachment from change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
-        Attachment found = findAttachmentOrThrow(attachmentId);
-        attachments.remove(found);
-        raiseDomainEvents(new AttachmentRemovedEvent(id, attachmentId, Instant.now()));
+    public void removeAttachments(UUID... attachmentIds) {
+        requireOneOf("remove attachments from change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
+        List<Attachment> foundAttachments = Arrays.stream(attachmentIds)
+                .map(this::findAttachmentOrThrow)
+                .toList();
+        attachments.remove(foundAttachments.toArray(new Attachment[0]));
+        Instant now = Instant.now();
+        foundAttachments.forEach(attachment -> raiseDomainEvents(new AttachmentRemovedEvent(id, attachment.getId(), now)));
     }
 
     // =========================================================================
@@ -748,9 +749,8 @@ public final class Change extends AbstractAggregateRoot<UUID> {
 
     //region Private guards and helpers
     private void requireOneOf(String operation, ChangeStatus... allowed) {
-        for (ChangeStatus changeStatus : allowed) {
-            if (this.status == changeStatus) return;
-        }
+        if (Arrays.stream(allowed).anyMatch(changeStatus -> this.status == changeStatus))
+            return;
         throw new InvalidEntityStateTransitionException(
                 "Operation '" + operation + "' is not permitted when status is [" + this.status + "]. "
                         + "Allowed: " + Arrays.toString(allowed));
@@ -775,7 +775,6 @@ public final class Change extends AbstractAggregateRoot<UUID> {
             throw new InvalidEntityStateTransitionException(
                     "Operation '" + operation + "' is not permitted, All Actions must be DONE.");
     }
-    //endregion
 
     private List<PendingTeamLeadsReminderRequestedEvent.PendingAssignment> pendingAssignmentsFor(
             Action action) {
@@ -795,7 +794,7 @@ public final class Change extends AbstractAggregateRoot<UUID> {
         raiseDomainEvents(new PendingTeamLeadsReminderRequestedEvent(
                 id, key, title, clientCampusId, ownerCampusId, pending, Instant.now()));
     }
-
+    //endregion
 
     /**
      * Applies the Outsourcing Manager's decision to the Change status and cascades

@@ -58,14 +58,18 @@ public final class AttachmentCollection {
     }
 
     /**
-     * Removes an attachment by entity identity.
+     * Removes attachments by entity identity.
      *
-     * @param attachment attachment to remove
+     * @param attachments attachments to remove
      */
-    public void remove(Attachment attachment) {
-        if (attachment == null)
+    public void remove(Attachment... attachments) {
+        if (attachments == null)
             throw new InvalidValueObjectException("Attachment must not be null.");
-        store.remove(attachment.getId());
+        Arrays.stream(attachments).forEach(attachment -> {
+            if (attachment == null)
+                throw new InvalidValueObjectException("Attachment must not be null.");
+            store.remove(attachment.getId());
+        });
     }
 
     /**

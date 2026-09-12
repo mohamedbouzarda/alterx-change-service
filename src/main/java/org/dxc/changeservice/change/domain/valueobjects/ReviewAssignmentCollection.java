@@ -7,6 +7,7 @@ import org.dxc.changeservice.shared.domain.exceptions.DuplicateEntityException;
 import org.dxc.changeservice.shared.domain.exceptions.InvalidValueObjectException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -127,34 +128,31 @@ public final class ReviewAssignmentCollection {
      * @return unassigned review assignments
      */
     public List<ReviewAssignment> removePendingAssignments(TeamLeadId... teamLeadIds) {
-        if (teamLeadIds == null || teamLeadIds.length == 0) {
+        if (teamLeadIds == null || teamLeadIds.length == 0)
             throw new InvalidValueObjectException("Team lead IDs must not be null or empty.");
-        }
-        List<ReviewAssignment> toRemove = new ArrayList<>();
-        Set<TeamLeadId> seen = new HashSet<>();
-        for (TeamLeadId teamLeadId : teamLeadIds) {
-            if (teamLeadId == null) {
-                throw new InvalidValueObjectException("Team lead ID must not be null.");
-            }
-            if (!seen.add(teamLeadId)) {
-                throw new InvalidValueObjectException("Duplicate team lead ID in unassign request: " + teamLeadId.value());
-            }
-            ReviewAssignment assignment = pendingIndex.get(teamLeadId);
-            if (assignment == null) {
-                throw new InvalidAssignmentStateException(
-                        "Cannot unassign: no pending assignment found for team lead [" + teamLeadId.value() + "].");
-            }
-            toRemove.add(assignment);
-        }
 
-        for (ReviewAssignment assignment : toRemove) {
+        Set<TeamLeadId> seen = new HashSet<>();
+        List<ReviewAssignment> toRemove = Arrays.stream(teamLeadIds)
+                .map(teamLeadId -> {
+                    if (teamLeadId == null)
+                        throw new InvalidValueObjectException("Team lead ID must not be null.");
+                    if (!seen.add(teamLeadId))
+                        throw new InvalidValueObjectException("Duplicate team lead ID in unassign request: " + teamLeadId.value());
+                    ReviewAssignment assignment = pendingIndex.get(teamLeadId);
+                    if (assignment == null)
+                        throw new InvalidAssignmentStateException(
+                                "Cannot unassign: no pending assignment found for team lead [" + teamLeadId.value() + "].");
+                    return assignment;
+                })
+                .toList();
+
+        toRemove.forEach(assignment -> {
             pendingIndex.remove(assignment.getTeamLeadId());
             assignments.removeIf(a -> a.getId().equals(assignment.getId()));
             PreviousAssignmentId prev = assignment.getPreviousAssignmentId();
-            if (prev != null) {
+            if (prev != null)
                 replacementIndex.remove(prev);
-            }
-        }
+        });
         return toRemove;
     }
 

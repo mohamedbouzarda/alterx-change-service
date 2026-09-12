@@ -5,7 +5,6 @@ import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.exceptions.InvalidAssignmentStateException;
 import org.dxc.changeservice.change.domain.valueobjects.*;
 import org.dxc.changeservice.shared.domain.exceptions.InvalidEntityStateTransitionException;
-import org.dxc.changeservice.shared.domain.exceptions.InvalidValueObjectException;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -102,23 +101,15 @@ public final class Action {
      * after earlier approvals, until the Change is submitted.
      */
     List<ReviewAssignment> assignTeamLeads(TeamLeadId... teamLeadIds) {
-        if (teamLeadIds == null || teamLeadIds.length == 0) {
-            throw new InvalidValueObjectException("Team lead IDs must not be null or empty.");
-        }
         requireOneOf("assign team leads to action",
                 ActionStatus.DRAFT,
                 ActionStatus.PENDING_ASSIGNMENT,
                 ActionStatus.IN_REVIEW,
                 ActionStatus.READY_FOR_EXECUTION);
-        List<ReviewAssignment> created = new ArrayList<>(teamLeadIds.length);
-        for (TeamLeadId teamLeadId : teamLeadIds) {
-            if (teamLeadId == null) {
-                throw new InvalidValueObjectException("Team lead ID must not be null.");
-            }
-            ReviewAssignment assignment = ReviewAssignment.create(teamLeadId);
-            teamLeadAssignments.add(assignment);
-            created.add(assignment);
-        }
+        List<ReviewAssignment> created = Arrays.stream(teamLeadIds)
+                .map(ReviewAssignment::create)
+                .toList();
+        created.forEach(teamLeadAssignments::add);
         this.status = ActionStatus.IN_REVIEW;
         return created;
     }
@@ -139,37 +130,41 @@ public final class Action {
     }
 
     private void recalculateStatusAfterUnassignment() {
-        if (teamLeadAssignments.activeAssignments().isEmpty()) {
+        if (teamLeadAssignments.activeAssignments().isEmpty())
             this.status = ActionStatus.PENDING_ASSIGNMENT;
-        } else {
+        else
             recalculateReviewStatus();
-        }
     }
 
     /**
-     * Replaces a rejected assignment while retaining an explicit audit link to it.
+     * Replaces one or more rejected assignments while retaining an explicit audit link to each.
      */
-    ReviewAssignment replaceRejectedTeamLead(PreviousAssignmentId previousAssignmentId,
-                                             TeamLeadId replacementTeamLeadId) {
-        requireOneOf("replace rejected team lead on action",
+    List<ReviewAssignment> replaceRejectedTeamLeads(TeamLeadReplacement... replacements) {
+        requireOneOf("replace rejected team leads on action",
                 ActionStatus.PENDING_ASSIGNMENT, ActionStatus.IN_REVIEW);
-        ReviewAssignment rejectedAssignment = teamLeadAssignments.findById(previousAssignmentId)
-                .orElseThrow(() -> new InvalidAssignmentStateException(
-                        "Previous assignment [" + previousAssignmentId
-                                + "] does not belong to this Action."));
-        if (rejectedAssignment.getDecisionStatus() != ReviewDecision.REJECTED)
-            throw new InvalidAssignmentStateException(
-                    "Review assignment [" + previousAssignmentId
-                            + "] cannot be replaced because it was not rejected.");
-        if (rejectedAssignment.getTeamLeadId().equals(replacementTeamLeadId))
-            throw new InvalidAssignmentStateException(
-                    "Rejected assignment [" + previousAssignmentId
-                            + "] must be replaced by a different Team Lead.");
-        ReviewAssignment replacement = ReviewAssignment.createReplacement(
-                replacementTeamLeadId, previousAssignmentId);
-        teamLeadAssignments.add(replacement);
+
+        List<ReviewAssignment> added = Arrays.stream(replacements)
+                .map(replacement -> {
+                    ReviewAssignment rejectedAssignment = teamLeadAssignments.findById(replacement.previousAssignmentId())
+                            .orElseThrow(() -> new InvalidAssignmentStateException(
+                                    "Previous assignment [" + replacement.previousAssignmentId()
+                                            + "] does not belong to this Action."));
+                    if (rejectedAssignment.getDecisionStatus() != ReviewDecision.REJECTED)
+                        throw new InvalidAssignmentStateException(
+                                "Review assignment [" + replacement.previousAssignmentId()
+                                        + "] cannot be replaced because it was not rejected.");
+                    if (rejectedAssignment.getTeamLeadId().equals(replacement.replacementTeamLeadId()))
+                        throw new InvalidAssignmentStateException(
+                                "Rejected assignment [" + replacement.previousAssignmentId()
+                                        + "] must be replaced by a different Team Lead.");
+
+                    return ReviewAssignment.createReplacement(
+                            replacement.replacementTeamLeadId(), replacement.previousAssignmentId());
+                })
+                .toList();
+        added.forEach(teamLeadAssignments::add);
         recalculateReviewStatus();
-        return replacement;
+        return added;
     }
 
     /**
@@ -424,9 +419,8 @@ public final class Action {
     }
 
     private void requireOneOf(String operation, ActionStatus... allowed) {
-        for (ActionStatus actionStatus : allowed) {
-            if (this.status == actionStatus) return;
-        }
+        if (Arrays.stream(allowed).anyMatch(actionStatus -> this.status == actionStatus))
+            return;
         throw new InvalidEntityStateTransitionException(
                 "Operation '" + operation + "' is not permitted when status is [" + this.status + "]. "
                         + "Allowed: " + Arrays.toString(allowed));

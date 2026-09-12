@@ -70,12 +70,16 @@ public final class ActionCollection {
     /**
      * O(1) removal by key.
      *
-     * @param action action to remove
+     * @param actions actions to remove
      */
-    public void remove(Action action) {
-        if (action == null)
+    public void remove(Action... actions) {
+        if (actions == null)
             throw new InvalidValueObjectException("Action must not be null.");
-        store.remove(action.getId());
+        Arrays.stream(actions).forEach(action -> {
+            if (action == null)
+                throw new InvalidValueObjectException("Action must not be null.");
+            store.remove(action.getId());
+        });
     }
 
     /**

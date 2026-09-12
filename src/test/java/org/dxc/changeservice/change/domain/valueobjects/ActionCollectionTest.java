@@ -94,6 +94,19 @@ class ActionCollectionTest {
     }
 
     @Test
+    void given_null_action_input_when_remove_then_invalid_value_object_exception_is_thrown() {
+        ActionCollection collection = ActionCollection.of(action("Action"));
+
+        assertThatThrownBy(() -> collection.remove((Action[]) null))
+                .isInstanceOf(InvalidValueObjectException.class)
+                .hasMessage("Action must not be null.");
+
+        assertThatThrownBy(() -> collection.remove((Action) null))
+                .isInstanceOf(InvalidValueObjectException.class)
+                .hasMessage("Action must not be null.");
+    }
+
+    @Test
     void given_non_empty_action_collection_when_queries_are_called_then_size_list_and_lookup_are_consistent() {
         Action first = action("First");
         Action second = action("Second");

@@ -16,6 +16,7 @@ import org.dxc.changeservice.change.domain.valueobjects.Description;
 import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
 import org.dxc.changeservice.change.domain.valueobjects.RollbackPlan;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
+import org.dxc.changeservice.change.domain.valueobjects.TeamLeadReplacement;
 import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.shared.domain.events.IDomainEvent;
 import org.dxc.changeservice.shared.domain.exceptions.DuplicateEntityException;
@@ -111,10 +112,25 @@ class ChangeTest {
         change.addActions(action);
         change.clearDomainEvents();
 
-        change.removeAction(action.getId());
+        change.removeActions(action.getId());
 
         assertThat(change.getActions()).isEmpty();
         assertThat(change.pullDomainEvents()).singleElement().isInstanceOf(ActionRemovedEvent.class);
+    }
+
+    @Test
+    void given_multiple_actions_when_removed_in_bulk_then_all_actions_are_removed_and_events_raised() {
+        Action action1 = action("Action 1");
+        Action action2 = action("Action 2");
+        Change change = draftChange();
+        change.addActions(action1, action2);
+        change.clearDomainEvents();
+
+        change.removeActions(action1.getId(), action2.getId());
+
+        assertThat(change.getActions()).isEmpty();
+        assertThat(change.pullDomainEvents()).hasSize(2)
+                .allMatch(event -> event instanceof ActionRemovedEvent);
     }
 
     @Test
@@ -185,8 +201,9 @@ class ChangeTest {
         UUID rejectedAssignmentId = action.getTeamLeadAssignments().getFirst().getId();
         change.clearDomainEvents();
 
-        change.replaceRejectedTeamLeadOnAction(
-                action.getId(), PreviousAssignmentId.of(rejectedAssignmentId), OTHER_TEAM_LEAD_ID);
+        change.replaceRejectedTeamLeadsOnAction(
+                action.getId(),
+                TeamLeadReplacement.of(PreviousAssignmentId.of(rejectedAssignmentId), OTHER_TEAM_LEAD_ID));
 
         assertThat(action.getStatus()).isEqualTo(ActionStatus.IN_REVIEW);
         assertThat(action.getTeamLeadAssignments()).hasSize(2);
@@ -248,8 +265,9 @@ class ChangeTest {
         assertThat(action.getApprovedCount()).isEqualTo(1);
         assertThat(action.getPendingReviewCount()).isEqualTo(1);
         assertThat(action.getReplacementRequiredCount()).isEqualTo(1);
-        change.replaceRejectedTeamLeadOnAction(
-                action.getId(), PreviousAssignmentId.of(rejectedAssignmentId), replacementLead);
+        change.replaceRejectedTeamLeadsOnAction(
+                action.getId(),
+                TeamLeadReplacement.of(PreviousAssignmentId.of(rejectedAssignmentId), replacementLead));
         change.recordTeamLeadDecisionOnAction(
                 action.getId(), pendingLead, ReviewDecision.APPROVED, "Approved");
 
@@ -672,10 +690,33 @@ class ChangeTest {
         change.addAttachments(attachment);
         change.clearDomainEvents();
 
-        change.removeAttachment(attachment.getId());
+        change.removeAttachments(attachment.getId());
 
         assertThat(change.getAttachments()).isEmpty();
         assertThat(change.pullDomainEvents()).singleElement().isInstanceOf(AttachmentRemovedEvent.class);
+    }
+
+    @Test
+    void given_multiple_attachments_when_removed_in_bulk_then_all_attachments_are_removed_and_events_raised() {
+        Attachment attachment1 = Attachment.create(
+                AttachmentName.of("file-1"),
+                AttachmentExtension.of("pdf"),
+                "changes/file-1.pdf"
+        );
+        Attachment attachment2 = Attachment.create(
+                AttachmentName.of("file-2"),
+                AttachmentExtension.of("png"),
+                "changes/file-2.png"
+        );
+        Change change = draftChange();
+        change.addAttachments(attachment1, attachment2);
+        change.clearDomainEvents();
+
+        change.removeAttachments(attachment1.getId(), attachment2.getId());
+
+        assertThat(change.getAttachments()).isEmpty();
+        assertThat(change.pullDomainEvents()).hasSize(2)
+                .allMatch(event -> event instanceof AttachmentRemovedEvent);
     }
 
     @Test
