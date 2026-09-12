@@ -26,9 +26,8 @@ public class FilterActionsHandler implements IFilterActionsHandler {
 
     @Override
     public PageResponse<ActionSummaryResponse> handle(FilterActionsQuery query) {
-        if (!changeExistence.existsById(query.changeId())) {
+        if (!changeExistence.existsById(query.changeId()))
             throw new ResourceNotFoundException("Change", query.changeId());
-        }
 
         return PageResponse.from(
                 filterActions.filter(query.changeId(), query.filter(), query.pageRequest())

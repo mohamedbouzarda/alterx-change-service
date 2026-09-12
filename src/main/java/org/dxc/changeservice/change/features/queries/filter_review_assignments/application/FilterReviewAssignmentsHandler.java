@@ -30,12 +30,10 @@ public class FilterReviewAssignmentsHandler implements IFilterReviewAssignmentsH
 
     @Override
     public PageResponse<ReviewAssignmentSummaryResponse> handle(FilterReviewAssignmentsQuery query) {
-        if (!changeExistence.existsById(query.changeId())) {
+        if (!changeExistence.existsById(query.changeId()))
             throw new ResourceNotFoundException("Change", query.changeId());
-        }
-        if (!actionBelongsToChangeQuery.existsByIdAndChangeId(query.actionId(), query.changeId())) {
+        if (!actionBelongsToChangeQuery.existsByIdAndChangeId(query.actionId(), query.changeId()))
             throw new ResourceNotFoundException("Action", query.actionId());
-        }
 
         return PageResponse.from(
                 filterReviewAssignments.filter(

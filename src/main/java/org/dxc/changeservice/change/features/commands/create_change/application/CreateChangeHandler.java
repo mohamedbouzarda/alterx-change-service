@@ -50,9 +50,8 @@ public class CreateChangeHandler implements ICreateChangeHandler {
         // Generate the key ONCE — each call increments the DB sequence
         ChangeKey key = keyGenerator.nextKey();
 
-        if (changeRepository.existsByKey(key)) {
+        if (changeRepository.existsByKey(key))
             throw new DuplicateResourceException("Change", key);
-        }
 
         Change change = Change.createChangeStepBuilder()
                 .key(key)
@@ -72,11 +71,9 @@ public class CreateChangeHandler implements ICreateChangeHandler {
 
     private void validateClientCampus(String campusId) {
         CampusLookupResult result = campusExistenceQuery.findCampus(campusId);
-        if (result == CampusLookupResult.NOT_FOUND) {
+        if (result == CampusLookupResult.NOT_FOUND)
             throw new ResourceNotFoundException("Campus", campusId);
-        }
-        if (result == CampusLookupResult.UNAVAILABLE) {
+        if (result == CampusLookupResult.UNAVAILABLE)
             throw new DependencyUnavailableException("Org Service");
-        }
     }
 }

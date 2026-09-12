@@ -34,9 +34,8 @@ public class GetAttachmentByIdHandler implements IGetAttachmentByIdHandler {
 
     @Override
     public String handle(GetAttachmentByIdQuery query) {
-        if (!changeExistence.existsById(query.changeId())) {
+        if (!changeExistence.existsById(query.changeId()))
             throw new ResourceNotFoundException("Change", query.changeId());
-        }
 
         AttachmentMetadataProjection metadata = getAttachmentMetadata
                 .findByChangeIdAndAttachmentId(query.changeId(), query.attachmentId())

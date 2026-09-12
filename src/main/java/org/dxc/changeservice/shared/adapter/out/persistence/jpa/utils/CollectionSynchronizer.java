@@ -62,9 +62,7 @@ public final class CollectionSynchronizer {
         // Initial capacity formula prevents HashMap rehashing.
         // (size / 0.75) + 1 ensures load factor never exceeded.
         final Map<UUID, J> jpaLookup = new HashMap<>(initialCapacity(jpaCollection.size()));
-        for (J jpaItem : jpaCollection) {
-            jpaLookup.put(jpaIdExtractor.apply(jpaItem), jpaItem);
-        }
+        jpaCollection.forEach(jpaItem -> jpaLookup.put(jpaIdExtractor.apply(jpaItem), jpaItem));
 
         // ── Pass 2: Walk domain ──────────────────────────────────────── O(n)
         // jpaLookup.remove(id) is O(1):
@@ -73,16 +71,15 @@ public final class CollectionSynchronizer {
         //   → side effect:     removes id from map = marks as "seen"
         // After this loop, jpaLookup contains ONLY orphaned (deleted) entities.
         final List<J> toAdd = new ArrayList<>();
-        for (D domainItem : domainCollection) {
+        domainCollection.forEach(domainItem -> {
             final UUID id = domainIdExtractor.apply(domainItem);
             final J existingJpa = jpaLookup.remove(id);
 
-            if (existingJpa != null) {
+            if (existingJpa != null)
                 updater.accept(domainItem, existingJpa);
-            } else {
+            else
                 toAdd.add(creator.apply(domainItem));
-            }
-        }
+        });
 
         // ── Pass 3: Remove orphans ───────────────────────────────────── O(m)
         // jpaLookup now contains ONLY entities that were NOT in domainCollection.

@@ -26,9 +26,8 @@ public class GetChangeAttachmentsHandler implements IGetChangeAttachmentsHandler
 
     @Override
     public PageResponse<AttachmentResponse> handle(GetChangeAttachmentsQuery query) {
-        if (!changeExistence.existsById(query.changeId())) {
+        if (!changeExistence.existsById(query.changeId()))
             throw new ResourceNotFoundException("Change", query.changeId());
-        }
 
         return PageResponse.from(
                 getChangeAttachments.findByChangeId(query.changeId(), query.pageRequest())

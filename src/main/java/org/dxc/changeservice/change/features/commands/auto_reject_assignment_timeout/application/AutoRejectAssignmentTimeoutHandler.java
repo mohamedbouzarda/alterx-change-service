@@ -42,9 +42,8 @@ public class AutoRejectAssignmentTimeoutHandler implements IAutoRejectAssignment
         Instant cutoff = Instant.now().minus(48, ChronoUnit.HOURS);
         List<ExpiredAssignment> expired = findExpiredAssignments.findExpiredAssignments(cutoff);
 
-        if (expired.isEmpty()) {
+        if (expired.isEmpty())
             return;
-        }
 
         Map<UUID, List<ExpiredAssignment>> byChange = expired.stream()
                 .collect(Collectors.groupingBy(ExpiredAssignment::changeId));

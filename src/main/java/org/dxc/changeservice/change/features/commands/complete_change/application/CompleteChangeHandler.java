@@ -32,9 +32,8 @@ public class CompleteChangeHandler implements ICompleteChangeHandler {
         Change change = changeRepository.findById(command.changeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Change", command.changeId()));
 
-        if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId()))) {
+        if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId())))
             throw new ForbiddenResourceAccessException("complete change", command.changeLeadId());
-        }
         // Domain guard: Change must be IN_PROGRESS, ALL Actions must be DONE.
         // If any Action is not DONE, the domain throws InvalidEntityStateTransitionException → 409.
         change.complete();

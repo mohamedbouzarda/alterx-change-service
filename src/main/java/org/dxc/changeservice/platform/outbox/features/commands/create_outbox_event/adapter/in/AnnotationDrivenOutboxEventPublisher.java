@@ -69,16 +69,12 @@ public class AnnotationDrivenOutboxEventPublisher implements IEventPublisher {
     @Override
     @Transactional
     public void publishAll(List<IDomainEvent> events) {
-        for (IDomainEvent domainEvent : events) {
-            Optional<OutboxMapping> mapping = findMapping(domainEvent);
-            if (mapping.isEmpty()) {
-                log.debug("Skipping domain-only event [{}]", domainEvent.getClass().getSimpleName());
-                continue;
-            }
-
-            OutboxMapping outboxMapping = mapping.get();
-            writeToOutbox(domainEvent, outboxMapping.toIntegrationEvent(domainEvent), outboxMapping);
-        }
+        events.forEach(domainEvent ->
+                findMapping(domainEvent).ifPresentOrElse(
+                        outboxMapping -> writeToOutbox(domainEvent, outboxMapping.toIntegrationEvent(domainEvent), outboxMapping),
+                        () -> log.debug("Skipping domain-only event [{}]", domainEvent.getClass().getSimpleName())
+                )
+        );
     }
 
     private void writeToOutbox(IDomainEvent domainEvent, Object integrationEvent, OutboxMapping mapping) {

@@ -17,8 +17,7 @@ public class CheckChangeExistenceHandler implements ICheckChangeExistenceHandler
 
     @Override
     public void handle(CheckChangeExistenceQuery query) {
-        if (!changeExistence.existsById(query.changeId())) {
+        if (!changeExistence.existsById(query.changeId()))
             throw new ResourceNotFoundException("Change", query.changeId());
-        }
     }
 }
