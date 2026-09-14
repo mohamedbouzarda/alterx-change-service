@@ -20,6 +20,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
+
 /**
  * Outbound adapter supporting the filter changes jpa feature.
  *
@@ -28,8 +29,8 @@ import java.util.Map;
 public class FilterChangesJpa implements IFilterChanges {
     private static final Map<String, String> CHANGE_SORT_FIELDS = Map.of(
             "createdAt", "createdAt",
+            "key", "changeKey",
             "title", "title",
-            "clientCampusId", "clientCampusId",
             "status", "status",
             "riskLevel", "riskLevel",
             "riskScore", "riskScore"
@@ -42,6 +43,7 @@ public class FilterChangesJpa implements IFilterChanges {
     public FilterChangesJpa(IChangeJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
+
     /**
      * Applies the supplied filter to the read model.
      *

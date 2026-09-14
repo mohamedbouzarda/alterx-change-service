@@ -21,6 +21,7 @@ import java.util.List;
  * @param changeLeadId Change Lead identifier
  * @param clientCampusId client campus identifier
  * @param ownerCampusId owner campus identifier
+ * @param keyContains case-insensitive change business key search term
  * @param titleContains case-insensitive title search term
  * @param descriptionContains case-insensitive description search term
  * @param createdAfter inclusive lower creation timestamp filter
@@ -44,6 +45,9 @@ public record ChangeFilterRequest(
         @Size(max = DomainConstraints.CAMPUS_ID_MAX_LENGTH,
                 message = DomainConstraints.CAMPUS_ID_MAX_LENGTH_EXCEEDED_MESSAGE)
         String ownerCampusId,
+        @Size(max = DomainConstraints.CHANGE_KEY_MAX_LENGTH,
+                message = DomainConstraints.CHANGE_KEY_MAX_LENGTH_EXCEEDED_MESSAGE)
+        String keyContains,
         @Size(max = DomainConstraints.TITLE_MAX_LENGTH, message = DomainConstraints.TITLE_MAX_LENGTH_EXCEEDED_MESSAGE)
         String titleContains,
         @Size(max = DomainConstraints.DESCRIPTION_MAX_LENGTH, message = DomainConstraints.DESCRIPTION_MAX_LENGTH_EXCEEDED_MESSAGE)

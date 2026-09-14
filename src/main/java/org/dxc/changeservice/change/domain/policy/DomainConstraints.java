@@ -29,8 +29,12 @@ public final class DomainConstraints {
      * Format: {@code CHG-YYYYMM-NNNN}.
      */
     public static final String CHANGE_KEY_PATTERN = "^CHG-\\d{6}-\\d{4}$";
+    public static final int CHANGE_KEY_MAX_LENGTH = 15;
     public static final String CHANGE_KEY_PATTERN_UNMATCHED_MESSAGE =
             "Invalid Change Key format. Expected CHG-YYYYMM-NNNN";
+    public static final String CHANGE_KEY_MAX_LENGTH_EXCEEDED_MESSAGE =
+            "Change Key exceeds maximum length of "
+                    + CHANGE_KEY_MAX_LENGTH + " characters.";
     public static final String CHANGE_KEY_NOT_BLANK_MESSAGE = "Change Key must not be blank.";
     public static final String CHANGE_KEY_NOT_NULL_MESSAGE = "Change Key must not be null.";
 

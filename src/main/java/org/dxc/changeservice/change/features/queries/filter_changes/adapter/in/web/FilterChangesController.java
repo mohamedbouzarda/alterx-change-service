@@ -70,6 +70,7 @@ public class FilterChangesController {
                 .changeLeadId(request.changeLeadId())
                 .clientCampusId(request.clientCampusId())
                 .ownerCampusId(request.ownerCampusId())
+                .keyContains(request.keyContains())
                 .titleContains(request.titleContains())
                 .descriptionContains(request.descriptionContains())
                 .createdAfter(request.createdAfter())

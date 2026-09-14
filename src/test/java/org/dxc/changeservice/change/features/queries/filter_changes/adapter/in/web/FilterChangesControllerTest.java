@@ -48,6 +48,7 @@ class FilterChangesControllerTest extends WebAdapterTestSupport {
         mockMvc.perform(get("/api/v1/changes")
                         .param("status", "draft")
                         .param("changeLeadId", "change-lead-1")
+                        .param("keyContains", "202605-0001")
                         .param("titleContains", "ERP")
                         .param("page", "1")
                         .param("size", "10")
@@ -59,6 +60,7 @@ class FilterChangesControllerTest extends WebAdapterTestSupport {
         verify(handler).handle(captor.capture());
         assertThat(captor.getValue().filter().status()).isEqualTo(ChangeStatus.DRAFT);
         assertThat(captor.getValue().filter().changeLeadId()).isEqualTo("change-lead-1");
+        assertThat(captor.getValue().filter().keyContains()).isEqualTo("202605-0001");
         assertThat(captor.getValue().filter().titleContains()).isEqualTo("ERP");
         assertThat(captor.getValue().pageRequest().pageNumber()).isEqualTo(1);
         assertThat(captor.getValue().pageRequest().pageSize()).isEqualTo(10);

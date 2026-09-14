@@ -79,7 +79,7 @@ class FilterChangesHandlerTest {
 
     @Test
     void given_filter_with_no_matching_changes_when_handle_then_empty_response_preserves_pagination_metadata() {
-        PageQuery pageQuery = new PageQuery(1, 10, List.of(SortQuery.asc("changeKey")));
+        PageQuery pageQuery = new PageQuery(1, 10, List.of(SortQuery.asc("key")));
         ChangeFilter filter = ChangeFilter.builder().status(ChangeStatus.COMPLETED).build();
         when(filterChanges.filter(filter, ChangeReadScope.fullAccess(), pageQuery))
                 .thenReturn(new PageResult<>(List.of(), 1, 10, 25, pageQuery.sorts()));
@@ -93,7 +93,7 @@ class FilterChangesHandlerTest {
         assertThat(response.totalPages()).isEqualTo(3);
         assertThat(response.hasNext()).isTrue();
         assertThat(response.sort()).singleElement().satisfies(sort -> {
-            assertThat(sort.field()).isEqualTo("changeKey");
+            assertThat(sort.field()).isEqualTo("key");
             assertThat(sort.direction()).isEqualTo("ASC");
         });
         verify(filterChanges).filter(filter, ChangeReadScope.fullAccess(), pageQuery);

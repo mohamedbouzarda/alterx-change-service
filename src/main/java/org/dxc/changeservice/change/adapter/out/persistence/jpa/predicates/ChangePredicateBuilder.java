@@ -116,6 +116,9 @@ public final class ChangePredicateBuilder {
         if (filter.ownerCampusId() != null && !filter.ownerCampusId().isBlank()) {
             builder.and(CHANGE.ownerCampusId.eq(filter.ownerCampusId().strip()));
         }
+        if (filter.keyContains() != null && !filter.keyContains().isBlank()) {
+            builder.and(CHANGE.changeKey.containsIgnoreCase(filter.keyContains().strip()));
+        }
         if (filter.titleContains() != null && !filter.titleContains().isBlank()) {
             builder.and(CHANGE.title.containsIgnoreCase(filter.titleContains().strip()));
         }

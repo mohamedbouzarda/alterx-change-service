@@ -94,4 +94,23 @@ class FilterChangesJpaTest extends PostgresJpaAdapterTestSupport {
         assertThat(result.content()).extracting(ChangeSummaryProjection::getId)
                 .containsExactly(assignedChangeId);
     }
+
+    @Test
+    void given_partial_change_key_when_filtering_changes_then_only_matching_changes_are_returned() {
+        UUID matchingChangeId = UUID.randomUUID();
+        UUID otherChangeId = UUID.randomUUID();
+        insertChange(matchingChangeId, "CHG-202605-0021", "Matching change", ChangeStatus.DRAFT,
+                "lead-1", Instant.parse("2026-05-25T08:00:00Z"));
+        insertChange(otherChangeId, "CHG-202605-0022", "Other change", ChangeStatus.DRAFT,
+                "lead-1", Instant.parse("2026-05-25T09:00:00Z"));
+
+        PageResult<ChangeSummaryProjection> result = adapter.filter(
+                ChangeFilter.builder().keyContains("0021").build(),
+                ChangeReadScope.fullAccess(),
+                PageQuery.of(0, 20, SortQuery.asc("key")));
+
+        assertThat(result.totalElements()).isEqualTo(1);
+        assertThat(result.content()).extracting(ChangeSummaryProjection::getId)
+                .containsExactly(matchingChangeId);
+    }
 }

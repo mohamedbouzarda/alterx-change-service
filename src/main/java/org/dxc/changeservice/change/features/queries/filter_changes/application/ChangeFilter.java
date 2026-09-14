@@ -21,6 +21,7 @@ import java.time.Instant;
  * @param changeLeadId Change Lead identifier
  * @param clientCampusId client campus identifier
  * @param ownerCampusId owner campus identifier
+ * @param keyContains case-insensitive change business key search term
  * @param titleContains case-insensitive title search term
  * @param descriptionContains case-insensitive description search term
  * @param createdAfter inclusive lower creation timestamp filter
@@ -37,6 +38,7 @@ public record ChangeFilter(
         String changeLeadId,
         String clientCampusId,
         String ownerCampusId,
+        String keyContains,
         String titleContains,
         String descriptionContains,
         Instant createdAfter,
@@ -49,6 +51,7 @@ public record ChangeFilter(
      */
     public static ChangeFilter empty() {
         return new ChangeFilter(
+                null,
                 null,
                 null,
                 null,
@@ -86,6 +89,7 @@ public record ChangeFilter(
         private String changeLeadId;
         private String clientCampusId;
         private String ownerCampusId;
+        private String keyContains;
         private String titleContains;
         private String descriptionContains;
         private Instant createdAfter;
@@ -179,6 +183,17 @@ public record ChangeFilter(
         }
 
         /**
+         * Filters changes whose business key contains the provided text.
+         *
+         * @param value change key search text
+         * @return this builder
+         */
+        public Builder keyContains(String value) {
+            this.keyContains = value;
+            return this;
+        }
+
+        /**
          * Filters changes whose title contains the provided text.
          *
          * @param value title search text
@@ -238,6 +253,7 @@ public record ChangeFilter(
                     changeLeadId,
                     clientCampusId,
                     ownerCampusId,
+                    keyContains,
                     titleContains,
                     descriptionContains,
                     createdAfter,
