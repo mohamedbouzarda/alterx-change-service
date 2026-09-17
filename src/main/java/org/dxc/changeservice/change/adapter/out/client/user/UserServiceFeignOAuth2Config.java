@@ -8,7 +8,8 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 /** Per-client OAuth configuration kept out of component scanning. */
 public class UserServiceFeignOAuth2Config {
 
-    @Bean
+    // Shadow the parent interceptor so hostname-based registration lookup never runs.
+    @Bean("defaultOAuth2AccessTokenInterceptor")
     @ConditionalOnBean(OAuth2AuthorizedClientManager.class)
     OAuth2AccessTokenInterceptor userServiceAccessTokenInterceptor(
             OAuth2AuthorizedClientManager authorizedClientManager) {
