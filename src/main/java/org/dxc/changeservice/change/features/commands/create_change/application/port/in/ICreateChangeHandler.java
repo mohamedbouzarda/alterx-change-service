@@ -1,12 +1,11 @@
 package org.dxc.changeservice.change.features.commands.create_change.application.port.in;
 
 import org.dxc.changeservice.change.features.commands.create_change.application.CreateChangeCommand;
+import org.dxc.changeservice.change.features.commands.create_change.application.CreateChangeResult;
 import org.dxc.changeservice.shared.application.ports.in.IReturnCommandHandler;
-
-import java.util.UUID;
 
 /**
  * Application handler for the create change use case.
  *
  */
-public interface ICreateChangeHandler extends IReturnCommandHandler<UUID, CreateChangeCommand> {}
+public interface ICreateChangeHandler extends IReturnCommandHandler<CreateChangeResult, CreateChangeCommand> {}

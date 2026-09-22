@@ -3,6 +3,7 @@ package org.dxc.changeservice.change.features.commands.create_change.adapter.in.
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import org.dxc.changeservice.change.features.commands.create_change.application.CreateChangeCommand;
+import org.dxc.changeservice.change.features.commands.create_change.application.CreateChangeResult;
 import org.dxc.changeservice.change.features.commands.create_change.application.port.in.ICreateChangeHandler;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,8 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -58,7 +57,7 @@ public class CreateChangeController {
                                                              @AuthenticationPrincipal Jwt jwt) {
         String changeLeadId = jwt.getSubject();
         String ownerCampusId = jwt.getClaimAsString("campus_id");
-        UUID changeId = handler.handle(new CreateChangeCommand(
+        CreateChangeResult result = handler.handle(new CreateChangeCommand(
                 changeLeadId,
                 ownerCampusId,
                 request.title(),
@@ -67,6 +66,7 @@ public class CreateChangeController {
                 request.probability(),
                 request.impactLevel()
         ));
-        return ResponseEntity.status(HttpStatus.CREATED).body(new CreateChangeResponse(changeId));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new CreateChangeResponse(result.changeId(), result.changeKey()));
     }
 }

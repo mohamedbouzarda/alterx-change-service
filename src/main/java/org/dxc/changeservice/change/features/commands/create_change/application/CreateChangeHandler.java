@@ -16,8 +16,6 @@ import org.dxc.changeservice.shared.application.exceptions.DuplicateResourceExce
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
 
-import java.util.UUID;
-
 /**
  * Application handler for the create change use case.
  *
@@ -45,7 +43,7 @@ public class CreateChangeHandler implements ICreateChangeHandler {
      * @return handler result
      */
     @Override
-    public UUID handle(CreateChangeCommand command) {
+    public CreateChangeResult handle(CreateChangeCommand command) {
         validateClientCampus(command.clientCampusId());
         // Generate the key ONCE — each call increments the DB sequence
         ChangeKey key = keyGenerator.nextKey();
@@ -66,7 +64,7 @@ public class CreateChangeHandler implements ICreateChangeHandler {
 
         changeRepository.save(change);
         eventPublisher.publishAll(change.pullDomainEvents());
-        return change.getId();
+        return new CreateChangeResult(change.getId(), key.value());
     }
 
     private void validateClientCampus(String campusId) {

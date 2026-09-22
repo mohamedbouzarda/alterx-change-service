@@ -56,13 +56,14 @@ class CreateChangeHandlerTest {
         when(keyGenerator.nextKey()).thenReturn(key);
         when(changeRepository.existsByKey(key)).thenReturn(false);
 
-        UUID changeId = handler.handle(new CreateChangeCommand(
+        CreateChangeResult result = handler.handle(new CreateChangeCommand(
                 CHANGE_LEAD_ID, "owner-campus-1", "New change", "New description", "campus-1",
                 Probability.POSSIBLE, ImpactLevel.MAJOR));
 
         ArgumentCaptor<Change> changeCaptor = ArgumentCaptor.forClass(Change.class);
         verify(changeRepository).save(changeCaptor.capture());
-        assertThat(changeId).isEqualTo(changeCaptor.getValue().getId());
+        assertThat(result.changeId()).isEqualTo(changeCaptor.getValue().getId());
+        assertThat(result.changeKey()).isEqualTo(key.value());
         assertThat(changeCaptor.getValue().getKey()).isEqualTo(key);
         verify(eventPublisher).publishAll(anyList());
     }

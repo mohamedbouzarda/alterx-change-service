@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.features.commands.create_change.application.CreateChangeCommand;
+import org.dxc.changeservice.change.features.commands.create_change.application.CreateChangeResult;
 import org.dxc.changeservice.change.features.commands.create_change.application.port.in.ICreateChangeHandler;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
@@ -42,7 +43,8 @@ class CreateChangeControllerTest extends WebAdapterTestSupport {
     @Test
     void given_authenticated_change_lead_and_request_when_change_is_created_then_created_response_contains_change_id() throws Exception {
         UUID changeId = UUID.randomUUID();
-        when(handler.handle(any(CreateChangeCommand.class))).thenReturn(changeId);
+        when(handler.handle(any(CreateChangeCommand.class)))
+                .thenReturn(new CreateChangeResult(changeId, "CHG-202609-0001"));
 
         mockMvc.perform(post("/api/v1/changes")
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD"))
@@ -55,7 +57,8 @@ class CreateChangeControllerTest extends WebAdapterTestSupport {
                                 ImpactLevel.MAJOR
                         ))))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.changeId").value(changeId.toString()));
+                .andExpect(jsonPath("$.changeId").value(changeId.toString()))
+                .andExpect(jsonPath("$.changeKey").value("CHG-202609-0001"));
 
         ArgumentCaptor<CreateChangeCommand> captor = ArgumentCaptor.forClass(CreateChangeCommand.class);
         verify(handler).handle(captor.capture());
