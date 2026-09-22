@@ -45,7 +45,7 @@ public final class ChangePredicateBuilder {
         return booleanBuilder.getValue();
     }
 
-    private static void addReadScopePredicate(BooleanBuilder builder, ChangeReadScope scope) {
+    public static void addReadScopePredicate(BooleanBuilder builder, ChangeReadScope scope) {
         if (scope == null || scope.unrestricted()) {
             return;
         }
