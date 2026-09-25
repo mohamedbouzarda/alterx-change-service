@@ -7,7 +7,8 @@ import org.dxc.changeservice.shared.domain.events.AbstractDomainEvent;
 import java.time.Instant;
 
 /**
- * Domain event raised when a change is restored to draft state.
+ * Domain event raised when a soft-deleted Change is restored without changing
+ * its existing lifecycle state.
  *
  */
 public class ChangeRestoredEvent extends AbstractDomainEvent {

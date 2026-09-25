@@ -1,9 +1,7 @@
 package org.dxc.changeservice.change.features.commands.restore_change.application;
 
-import org.dxc.changeservice.change.domain.entities.Change;
-import org.dxc.changeservice.change.domain.enums.ChangeStatus;
-import org.dxc.changeservice.change.domain.repository.IChangeRepository;
-import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
+import org.dxc.changeservice.change.features.commands.restore_change.application.port.out.IRestoreChange;
+import org.dxc.changeservice.change.features.commands.restore_change.application.port.out.RestoreChangeCandidate;
 import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
@@ -21,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.CHANGE_LEAD_ID;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.OTHER_CHANGE_LEAD_ID;
-import static org.dxc.changeservice.change.features.FeatureTestFixtures.draftChange;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -32,7 +29,7 @@ import static org.mockito.Mockito.when;
 class RestoreChangeHandlerTest {
 
     @Mock
-    private IChangeRepository changeRepository;
+    private IRestoreChange restoreChange;
 
     @Mock
     private IEventPublisher eventPublisher;
@@ -42,23 +39,20 @@ class RestoreChangeHandlerTest {
 
     @Test
     void given_restorable_change_when_restore_change_then_change_id_is_returned_and_event_is_published() {
-        Change change = draftChange();
-        change.cancel(ChangeLeadId.of(CHANGE_LEAD_ID));
-        change.clearDomainEvents();
-        when(changeRepository.findRestorableById(change.getId())).thenReturn(Optional.of(change));
+        RestoreChangeCandidate change = candidateOwnedBy(CHANGE_LEAD_ID);
+        when(restoreChange.findRestorableById(change.changeId())).thenReturn(Optional.of(change));
 
-        UUID restoredId = handler.handle(new RestoreChangeCommand(change.getId(), CHANGE_LEAD_ID));
+        UUID restoredId = handler.handle(new RestoreChangeCommand(change.changeId(), CHANGE_LEAD_ID));
 
-        assertThat(restoredId).isEqualTo(change.getId());
-        assertThat(change.getStatus()).isEqualTo(ChangeStatus.CANCELLED);
-        verify(changeRepository).saveRestored(change);
+        assertThat(restoredId).isEqualTo(change.changeId());
+        verify(restoreChange).restoreById(change.changeId());
         verify(eventPublisher).publishAll(anyList());
     }
 
     @Test
     void given_missing_change_when_restore_change_then_resource_not_found_is_thrown() {
         UUID changeId = UUID.randomUUID();
-        when(changeRepository.findRestorableById(changeId)).thenReturn(Optional.empty());
+        when(restoreChange.findRestorableById(changeId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> handler.handle(new RestoreChangeCommand(changeId, CHANGE_LEAD_ID)))
                 .isInstanceOf(ResourceNotFoundException.class);
@@ -67,12 +61,15 @@ class RestoreChangeHandlerTest {
 
     @Test
     void given_change_owned_by_another_lead_when_restore_change_then_forbidden_is_thrown() {
-        Change change = draftChange();
-        change.cancel(ChangeLeadId.of(CHANGE_LEAD_ID));
-        when(changeRepository.findRestorableById(change.getId())).thenReturn(Optional.of(change));
+        RestoreChangeCandidate change = candidateOwnedBy(CHANGE_LEAD_ID);
+        when(restoreChange.findRestorableById(change.changeId())).thenReturn(Optional.of(change));
 
-        assertThatThrownBy(() -> handler.handle(new RestoreChangeCommand(change.getId(), OTHER_CHANGE_LEAD_ID)))
+        assertThatThrownBy(() -> handler.handle(new RestoreChangeCommand(change.changeId(), OTHER_CHANGE_LEAD_ID)))
                 .isInstanceOf(ForbiddenResourceAccessException.class);
         verifyNoInteractions(eventPublisher);
+    }
+
+    private RestoreChangeCandidate candidateOwnedBy(String changeLeadId) {
+        return new RestoreChangeCandidate(UUID.randomUUID(), "CHG-202605-0001", changeLeadId);
     }
 }

@@ -1,13 +1,17 @@
 package org.dxc.changeservice.change.features.commands.restore_change.application;
 
-import org.dxc.changeservice.change.domain.entities.Change;
-import org.dxc.changeservice.change.domain.repository.IChangeRepository;
+import org.dxc.changeservice.change.domain.events.ChangeRestoredEvent;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.features.commands.restore_change.application.port.in.IRestoreChangeHandler;
+import org.dxc.changeservice.change.features.commands.restore_change.application.port.out.IRestoreChange;
+import org.dxc.changeservice.change.features.commands.restore_change.application.port.out.RestoreChangeCandidate;
 import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -15,11 +19,11 @@ import java.util.UUID;
  *
  */
 public class RestoreChangeHandler implements IRestoreChangeHandler {
-    private final IChangeRepository changeRepository;
+    private final IRestoreChange restoreChange;
     private final IEventPublisher eventPublisher;
 
-    public RestoreChangeHandler(IChangeRepository changeRepository, IEventPublisher eventPublisher) {
-        this.changeRepository = changeRepository;
+    public RestoreChangeHandler(IRestoreChange restoreChange, IEventPublisher eventPublisher) {
+        this.restoreChange = restoreChange;
         this.eventPublisher = eventPublisher;
     }
     /**
@@ -30,15 +34,19 @@ public class RestoreChangeHandler implements IRestoreChangeHandler {
      */
     @Override
     public UUID handle(RestoreChangeCommand command) {
-        Change change = changeRepository.findRestorableById(command.changeId())
+        RestoreChangeCandidate change = restoreChange.findRestorableById(command.changeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Change", command.changeId()));
 
-        if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.restoredByChangeLeadId())))
+        ChangeLeadId restoredByChangeLeadId = ChangeLeadId.of(command.restoredByChangeLeadId());
+        if (!ChangeLeadId.of(change.changeLeadId()).equals(restoredByChangeLeadId))
             throw new ForbiddenResourceAccessException("restore change", "change");
 
-        change.restore(ChangeLeadId.of(command.restoredByChangeLeadId()));
-        changeRepository.saveRestored(change);
-        eventPublisher.publishAll(change.pullDomainEvents());
-        return change.getId();
+        restoreChange.restoreById(change.changeId());
+        eventPublisher.publishAll(List.of(new ChangeRestoredEvent(
+                change.changeId(),
+                ChangeKey.of(change.changeKey()),
+                restoredByChangeLeadId,
+                Instant.now())));
+        return change.changeId();
     }
 }

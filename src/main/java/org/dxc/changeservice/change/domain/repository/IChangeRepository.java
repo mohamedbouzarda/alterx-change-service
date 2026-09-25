@@ -28,22 +28,6 @@ public interface IChangeRepository {
     void delete(UUID changeId);
 
     /**
-     * Finds a change that is eligible for restoration.
-     *
-     * @param changeId change identifier
-     * @return restorable change if one exists
-     */
-    Optional<Change> findRestorableById(UUID changeId);
-
-    /**
-     * Persists a change after restoration.
-     *
-     * @param change aggregate to persist as restored
-     * @return restored aggregate
-     */
-    Change saveRestored(Change change);
-
-    /**
      * Finds a change by aggregate identifier.
      *
      * @param id change identifier

@@ -15,8 +15,9 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -33,8 +34,11 @@ class RestoreChangeControllerTest extends WebAdapterTestSupport {
     @Test
     void given_authenticated_change_lead_when_change_is_restored_then_command_is_forwarded_and_id_is_returned() throws Exception {
         UUID changeId = UUID.randomUUID();
+        when(handler.handle(new RestoreChangeCommand(changeId, "change-lead-1"))).thenReturn(changeId);
 
-        mockMvc.perform(post("/api/v1/changes/{changeId}/restore", changeId)
+        mockMvc.perform(post("/api/v1/changes/restore")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"changeId\":\"%s\"}".formatted(changeId))
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.changeId").value(changeId.toString()));

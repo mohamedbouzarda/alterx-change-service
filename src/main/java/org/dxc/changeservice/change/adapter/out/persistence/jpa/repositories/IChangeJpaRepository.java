@@ -30,13 +30,6 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
     @Query("SELECT c FROM ChangeJpaEntity c WHERE c.changeKey = :changeKey")
     Optional<ChangeJpaEntity> findByChangeKeyWithFullGraph(@Param("changeKey") String changeKey);
 
-    /**
-     * WHY @EntityGraph here: findByKey is used by the detail query handler.
-     * Without it, the returned entity has lazy collections that trigger N+1 on access.
-     */
-    @Query(value = "SELECT * FROM changes WHERE id = :id AND is_deleted = true", nativeQuery = true)
-    Optional<ChangeJpaEntity> findRestorableById(@Param("id") UUID id);
-
     boolean existsByChangeKey(String changeKey);
 
     /**

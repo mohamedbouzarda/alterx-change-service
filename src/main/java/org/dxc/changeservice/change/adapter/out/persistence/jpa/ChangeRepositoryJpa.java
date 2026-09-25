@@ -9,7 +9,6 @@ import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.springframework.data.domain.AuditorAware;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,14 +23,11 @@ import java.util.UUID;
 public class ChangeRepositoryJpa implements IChangeRepository {
 
     private final IChangeJpaRepository jpaRepository;
-    private final JdbcTemplate jdbcTemplate;
     private final AuditorAware<String> auditorAware;
 
     public ChangeRepositoryJpa(IChangeJpaRepository jpaRepository,
-                               JdbcTemplate jdbcTemplate,
                                AuditorAware<String> auditorAware) {
         this.jpaRepository = jpaRepository;
-        this.jdbcTemplate = jdbcTemplate;
         this.auditorAware = auditorAware;
     }
 
@@ -66,24 +62,6 @@ public class ChangeRepositoryJpa implements IChangeRepository {
         changeJpaEntity.setDeletedAt(Instant.now());
         auditorAware.getCurrentAuditor().ifPresent(changeJpaEntity::setDeletedBy);
         jpaRepository.save(changeJpaEntity);
-    }
-
-    @Override
-    public Optional<Change> findRestorableById(UUID changeId) {
-        return jpaRepository.findRestorableById(changeId)
-                .map(ChangeDomainReconstitutor::toDomain);
-    }
-
-    @Override
-    public Change saveRestored(Change change) {
-        int updatedRows = jdbcTemplate.update(
-                "UPDATE changes SET is_deleted = false, deleted_at = NULL, deleted_by = NULL WHERE id = ? AND is_deleted = true",
-                change.getId()
-        );
-        if (updatedRows == 0) {
-            throw new RuntimeException("Restorable change not found");
-        }
-        return save(change);
     }
 
     @Override
