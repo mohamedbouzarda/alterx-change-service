@@ -23,6 +23,7 @@ public final class TeamLeadDecisionRecordedIntegrationEventMapper
                 event.getEventId(), UUID.fromString(event.getAggregateRootId().toString()),
                 event.getChangeKey().value(), event.getChangeTitle().value(), event.getClientCampusId().value(),
                 event.getOwnerCampusId().value(), event.getChangeLeadId().value(), event.getActionId(),
+                event.getActionKey() != null ? event.getActionKey().value() : null,
                 event.getActionTitle().value(), event.getAssignmentId(), event.getResultingActionStatus().name(),
                 event.getTeamLeadId().value(), event.getDecision().name(), event.getJustification(),
                 event.getOccurredOn()

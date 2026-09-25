@@ -14,6 +14,7 @@ public final class ActionSummaryProjectionToDto {
     public static ActionSummaryResponse toResponse(ActionSummaryProjection projection) {
         return new ActionSummaryResponse(
                 projection.getId(),
+                projection.getKey(),
                 projection.getTitle(),
                 projection.getStatus().name(),
                 projection.getCreatedAt(),

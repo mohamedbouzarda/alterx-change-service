@@ -17,24 +17,27 @@ class ActionSummaryProjectionToDtoTest {
     @Test
     void given_action_summary_projection_when_mapped_then_all_fields_are_copied_to_response() {
         UUID actionId = UUID.randomUUID();
+        String actionKey = "CHG-202605-0001-ACT-01";
         ActionSummaryProjection projection = new TestActionSummaryProjection(
-                actionId, "Action title", ActionStatus.IN_REVIEW,
+                actionId, actionKey, "Action title", ActionStatus.IN_REVIEW,
                 Instant.parse("2026-05-25T08:00:00Z"), 3, 1, 1, 1, 0);
 
         ActionSummaryResponse response = ActionSummaryProjectionToDto.toResponse(projection);
 
         assertThat(response.id()).isEqualTo(actionId);
+        assertThat(response.key()).isEqualTo(actionKey);
         assertThat(response.status()).isEqualTo("IN_REVIEW");
         assertThat(response.assignmentCount()).isEqualTo(3);
         assertThat(response.pendingAssignmentCount()).isEqualTo(1);
     }
 
     private record TestActionSummaryProjection(
-            UUID id, String title, ActionStatus status, Instant createdAt,
+            UUID id, String key, String title, ActionStatus status, Instant createdAt,
             long assignmentCount, long pendingAssignmentCount, long approvedCount,
             long reworkRequestedCount, long replacementRequiredCount
     ) implements ActionSummaryProjection {
         @Override public UUID getId() { return id; }
+        @Override public String getKey() { return key; }
         @Override public String getTitle() { return title; }
         @Override public ActionStatus getStatus() { return status; }
         @Override public Instant getCreatedAt() { return createdAt; }

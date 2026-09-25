@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.dxc.changeservice.change.features.commands.add_action.application.AddActionResult;
 import org.dxc.changeservice.shared.adapter.in.web.exceptions.ErrorResponse;
 /**
  * Web adapter exposing the add action use case.
@@ -59,13 +60,13 @@ public class AddActionController {
                                                        @AuthenticationPrincipal Jwt jwt
     ) {
         String changeLeadId = jwt.getSubject();
-        UUID actionId = handler.handle(new AddActionCommand(
+        AddActionResult result = handler.handle(new AddActionCommand(
                 changeId,
                 changeLeadId,
                 request.title(),
                 request.description(),
                 request.rollbackPlan()
         ));
-        return ResponseEntity.status(HttpStatus.CREATED).body(new AddActionResponse(actionId));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new AddActionResponse(result.actionId(), result.actionKey()));
     }
 }

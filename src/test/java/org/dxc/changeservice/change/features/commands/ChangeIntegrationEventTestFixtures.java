@@ -3,6 +3,7 @@ package org.dxc.changeservice.change.features.commands;
 import org.dxc.changeservice.change.domain.enums.ImpactLevel;
 import org.dxc.changeservice.change.domain.enums.Probability;
 import org.dxc.changeservice.change.domain.enums.RiskLevel;
+import org.dxc.changeservice.change.domain.valueobjects.ActionKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
@@ -15,6 +16,7 @@ public final class ChangeIntegrationEventTestFixtures {
 
     public static final UUID CHANGE_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
     public static final UUID ACTION_ID = UUID.fromString("22222222-2222-2222-2222-222222222222");
+    public static final ActionKey ACTION_KEY = ActionKey.of("CHG-202605-0001-ACT-01");
     public static final Instant OCCURRED_ON = Instant.parse("2026-05-20T10:15:30Z");
     public static final ChangeKey CHANGE_KEY = ChangeKey.of("CHG-202605-0001");
     public static final Title TITLE = Title.of("Replace payment gateway");

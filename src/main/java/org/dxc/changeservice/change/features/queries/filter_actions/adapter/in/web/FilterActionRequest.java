@@ -13,6 +13,7 @@ import java.util.List;
  * Inbound adapter that triggers the filter action request use case.
  *
  * @param status lifecycle status
+ * @param keyContains case-insensitive action business key search term
  * @param titleContains case-insensitive title search term
  * @param descriptionContains case-insensitive description search term
  * @param hasPendingAssignment whether a pending assignment must exist
@@ -25,6 +26,9 @@ import java.util.List;
  */
 public record FilterActionRequest(
         String status,
+        @Size(max = DomainConstraints.ACTION_KEY_MAX_LENGTH,
+                message = DomainConstraints.ACTION_KEY_MAX_LENGTH_EXCEEDED_MESSAGE)
+        String keyContains,
         @Size(max = DomainConstraints.TITLE_MAX_LENGTH, message = DomainConstraints.TITLE_MAX_LENGTH_EXCEEDED_MESSAGE)
         String titleContains,
         @Size(max = DomainConstraints.DESCRIPTION_MAX_LENGTH, message = DomainConstraints.DESCRIPTION_MAX_LENGTH_EXCEEDED_MESSAGE)

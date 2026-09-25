@@ -17,13 +17,15 @@ class ActionDetailProjectionToDtoTest {
     @Test
     void given_action_detail_projection_when_mapped_then_action_fields_and_counts_are_copied() {
         UUID actionId = UUID.randomUUID();
+        String actionKey = "CHG-202605-0001-ACT-01";
         ActionDetailProjection projection = new TestActionDetailProjection(
-                actionId, "Action title", "Action description", "Rollback plan", ActionStatus.IN_REVIEW,
+                actionId, actionKey, "Action title", "Action description", "Rollback plan", ActionStatus.IN_REVIEW,
                 Instant.parse("2026-05-25T08:00:00Z"), 3, 1, 1, 1, 0);
 
         ActionDetailResponse response = ActionDetailProjectionToDto.toDetailResponse(projection);
 
         assertThat(response.id()).isEqualTo(actionId);
+        assertThat(response.key()).isEqualTo(actionKey);
         assertThat(response.description()).isEqualTo("Action description");
         assertThat(response.rollbackPlan()).isEqualTo("Rollback plan");
         assertThat(response.status()).isEqualTo("IN_REVIEW");
@@ -32,11 +34,12 @@ class ActionDetailProjectionToDtoTest {
     }
 
     private record TestActionDetailProjection(
-            UUID id, String title, String description, String rollbackPlan, ActionStatus status,
+            UUID id, String key, String title, String description, String rollbackPlan, ActionStatus status,
             Instant createdAt, long assignmentCount, long pendingAssignmentCount,
             long approvedCount, long reworkRequestedCount, long replacementRequiredCount
     ) implements ActionDetailProjection {
         @Override public UUID getId() { return id; }
+        @Override public String getKey() { return key; }
         @Override public String getTitle() { return title; }
         @Override public String getDescription() { return description; }
         @Override public String getRollbackPlan() { return rollbackPlan; }

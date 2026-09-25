@@ -15,6 +15,7 @@ import java.util.UUID;
  */
 public record ActionSummaryResponse(
         UUID id,
+        String key,
         String title,
         String status,
         Instant createdAt,
@@ -23,4 +24,19 @@ public record ActionSummaryResponse(
         long approvedCount,
         long reworkRequestedCount,
         long replacementRequiredCount
-) {}
+) {
+    public ActionSummaryResponse(
+            UUID id,
+            String title,
+            String status,
+            Instant createdAt,
+            long assignmentCount,
+            long pendingAssignmentCount,
+            long approvedCount,
+            long reworkRequestedCount,
+            long replacementRequiredCount
+    ) {
+        this(id, null, title, status, createdAt, assignmentCount, pendingAssignmentCount,
+                approvedCount, reworkRequestedCount, replacementRequiredCount);
+    }
+}

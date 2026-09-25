@@ -24,6 +24,9 @@ public class ActionJpaEntity extends BaseJpaEntity<UUID> {
     @JoinColumn(name = "change_id", nullable = false, updatable = false)
     private ChangeJpaEntity change;
 
+    @Column(name = "action_key", nullable = false, updatable = false, unique = true, length = 30)
+    private String actionKey;
+
     @Column(name = "title", nullable = false, length = 200)
     private String title;
 

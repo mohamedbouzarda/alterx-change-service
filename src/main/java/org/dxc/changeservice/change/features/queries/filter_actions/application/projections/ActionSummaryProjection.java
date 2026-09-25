@@ -18,6 +18,13 @@ public interface ActionSummaryProjection {
     UUID getId();
 
     /**
+     * Returns the human-readable action business key.
+     *
+     * @return action business key
+     */
+    String getKey();
+
+    /**
      * Returns the action title.
      *
      * @return action title

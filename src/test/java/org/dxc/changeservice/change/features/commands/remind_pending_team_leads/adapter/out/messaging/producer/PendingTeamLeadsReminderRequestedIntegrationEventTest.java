@@ -10,6 +10,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.ACTION_ID;
+import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.ACTION_KEY;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.CHANGE_ID;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.CHANGE_KEY;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.OCCURRED_ON;
@@ -28,7 +29,7 @@ class PendingTeamLeadsReminderRequestedIntegrationEventTest {
                 CampusId.of("campus-1"),
                 CampusId.of("owner-campus-1"),
                 List.of(new PendingTeamLeadsReminderRequestedEvent.PendingAssignment(
-                        ACTION_ID, TITLE, TEAM_LEAD_ID)),
+                        ACTION_ID, ACTION_KEY, TITLE, TEAM_LEAD_ID)),
                 OCCURRED_ON);
 
         PendingTeamLeadsReminderRequestedIntegrationEvent event =
@@ -43,6 +44,7 @@ class PendingTeamLeadsReminderRequestedIntegrationEventTest {
         assertThat(event.pendingAssignments()).singleElement()
                 .satisfies(item -> {
                     assertThat(item.actionId()).isEqualTo(ACTION_ID);
+                    assertThat(item.actionKey()).isEqualTo(ACTION_KEY.value());
                     assertThat(item.actionTitle()).isEqualTo(TITLE.value());
                     assertThat(item.teamLeadId()).isEqualTo(TEAM_LEAD_ID.value());
                 });

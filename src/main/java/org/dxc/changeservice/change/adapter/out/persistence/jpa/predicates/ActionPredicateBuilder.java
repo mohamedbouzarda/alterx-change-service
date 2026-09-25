@@ -35,6 +35,9 @@ public final class ActionPredicateBuilder {
         if (filter.status() != null)
             booleanBuilder.and(qActionJpaEntity.status.eq(filter.status()));
 
+        if (filter.keyContains() != null && !filter.keyContains().isBlank())
+            booleanBuilder.and(qActionJpaEntity.actionKey.containsIgnoreCase(filter.keyContains().strip()));
+
         if (filter.titleContains() != null && !filter.titleContains().isBlank())
             booleanBuilder.and(qActionJpaEntity.title.containsIgnoreCase(filter.titleContains().strip()));
 

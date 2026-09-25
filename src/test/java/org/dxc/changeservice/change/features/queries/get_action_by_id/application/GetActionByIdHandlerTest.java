@@ -56,6 +56,7 @@ class GetActionByIdHandlerTest {
 
     private record TestActionDetailProjection(UUID id) implements ActionDetailProjection {
         @Override public UUID getId() { return id; }
+        @Override public String getKey() { return "CHG-202605-0001-ACT-01"; }
         @Override public String getTitle() { return "Action title"; }
         @Override public String getDescription() { return "Action description"; }
         @Override public String getRollbackPlan() { return "Rollback plan"; }

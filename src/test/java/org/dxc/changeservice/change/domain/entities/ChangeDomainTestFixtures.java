@@ -29,6 +29,7 @@ final class ChangeDomainTestFixtures {
 
     static Action action(String title) {
         return Action.createActionStepBuilder()
+                .key(ActionKey.of("CHG-202605-0001-ACT-01"))
                 .title(Title.of(title))
                 .description(Description.required("Implementation action for " + title))
                 .rollbackPlan(RollbackPlan.required("Rollback " + title))

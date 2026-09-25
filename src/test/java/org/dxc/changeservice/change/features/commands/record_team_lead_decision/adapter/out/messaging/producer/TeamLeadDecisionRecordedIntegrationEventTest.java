@@ -12,6 +12,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.ACTION_ID;
+import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.ACTION_KEY;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.CHANGE_ID;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.CHANGE_KEY;
 import static org.dxc.changeservice.change.features.commands.ChangeIntegrationEventTestFixtures.CHANGE_LEAD_ID;
@@ -33,6 +34,7 @@ class TeamLeadDecisionRecordedIntegrationEventTest {
                 CampusId.of("owner-campus-1"),
                 CHANGE_LEAD_ID,
                 ACTION_ID,
+                ACTION_KEY,
                 TITLE,
                 assignmentId,
                 ActionStatus.IN_REVIEW,
@@ -52,6 +54,7 @@ class TeamLeadDecisionRecordedIntegrationEventTest {
         assertThat(event.ownerCampusId()).isEqualTo("owner-campus-1");
         assertThat(event.changeLeadId()).isEqualTo(CHANGE_LEAD_ID.value());
         assertThat(event.actionId()).isEqualTo(ACTION_ID);
+        assertThat(event.actionKey()).isEqualTo(ACTION_KEY.value());
         assertThat(event.actionTitle()).isEqualTo(TITLE.value());
         assertThat(event.assignmentId()).isEqualTo(assignmentId);
         assertThat(event.resultingActionStatus()).isEqualTo("IN_REVIEW");

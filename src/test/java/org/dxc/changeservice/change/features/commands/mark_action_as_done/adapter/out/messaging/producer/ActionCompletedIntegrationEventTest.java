@@ -1,6 +1,7 @@
 package org.dxc.changeservice.change.features.commands.mark_action_as_done.adapter.out.messaging.producer;
 
 import org.dxc.changeservice.change.domain.events.ActionCompletedEvent;
+import org.dxc.changeservice.change.domain.valueobjects.ActionKey;
 import org.dxc.changeservice.change.domain.valueobjects.CampusId;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
@@ -25,7 +26,7 @@ class ActionCompletedIntegrationEventTest {
         ActionCompletedEvent domainEvent = new ActionCompletedEvent(
                 changeId, ChangeKey.of("CHG-202607-0001"), Title.of("Change"),
                 CampusId.of("campus-1"), CampusId.of("owner-campus-1"), ChangeLeadId.of("change-lead"),
-                actionId, Title.of("Action"), List.of(TeamLeadId.of("team-lead")),
+                actionId, ActionKey.of("CHG-202607-0001-ACT-01"), Title.of("Action"), List.of(TeamLeadId.of("team-lead")),
                 Instant.parse("2026-07-02T00:00:00Z"));
 
         ActionCompletedIntegrationEvent event =
@@ -33,6 +34,7 @@ class ActionCompletedIntegrationEventTest {
 
         assertThat(event.changeId()).isEqualTo(changeId);
         assertThat(event.actionId()).isEqualTo(actionId);
+        assertThat(event.actionKey()).isEqualTo("CHG-202607-0001-ACT-01");
         assertThat(event.changeLeadId()).isEqualTo("change-lead");
         assertThat(event.teamLeadIds()).containsExactly("team-lead");
         assertThat(event.recipientRoles()).containsExactly("CHANGE_MANAGER");

@@ -8,7 +8,7 @@
 [![Keycloak](https://img.shields.io/badge/Keycloak-JWT_OIDC-red?logo=keycloak&logoColor=white)](https://www.keycloak.org/)
 [![Coverage 94.8%](https://img.shields.io/badge/Line_Coverage-94.8%25-brightgreen?logo=jacoco&logoColor=white)](target/site/jacoco/index.html)
 [![Branch Coverage 84.4%](https://img.shields.io/badge/Branch_Coverage-84.4%25-brightgreen?logo=jacoco&logoColor=white)](target/site/jacoco/index.html)
-[![Tests 625 Passing](https://img.shields.io/badge/Tests-625_Passed-brightgreen?logo=junit5&logoColor=white)](src/test/java)
+[![Tests 657 Passing](https://img.shields.io/badge/Tests-657_Passed-brightgreen?logo=junit5&logoColor=white)](src/test/java)
 
 `change-service` is the core Change Management microservice of the **AlterX** enterprise platform. It serves as the authoritative aggregate orchestrator for IT and infrastructure change requests, governing change lifecycles from draft creation through team reviews, outsourcing approvals, scheduling handoffs, multi-team execution, and audit trail completion.
 
@@ -268,9 +268,9 @@ classDiagram
         -AttachmentCollection attachments
         +create(leadId: ChangeLeadId, title: Title, desc: Description, client: CampusId, owner: CampusId, prob: Probability, impact: ImpactLevel): Change$
         +startTeamReview(): void
-        +addAction(title: Title, desc: Description, rollback: RollbackPlan): UUID
+        +addActions(actions: Action...): void
+        +removeActions(actionIds: UUID...): void
         +updateAction(actionId: UUID, title: Title, desc: Description, rollback: RollbackPlan): void
-        +removeAction(actionId: UUID): void
         +assignTeamLeadsToAction(actionId: UUID, teamLeadIds: TeamLeadId...): void
         +unassignTeamLeadsFromAction(actionId: UUID, teamLeadIds: TeamLeadId...): void
         +recordTeamLeadDecision(actionId: UUID, assignmentId: UUID, leadId: TeamLeadId, decision: ReviewDecision, justification: String): void
@@ -291,6 +291,7 @@ classDiagram
     %% Part Entities
     class Action {
         -UUID id
+        -ActionKey key
         -Title title
         -Description description
         -RollbackPlan rollbackPlan
@@ -303,6 +304,7 @@ classDiagram
         ~markAsDone(leadId: TeamLeadId): void
         ~reopenReview(): void
         +getId(): UUID
+        +getKey(): ActionKey
         +getStatus(): ActionStatus
     }
 
@@ -338,6 +340,13 @@ classDiagram
         <<Value Object>>
         -String value
         +of(value: String): ChangeKey$
+    }
+    class ActionKey {
+        <<Value Object>>
+        -String value
+        +of(value: String): ActionKey$
+        +of(changeKey: ChangeKey, sequenceNumber: int): ActionKey$
+        +value(): String
     }
     class Title {
         <<Value Object>>
@@ -445,6 +454,7 @@ classDiagram
     Change ..> CampusId
     Change ..> ChangeStatus
 
+    Action ..> ActionKey
     Action ..> Title
     Action ..> Description
     Action ..> RollbackPlan
@@ -703,16 +713,20 @@ All endpoints require a valid Keycloak Bearer JWT unless public docs are explici
 | `POST` | `/api/v1/changes/{changeId}/cancel` | Cancel Change | `ChangeLead`, `SupplierManager` |
 | `DELETE`| `/api/v1/changes/{changeId}` | Soft delete Change | `ChangeLead` |
 | `POST` | `/api/v1/changes/{changeId}/restore` | Restore soft-deleted Change | `ChangeLead` |
+| `POST` | `/api/v1/changes/restore/bulk` | Restore multiple soft-deleted Changes in bulk | `ChangeLead` |
+| `GET` | `/api/v1/changes/deleted` | Paginated search & filter for soft-deleted Changes (Trash) | `ChangeLead` |
 | `HEAD` | `/api/v1/changes/{changeId}` | Verify Change existence (service-to-service) | `CHANGE_SERVICE_INTERNAL_CALLER` |
 
 ### Action Part Entity Endpoints
 
+Actions represent granular units of implementation within a Change. Every Action is assigned a human-readable, sequential **Action Key** formatted as `<ChangeKey>-ACT-<SequentialNumber>` (e.g. `CHG-202609-0012-ACT-01` through `CHG-202609-0012-ACT-99`), generated atomically using a dedicated PostgreSQL sequence table.
+
 | Method | Path | Description | Required Role |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/changes/{changeId}/actions` | Add a single Action to Change | `ChangeLead` |
-| `POST` | `/api/v1/changes/{changeId}/actions/bulk` | Add multiple Actions in a single transaction | `ChangeLead` |
-| `GET` | `/api/v1/changes/{changeId}/actions` | Paginated list of Actions within Change | `Authenticated` |
-| `GET` | `/api/v1/changes/{changeId}/actions/{actionId}` | Get single Action details | `Authenticated` |
+| `POST` | `/api/v1/changes/{changeId}/actions` | Add a single Action (returns `actionId` & generated `actionKey`) | `ChangeLead` |
+| `POST` | `/api/v1/changes/{changeId}/actions/bulk` | Add multiple Actions in bulk (returns `actionIds` & generated `actionKeys`) | `ChangeLead` |
+| `GET` | `/api/v1/changes/{changeId}/actions` | Paginated search & list of Actions (supports `keyContains`, `titleContains`, `descriptionContains`, `status`, `hasPendingAssignment`) | `Authenticated` |
+| `GET` | `/api/v1/changes/{changeId}/actions/{actionId}` | Get single Action details (including `key`, status, assignment counts) | `Authenticated` |
 | `PUT` | `/api/v1/changes/{changeId}/actions/{actionId}` | Update Action title, description, rollback plan | `ChangeLead` |
 | `DELETE`| `/api/v1/changes/{changeId}/actions/{actionId}` | Remove single Action from Change | `ChangeLead` |
 | `DELETE`| `/api/v1/changes/{changeId}/actions/bulk` | Remove multiple Actions in bulk | `ChangeLead` |

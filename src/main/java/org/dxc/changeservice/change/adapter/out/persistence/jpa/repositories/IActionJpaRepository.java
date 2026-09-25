@@ -35,6 +35,7 @@ public interface IActionJpaRepository
     @Query("""
             SELECT
                 a.id                                        AS id,
+                a.actionKey                                 AS key,
                 a.title                                     AS title,
                 a.description                               AS description,
                 a.rollbackPlan                              AS rollbackPlan,
@@ -76,6 +77,7 @@ public interface IActionJpaRepository
     @Query("""
             SELECT
                 a.id                                        AS id,
+                a.actionKey                                 AS key,
                 a.title                                     AS title,
                 a.status                                    AS status,
                 a.createdAt                                 AS createdAt,
@@ -105,4 +107,6 @@ public interface IActionJpaRepository
             WHERE a.id IN :ids
             """)
     List<ActionSummaryProjection> findSummariesByIds(@Param("ids") List<UUID> ids);
+
+    Optional<ActionJpaEntity> findByActionKey(String actionKey);
 }

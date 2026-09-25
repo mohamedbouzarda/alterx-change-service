@@ -35,6 +35,7 @@ public final class FeatureTestFixtures {
 
     public static Action action(String title) {
         return Action.createActionStepBuilder()
+                .key(ActionKey.of("CHG-202605-0001-ACT-01"))
                 .title(Title.of(title))
                 .description(Description.required("Description for " + title))
                 .rollbackPlan(RollbackPlan.required("Rollback " + title))

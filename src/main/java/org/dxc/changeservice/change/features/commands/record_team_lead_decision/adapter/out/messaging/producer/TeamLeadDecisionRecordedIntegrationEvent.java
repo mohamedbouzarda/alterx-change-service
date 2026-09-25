@@ -44,6 +44,7 @@ public record TeamLeadDecisionRecordedIntegrationEvent(
         String ownerCampusId,
         String changeLeadId,
         UUID actionId,
+        String actionKey,
         String actionTitle,
         UUID assignmentId,
         String resultingActionStatus,

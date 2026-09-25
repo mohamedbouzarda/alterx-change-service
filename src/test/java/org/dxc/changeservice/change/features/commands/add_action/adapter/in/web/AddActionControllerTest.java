@@ -2,6 +2,7 @@ package org.dxc.changeservice.change.features.commands.add_action.adapter.in.web
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.dxc.changeservice.change.features.commands.add_action.application.AddActionCommand;
+import org.dxc.changeservice.change.features.commands.add_action.application.AddActionResult;
 import org.dxc.changeservice.change.features.commands.add_action.application.port.in.IAddActionHandler;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
@@ -41,7 +42,8 @@ class AddActionControllerTest extends WebAdapterTestSupport {
     void given_authenticated_change_lead_and_request_when_action_is_added_then_created_response_contains_action_id() throws Exception {
         UUID changeId = UUID.randomUUID();
         UUID actionId = UUID.randomUUID();
-        when(handler.handle(any(AddActionCommand.class))).thenReturn(actionId);
+        String actionKey = "CHG-202605-0001-ACT-01";
+        when(handler.handle(any(AddActionCommand.class))).thenReturn(new AddActionResult(actionId, actionKey));
 
         mockMvc.perform(post("/api/v1/changes/{changeId}/actions", changeId)
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD"))
@@ -51,7 +53,8 @@ class AddActionControllerTest extends WebAdapterTestSupport {
                                 "Deploy new API version.",
                                 "Rollback to previous deployment."))))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.actionId").value(actionId.toString()));
+                .andExpect(jsonPath("$.actionId").value(actionId.toString()))
+                .andExpect(jsonPath("$.actionKey").value(actionKey));
 
         ArgumentCaptor<AddActionCommand> captor = ArgumentCaptor.forClass(AddActionCommand.class);
         verify(handler).handle(captor.capture());

@@ -67,6 +67,7 @@ public class FilterActionsController {
         accessAuthorizer.authorizeChangeId(jwt, authentication, changeId);
         ActionFilter filter = ActionFilter.builder()
                 .status(request.status() != null ? ActionStatus.valueOf(request.status().toUpperCase()) : null)
+                .keyContains(request.keyContains())
                 .titleContains(request.titleContains())
                 .descriptionContains(request.descriptionContains())
                 .hasPendingAssignment(request.hasPendingAssignment())

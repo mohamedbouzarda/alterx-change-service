@@ -11,6 +11,8 @@ import java.util.UUID;
 public interface ActionDetailProjection {
     UUID getId();
 
+    String getKey();
+
     String getTitle();
 
     String getDescription();

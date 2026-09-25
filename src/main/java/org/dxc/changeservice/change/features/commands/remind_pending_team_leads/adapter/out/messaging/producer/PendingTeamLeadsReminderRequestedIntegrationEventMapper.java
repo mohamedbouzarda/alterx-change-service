@@ -23,7 +23,10 @@ public final class PendingTeamLeadsReminderRequestedIntegrationEventMapper
         List<PendingTeamLeadsReminderRequestedIntegrationEvent.PendingAssignmentItem> pendingAssignments =
                 event.getPendingAssignments().stream()
                         .map(assignment -> new PendingTeamLeadsReminderRequestedIntegrationEvent.PendingAssignmentItem(
-                                assignment.actionId(), assignment.actionTitle().value(), assignment.teamLeadId().value()
+                                assignment.actionId(),
+                                assignment.actionKey() != null ? assignment.actionKey().value() : null,
+                                assignment.actionTitle().value(),
+                                assignment.teamLeadId().value()
                         ))
                         .toList();
         return new PendingTeamLeadsReminderRequestedIntegrationEvent(

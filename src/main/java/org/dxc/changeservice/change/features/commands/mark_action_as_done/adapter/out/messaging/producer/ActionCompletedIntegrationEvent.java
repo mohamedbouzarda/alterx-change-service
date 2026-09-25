@@ -22,6 +22,7 @@ public record ActionCompletedIntegrationEvent(
         String ownerCampusId,
         String changeLeadId,
         UUID actionId,
+        String actionKey,
         String actionTitle,
         List<String> teamLeadIds,
         List<String> recipientRoles,

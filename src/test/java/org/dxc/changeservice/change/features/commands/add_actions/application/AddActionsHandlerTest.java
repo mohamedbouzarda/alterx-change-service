@@ -2,6 +2,8 @@ package org.dxc.changeservice.change.features.commands.add_actions.application;
 
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
+import org.dxc.changeservice.change.domain.valueobjects.ActionKey;
+import org.dxc.changeservice.change.features.commands.add_actions.application.port.out.ISequenceActionsKeysGenerator;
 import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
@@ -34,6 +36,9 @@ class AddActionsHandlerTest {
     private IChangeRepository changeRepository;
 
     @Mock
+    private ISequenceActionsKeysGenerator keyGenerator;
+
+    @Mock
     private IEventPublisher eventPublisher;
 
     @InjectMocks
@@ -43,13 +48,20 @@ class AddActionsHandlerTest {
     void given_existing_change_owned_by_change_lead_when_add_actions_then_all_actions_are_added() {
         Change change = draftChange();
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(keyGenerator.nextKeys(change.getKey(), 2)).thenReturn(List.of(
+                ActionKey.of("CHG-202605-0001-ACT-01"),
+                ActionKey.of("CHG-202605-0001-ACT-02")
+        ));
 
-        List<UUID> actionIds = handler.handle(new AddActionsCommand(change.getId(), CHANGE_LEAD_ID, List.of(
+        AddActionsResult result = handler.handle(new AddActionsCommand(change.getId(), CHANGE_LEAD_ID, List.of(
                 new AddActionsCommand.ActionCommand("Action one", "Description one", "Rollback one"),
                 new AddActionsCommand.ActionCommand("Action two", "Description two", "Rollback two"))));
 
-        assertThat(actionIds).hasSize(2);
+        assertThat(result.actionIds()).hasSize(2);
+        assertThat(result.actionKeys()).containsExactly("CHG-202605-0001-ACT-01", "CHG-202605-0001-ACT-02");
         assertThat(change.getActions()).hasSize(2);
+        assertThat(change.getActions().get(0).getKey().value()).isEqualTo("CHG-202605-0001-ACT-01");
+        assertThat(change.getActions().get(1).getKey().value()).isEqualTo("CHG-202605-0001-ACT-02");
         verify(changeRepository).save(change);
         verify(eventPublisher).publishAll(anyList());
     }

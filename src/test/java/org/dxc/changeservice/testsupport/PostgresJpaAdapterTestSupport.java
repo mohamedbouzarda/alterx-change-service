@@ -128,14 +128,36 @@ public abstract class PostgresJpaAdapterTestSupport {
                                 String title,
                                 ActionStatus status,
                                 Instant createdAt) {
+        String actionKey = null;
+        try {
+            String changeKey = jdbcTemplate.queryForObject(
+                    "SELECT change_key FROM changes WHERE id = ?", String.class, changeId);
+            Integer count = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM actions WHERE change_id = ?", Integer.class, changeId);
+            actionKey = String.format("%s-ACT-%02d", changeKey, ((count != null ? count : 0) + 1));
+        } catch (Exception ignored) {
+        }
+        if (actionKey == null) {
+            actionKey = String.format("CHG-202605-0001-ACT-%02d", Math.abs(id.hashCode() % 100000) % 90 + 10);
+        }
+        insertAction(id, changeId, actionKey, title, status, createdAt);
+    }
+
+    protected void insertAction(UUID id,
+                                UUID changeId,
+                                String actionKey,
+                                String title,
+                                ActionStatus status,
+                                Instant createdAt) {
         jdbcTemplate.update("""
                         INSERT INTO actions (
-                            id, version, created_at, is_deleted, change_id, title,
+                            id, action_key, version, created_at, is_deleted, change_id, title,
                             description, rollback_plan, status
                         )
-                        VALUES (?, 0, ?, false, ?, ?, ?, ?, ?)
+                        VALUES (?, ?, 0, ?, false, ?, ?, ?, ?, ?)
                 """,
                 id,
+                actionKey,
                 timestamp(createdAt),
                 changeId,
                 title,

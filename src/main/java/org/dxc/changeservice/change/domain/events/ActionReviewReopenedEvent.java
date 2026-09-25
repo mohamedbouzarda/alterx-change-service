@@ -1,5 +1,6 @@
 package org.dxc.changeservice.change.domain.events;
 
+import org.dxc.changeservice.change.domain.valueobjects.ActionKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.shared.domain.events.AbstractDomainEvent;
@@ -12,11 +13,13 @@ import java.util.UUID;
 public final class ActionReviewReopenedEvent extends AbstractDomainEvent {
     private final ChangeKey changeKey;
     private final UUID actionId;
+    private final ActionKey actionKey;
     private final List<TeamLeadId> pendingTeamLeadIds;
 
     public ActionReviewReopenedEvent(UUID changeId,
                                      ChangeKey changeKey,
                                      UUID actionId,
+                                     ActionKey actionKey,
                                      List<TeamLeadId> pendingTeamLeadIds,
                                      Instant occurredOn) {
         super(changeId, occurredOn);
@@ -25,7 +28,16 @@ public final class ActionReviewReopenedEvent extends AbstractDomainEvent {
         }
         this.changeKey = changeKey;
         this.actionId = actionId;
+        this.actionKey = actionKey;
         this.pendingTeamLeadIds = List.copyOf(pendingTeamLeadIds);
+    }
+
+    public ActionReviewReopenedEvent(UUID changeId,
+                                     ChangeKey changeKey,
+                                     UUID actionId,
+                                     List<TeamLeadId> pendingTeamLeadIds,
+                                     Instant occurredOn) {
+        this(changeId, changeKey, actionId, null, pendingTeamLeadIds, occurredOn);
     }
 
     public ChangeKey getChangeKey() {
@@ -34,6 +46,10 @@ public final class ActionReviewReopenedEvent extends AbstractDomainEvent {
 
     public UUID getActionId() {
         return actionId;
+    }
+
+    public ActionKey getActionKey() {
+        return actionKey;
     }
 
     public List<TeamLeadId> getPendingTeamLeadIds() {

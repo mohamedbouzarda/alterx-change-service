@@ -2,6 +2,7 @@ package org.dxc.changeservice.change.features.commands.add_actions.adapter.in.we
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.dxc.changeservice.change.features.commands.add_actions.application.AddActionsCommand;
+import org.dxc.changeservice.change.features.commands.add_actions.application.AddActionsResult;
 import org.dxc.changeservice.change.features.commands.add_actions.application.port.in.IAddActionsHandler;
 import org.dxc.changeservice.testsupport.WebAdapterTestSupport;
 import org.junit.jupiter.api.DisplayName;
@@ -43,7 +44,10 @@ class AddActionsControllerTest extends WebAdapterTestSupport {
         UUID changeId = UUID.randomUUID();
         UUID firstActionId = UUID.randomUUID();
         UUID secondActionId = UUID.randomUUID();
-        when(handler.handle(any(AddActionsCommand.class))).thenReturn(List.of(firstActionId, secondActionId));
+        when(handler.handle(any(AddActionsCommand.class))).thenReturn(new AddActionsResult(
+                List.of(firstActionId, secondActionId),
+                List.of("CHG-202605-0001-ACT-01", "CHG-202605-0001-ACT-02")
+        ));
 
         mockMvc.perform(post("/api/v1/changes/{changeId}/actions/bulk", changeId)
                         .with(jwtWithRole("change-lead-1", "CHANGE_LEAD"))
@@ -54,7 +58,9 @@ class AddActionsControllerTest extends WebAdapterTestSupport {
                         )))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.actionIds[0]").value(firstActionId.toString()))
-                .andExpect(jsonPath("$.actionIds[1]").value(secondActionId.toString()));
+                .andExpect(jsonPath("$.actionIds[1]").value(secondActionId.toString()))
+                .andExpect(jsonPath("$.actionKeys[0]").value("CHG-202605-0001-ACT-01"))
+                .andExpect(jsonPath("$.actionKeys[1]").value("CHG-202605-0001-ACT-02"));
 
         ArgumentCaptor<AddActionsCommand> captor = ArgumentCaptor.forClass(AddActionsCommand.class);
         verify(handler).handle(captor.capture());

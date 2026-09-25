@@ -1,7 +1,11 @@
 package org.dxc.changeservice.change.domain.events;
 
-import org.dxc.changeservice.change.domain.valueobjects.*;
+import org.dxc.changeservice.change.domain.valueobjects.ActionKey;
 import org.dxc.changeservice.change.domain.valueobjects.CampusId;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
+import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
+import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.shared.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
@@ -16,13 +20,14 @@ public final class ActionCompletedEvent extends AbstractDomainEvent {
     private final CampusId ownerCampusId;
     private final ChangeLeadId changeLeadId;
     private final UUID actionId;
+    private final ActionKey actionKey;
     private final Title actionTitle;
     private final List<TeamLeadId> teamLeadIds;
 
     public ActionCompletedEvent(UUID changeId, ChangeKey changeKey, Title changeTitle,
                                 CampusId clientCampusId,
                                 CampusId ownerCampusId,
-                                ChangeLeadId changeLeadId, UUID actionId, Title actionTitle,
+                                ChangeLeadId changeLeadId, UUID actionId, ActionKey actionKey, Title actionTitle,
                                 List<TeamLeadId> teamLeadIds, Instant occurredOn) {
         super(changeId, occurredOn);
         this.changeKey = changeKey;
@@ -31,8 +36,17 @@ public final class ActionCompletedEvent extends AbstractDomainEvent {
         this.ownerCampusId = ownerCampusId;
         this.changeLeadId = changeLeadId;
         this.actionId = actionId;
+        this.actionKey = actionKey;
         this.actionTitle = actionTitle;
         this.teamLeadIds = List.copyOf(teamLeadIds);
+    }
+
+    public ActionCompletedEvent(UUID changeId, ChangeKey changeKey, Title changeTitle,
+                                CampusId clientCampusId,
+                                CampusId ownerCampusId,
+                                ChangeLeadId changeLeadId, UUID actionId, Title actionTitle,
+                                List<TeamLeadId> teamLeadIds, Instant occurredOn) {
+        this(changeId, changeKey, changeTitle, clientCampusId, ownerCampusId, changeLeadId, actionId, null, actionTitle, teamLeadIds, occurredOn);
     }
 
     public ChangeKey getChangeKey() { return changeKey; }
@@ -41,6 +55,7 @@ public final class ActionCompletedEvent extends AbstractDomainEvent {
     public CampusId getOwnerCampusId() { return ownerCampusId; }
     public ChangeLeadId getChangeLeadId() { return changeLeadId; }
     public UUID getActionId() { return actionId; }
+    public ActionKey getActionKey() { return actionKey; }
     public Title getActionTitle() { return actionTitle; }
     public List<TeamLeadId> getTeamLeadIds() { return teamLeadIds; }
 }

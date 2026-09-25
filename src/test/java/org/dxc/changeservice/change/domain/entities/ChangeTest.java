@@ -106,6 +106,19 @@ class ChangeTest {
     }
 
     @Test
+    void given_draft_change_when_actions_added_then_actions_are_added_and_action_added_events_are_raised() {
+        Change change = draftChange();
+        Action action1 = action("First Action");
+        Action action2 = action("Second Action");
+
+        change.addActions(action1, action2);
+
+        assertThat(change.getActions()).containsExactly(action1, action2);
+        List<IDomainEvent> events = change.pullDomainEvents();
+        assertThat(events).filteredOn(e -> e instanceof ActionAddedEvent).hasSize(2);
+    }
+
+    @Test
     void given_draft_change_with_action_when_action_is_removed_then_action_is_removed_and_event_is_raised() {
         Action action = action("Remove action");
         Change change = draftChange();
@@ -181,6 +194,7 @@ class ChangeTest {
                     assertThat(event.getChangeTitle()).isEqualTo(change.getTitle());
                     assertThat(event.getChangeLeadId()).isEqualTo(CHANGE_LEAD_ID);
                     assertThat(event.getActionId()).isEqualTo(action.getId());
+                    assertThat(event.getActionKey()).isEqualTo(action.getKey());
                     assertThat(event.getActionTitle()).isEqualTo(action.getTitle());
                     assertThat(event.getAssignmentId()).isEqualTo(action.getTeamLeadAssignments().getFirst().getId());
                     assertThat(event.getResultingActionStatus()).isEqualTo(ActionStatus.READY_FOR_EXECUTION);
@@ -217,6 +231,7 @@ class ChangeTest {
                 .singleElement()
                 .isInstanceOfSatisfying(TeamLeadAssignedToActionEvent.class, event -> {
                     assertThat(event.getTeamLeadId()).isEqualTo(OTHER_TEAM_LEAD_ID);
+                    assertThat(event.getActionKey()).isEqualTo(action.getKey());
                     assertThat(event.getPreviousAssignmentId()).isEqualTo(rejectedAssignmentId);
                     assertThat(event.getAssignmentReason())
                             .isEqualTo(TeamLeadAssignmentReason.REJECTED_TEAM_LEAD_REPLACEMENT);
@@ -310,6 +325,7 @@ class ChangeTest {
                     assertThat(autoRejectedEvent.getChangeTitle()).isEqualTo(change.getTitle());
                     assertThat(autoRejectedEvent.getChangeLeadId()).isEqualTo(CHANGE_LEAD_ID);
                     assertThat(autoRejectedEvent.getActionId()).isEqualTo(action.getId());
+                    assertThat(autoRejectedEvent.getActionKey()).isEqualTo(action.getKey());
                     assertThat(autoRejectedEvent.getActionTitle()).isEqualTo(action.getTitle());
                     assertThat(autoRejectedEvent.getTeamLeadId()).isEqualTo(TEAM_LEAD_ID);
                     assertThat(autoRejectedEvent.getReason()).contains("48-hour review timeout");
@@ -370,6 +386,7 @@ class ChangeTest {
                 .singleElement()
                 .isInstanceOfSatisfying(ActionReviewReopenedEvent.class, event -> {
                     assertThat(event.getActionId()).isEqualTo(reworkedAction.getId());
+                    assertThat(event.getActionKey()).isEqualTo(reworkedAction.getKey());
                     assertThat(event.getPendingTeamLeadIds())
                             .containsExactlyInAnyOrder(TEAM_LEAD_ID, OTHER_TEAM_LEAD_ID);
                 });
@@ -378,10 +395,14 @@ class ChangeTest {
 
         assertThat(change.pullDomainEvents())
                 .singleElement()
-                .isInstanceOfSatisfying(PendingTeamLeadsReminderRequestedEvent.class, event ->
-                        assertThat(event.getPendingAssignments())
-                                .extracting(PendingTeamLeadsReminderRequestedEvent.PendingAssignment::teamLeadId)
-                                .containsExactlyInAnyOrder(TEAM_LEAD_ID, OTHER_TEAM_LEAD_ID));
+                .isInstanceOfSatisfying(PendingTeamLeadsReminderRequestedEvent.class, event -> {
+                    assertThat(event.getPendingAssignments())
+                            .extracting(PendingTeamLeadsReminderRequestedEvent.PendingAssignment::teamLeadId)
+                            .containsExactlyInAnyOrder(TEAM_LEAD_ID, OTHER_TEAM_LEAD_ID);
+                    assertThat(event.getPendingAssignments())
+                            .extracting(PendingTeamLeadsReminderRequestedEvent.PendingAssignment::actionKey)
+                            .containsOnly(reworkedAction.getKey());
+                });
     }
 
     @Test
@@ -836,6 +857,7 @@ class ChangeTest {
             assertThat(event.getAggregateRootId()).isEqualTo(change.getId());
             assertThat(event.getChangeKey()).isEqualTo(change.getKey());
             assertThat(event.getActionId()).isEqualTo(action.getId());
+            assertThat(event.getActionKey()).isEqualTo(action.getKey());
             assertThat(event.getUnassignedTeamLeadIds()).containsExactly(TEAM_LEAD_ID);
         });
     }
@@ -898,7 +920,9 @@ class ChangeTest {
         assertThat(action.getTeamLeadAssignments()).isEmpty();
 
         List<IDomainEvent> events = change.pullDomainEvents();
-        assertThat(events).singleElement().isInstanceOfSatisfying(TeamLeadsUnassignedFromActionEvent.class, event ->
-                assertThat(event.getUnassignedTeamLeadIds()).containsExactly(TEAM_LEAD_ID, OTHER_TEAM_LEAD_ID));
+        assertThat(events).singleElement().isInstanceOfSatisfying(TeamLeadsUnassignedFromActionEvent.class, event -> {
+            assertThat(event.getActionKey()).isEqualTo(action.getKey());
+            assertThat(event.getUnassignedTeamLeadIds()).containsExactly(TEAM_LEAD_ID, OTHER_TEAM_LEAD_ID);
+        });
     }
 }

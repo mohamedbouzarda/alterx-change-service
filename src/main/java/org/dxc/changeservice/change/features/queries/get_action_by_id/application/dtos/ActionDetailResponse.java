@@ -8,6 +8,7 @@ import java.util.UUID;
  */
 public record ActionDetailResponse(
         UUID id,
+        String key,
         String title,
         String description,
         String rollbackPlan,
@@ -19,4 +20,21 @@ public record ActionDetailResponse(
         long reworkRequestedCount,
         long replacementRequiredCount
 ) {
+    public ActionDetailResponse(
+            UUID id,
+            String title,
+            String description,
+            String rollbackPlan,
+            String status,
+            Instant createdAt,
+            long assignmentCount,
+            long pendingAssignmentCount,
+            long approvedCount,
+            long reworkRequestedCount,
+            long replacementRequiredCount
+    ) {
+        this(id, null, title, description, rollbackPlan, status, createdAt,
+                assignmentCount, pendingAssignmentCount, approvedCount,
+                reworkRequestedCount, replacementRequiredCount);
+    }
 }

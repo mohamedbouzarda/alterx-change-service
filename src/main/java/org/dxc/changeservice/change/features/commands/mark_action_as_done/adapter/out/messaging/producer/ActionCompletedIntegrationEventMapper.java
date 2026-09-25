@@ -29,6 +29,7 @@ public final class ActionCompletedIntegrationEventMapper
                 event.getOwnerCampusId().value(),
                 event.getChangeLeadId().value(),
                 event.getActionId(),
+                event.getActionKey() != null ? event.getActionKey().value() : null,
                 event.getActionTitle().value(),
                 event.getTeamLeadIds().stream().map(teamLeadId -> teamLeadId.value()).toList(),
                 List.of("CHANGE_MANAGER"),

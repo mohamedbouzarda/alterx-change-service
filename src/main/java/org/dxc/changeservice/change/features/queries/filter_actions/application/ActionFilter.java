@@ -11,6 +11,7 @@ import java.time.Instant;
  * null = not applied.
  *
  * @param status lifecycle status
+ * @param keyContains case-insensitive action key search term
  * @param titleContains case-insensitive title search term
  * @param descriptionContains case-insensitive description search term
  * @param hasPendingAssignment whether a pending assignment must exist
@@ -20,6 +21,7 @@ import java.time.Instant;
  */
 public record ActionFilter(
         ActionStatus status,
+        String keyContains,
         String titleContains,
         String descriptionContains,
         Boolean hasPendingAssignment,
@@ -33,6 +35,7 @@ public record ActionFilter(
      */
     public static ActionFilter empty() {
         return new ActionFilter(
+                null,
                 null,
                 null,
                 null,
@@ -55,6 +58,7 @@ public record ActionFilter(
      */
     public static final class Builder {
         private ActionStatus status;
+        private String keyContains;
         private String titleContains;
         private String descriptionContains;
         private Boolean hasPendingAssignment;
@@ -69,6 +73,17 @@ public record ActionFilter(
          */
         public Builder status(ActionStatus v) {
             this.status = v;
+            return this;
+        }
+
+        /**
+         * Filters actions whose key contains the provided text.
+         *
+         * @param v key search text
+         * @return this builder
+         */
+        public Builder keyContains(String v) {
+            this.keyContains = v;
             return this;
         }
 
@@ -135,6 +150,7 @@ public record ActionFilter(
         public ActionFilter build() {
             return new ActionFilter(
                     status,
+                    keyContains,
                     titleContains,
                     descriptionContains,
                     hasPendingAssignment,

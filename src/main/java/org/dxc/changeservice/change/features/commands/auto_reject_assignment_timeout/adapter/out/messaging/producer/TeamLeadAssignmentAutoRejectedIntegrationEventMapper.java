@@ -23,7 +23,9 @@ public final class TeamLeadAssignmentAutoRejectedIntegrationEventMapper
                 event.getEventId(), UUID.fromString(event.getAggregateRootId().toString()),
                 event.getChangeKey().value(), event.getChangeTitle().value(),
                 event.getClientCampusId().value(), event.getOwnerCampusId().value(),
-                event.getChangeLeadId().value(), event.getActionId(), event.getActionTitle().value(),
+                event.getChangeLeadId().value(), event.getActionId(),
+                event.getActionKey() != null ? event.getActionKey().value() : null,
+                event.getActionTitle().value(),
                 event.getTeamLeadId().value(), event.getReason(), event.getOccurredOn()
         );
     }

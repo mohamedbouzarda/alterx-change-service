@@ -38,6 +38,7 @@ public record TeamLeadAssignmentAutoRejectedIntegrationEvent(
         String ownerCampusId,
         String changeLeadId,
         UUID actionId,
+        String actionKey,
         String actionTitle,
         String teamLeadId,
         String reason,

@@ -3,6 +3,7 @@ package org.dxc.changeservice.change.features.commands.add_actions.adapter.in.we
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import org.dxc.changeservice.change.features.commands.add_actions.application.AddActionsCommand;
+import org.dxc.changeservice.change.features.commands.add_actions.application.AddActionsResult;
 import org.dxc.changeservice.change.features.commands.add_actions.application.port.in.IAddActionsHandler;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,7 +12,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -61,7 +61,7 @@ public class AddActionsController {
                                                          @AuthenticationPrincipal Jwt jwt
     ) {
         String changeLeadId = jwt.getSubject();
-        List<UUID> actionsIds = handler.handle(new AddActionsCommand(
+        AddActionsResult result = handler.handle(new AddActionsCommand(
                 changeId,
                 changeLeadId,
                 request.actions().stream().map(action -> new AddActionsCommand.ActionCommand(
@@ -70,6 +70,6 @@ public class AddActionsController {
                         action.rollbackPlan()
                 )).toList()
         ));
-        return ResponseEntity.status(HttpStatus.CREATED).body(new AddActionsResponse(actionsIds));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new AddActionsResponse(result.actionIds(), result.actionKeys()));
     }
 }

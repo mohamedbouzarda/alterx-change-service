@@ -1,7 +1,10 @@
 package org.dxc.changeservice.change.domain.events;
 
-import org.dxc.changeservice.change.domain.valueobjects.*;
+import org.dxc.changeservice.change.domain.valueobjects.ActionKey;
 import org.dxc.changeservice.change.domain.valueobjects.CampusId;
+import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
+import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
+import org.dxc.changeservice.change.domain.valueobjects.Title;
 import org.dxc.changeservice.shared.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
@@ -20,9 +23,14 @@ public final class PendingTeamLeadsReminderRequestedEvent extends AbstractDomain
      * Immutable by design — records are value objects.
      *
      * @param actionId   the UUID of the Action the Team Lead must review
+     * @param actionKey  the human-readable business key of the Action
+     * @param actionTitle the Title of the Action
      * @param teamLeadId the cross-service identity reference of the assigned Team Lead
      */
-    public record PendingAssignment(UUID actionId, Title actionTitle, TeamLeadId teamLeadId) {
+    public record PendingAssignment(UUID actionId, ActionKey actionKey, Title actionTitle, TeamLeadId teamLeadId) {
+        public PendingAssignment(UUID actionId, Title actionTitle, TeamLeadId teamLeadId) {
+            this(actionId, null, actionTitle, teamLeadId);
+        }
     }
 
     private final ChangeKey changeKey;

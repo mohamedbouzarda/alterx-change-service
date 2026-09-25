@@ -20,6 +20,7 @@ public class ActionDetailProjectionToDto {
     public static ActionDetailResponse toDetailResponse(ActionDetailProjection projection) {
         return new ActionDetailResponse(
                 projection.getId(),
+                projection.getKey(),
                 projection.getTitle(),
                 projection.getDescription(),
                 projection.getRollbackPlan(),

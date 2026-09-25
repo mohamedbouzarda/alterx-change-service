@@ -30,7 +30,9 @@ public class FilterActionsJpa implements IFilterActions {
     private static final Map<String, String> ACTION_SORT_FIELDS = Map.of(
             "createdAt", "createdAt",
             "title", "title",
-            "status", "status"
+            "status", "status",
+            "key", "actionKey",
+            "actionKey", "actionKey"
     );
 
     private static final SortQuery DEFAULT_ACTION_SORT = SortQuery.desc("createdAt");

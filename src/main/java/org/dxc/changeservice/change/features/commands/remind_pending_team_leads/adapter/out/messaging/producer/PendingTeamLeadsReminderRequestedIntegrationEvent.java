@@ -43,11 +43,13 @@ public record PendingTeamLeadsReminderRequestedIntegrationEvent(
      * Reminder target for one pending action assignment.
      *
      * @param actionId action identifier
+     * @param actionKey action business key
      * @param actionTitle action title
      * @param teamLeadId Team Lead identifier
      */
     public record PendingAssignmentItem(
             UUID actionId,
+            String actionKey,
             String actionTitle,
             String teamLeadId
     ) {

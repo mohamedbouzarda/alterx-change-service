@@ -36,6 +36,7 @@ class ActionPredicateBuilderTest {
         UUID changeId = UUID.fromString("11111111-1111-1111-1111-111111111111");
         ActionFilter filter = ActionFilter.builder()
                 .status(ActionStatus.IN_REVIEW)
+                .keyContains(" ACT-01 ")
                 .titleContains(" network ")
                 .descriptionContains(" switch ")
                 .hasPendingAssignment(true)
@@ -49,6 +50,7 @@ class ActionPredicateBuilderTest {
         assertThat(predicate.toString())
                 .contains(changeId.toString())
                 .contains("IN_REVIEW")
+                .contains("ACT-01")
                 .contains("network")
                 .contains("switch")
                 .contains("exists");

@@ -218,10 +218,10 @@ public final class Change extends AbstractAggregateRoot<UUID> {
      * business lifecycle. Soft deletion is a visibility concern, not a state
      * transition; a cancelled Change therefore remains cancelled when restored.
      *
-     * @param restoredByUserId Change Lead requesting restoration
+     * @param restoredByChangeLeadId Change Lead requesting restoration
      */
-    public void restore(ChangeLeadId restoredByUserId) {
-        raiseDomainEvents(new ChangeRestoredEvent(this.id, key, restoredByUserId, Instant.now()));
+    public void restore(ChangeLeadId restoredByChangeLeadId) {
+        raiseDomainEvents(new ChangeRestoredEvent(this.id, key, restoredByChangeLeadId, Instant.now()));
     }
 
     /**
@@ -384,7 +384,7 @@ public final class Change extends AbstractAggregateRoot<UUID> {
         requireOneOf("add action to change", ChangeStatus.DRAFT, ChangeStatus.TEAM_REVIEW);
         this.actions.add(actions);
         Arrays.stream(actions).forEach(
-                action -> raiseDomainEvents(new ActionAddedEvent(id, action.getId(), Instant.now()))
+                action -> raiseDomainEvents(new ActionAddedEvent(id, action.getId(), action.getKey(), Instant.now()))
         );
     }
 
@@ -400,7 +400,7 @@ public final class Change extends AbstractAggregateRoot<UUID> {
                 .toList();
         actions.remove(foundActions.toArray(new Action[0]));
         Instant now = Instant.now();
-        foundActions.forEach(action -> raiseDomainEvents(new ActionRemovedEvent(id, action.getId(), now)));
+        foundActions.forEach(action -> raiseDomainEvents(new ActionRemovedEvent(id, action.getId(), action.getKey(), now)));
     }
 
     // =========================================================================
@@ -426,7 +426,7 @@ public final class Change extends AbstractAggregateRoot<UUID> {
                 newTitle, newDescription, newRollbackPlan, canEditApprovedAction());
         if (!reopenedReviewers.isEmpty()) {
             raiseDomainEvents(new ActionReviewReopenedEvent(
-                    id, key, actionId, reopenedReviewers, Instant.now()));
+                    id, key, actionId, action.getKey(), reopenedReviewers, Instant.now()));
         }
     }
 
@@ -443,10 +443,11 @@ public final class Change extends AbstractAggregateRoot<UUID> {
      */
     public void assignTeamLeadsToAction(UUID actionId, TeamLeadId... teamLeadIds) {
         requireOneOf("assign team leads to action", ChangeStatus.TEAM_REVIEW);
-        List<ReviewAssignment> assignments = findActionOrThrow(actionId).assignTeamLeads(teamLeadIds);
+        Action action = findActionOrThrow(actionId);
+        List<ReviewAssignment> assignments = action.assignTeamLeads(teamLeadIds);
         Instant now = Instant.now();
         assignments.forEach(assignment -> raiseDomainEvents(new TeamLeadAssignedToActionEvent(
-                id, key, actionId, assignment.getId(), null, assignment.getTeamLeadId(),
+                id, key, actionId, action.getKey(), assignment.getId(), null, assignment.getTeamLeadId(),
                 TeamLeadAssignmentReason.INITIAL_ASSIGNMENT,
                 now)));
     }
@@ -466,7 +467,7 @@ public final class Change extends AbstractAggregateRoot<UUID> {
                 .map(ReviewAssignment::getTeamLeadId)
                 .toList();
         raiseDomainEvents(new TeamLeadsUnassignedFromActionEvent(
-                id, key, action.getId(), unassignedIds, Instant.now()));
+                id, key, action.getId(), action.getKey(), unassignedIds, Instant.now()));
     }
 
     /**
@@ -478,10 +479,11 @@ public final class Change extends AbstractAggregateRoot<UUID> {
      */
     public void replaceRejectedTeamLeadsOnAction(UUID actionId, TeamLeadReplacement... replacements) {
         requireOneOf("replace rejected team leads on action", ChangeStatus.TEAM_REVIEW);
-        List<ReviewAssignment> added = findActionOrThrow(actionId).replaceRejectedTeamLeads(replacements);
+        Action action = findActionOrThrow(actionId);
+        List<ReviewAssignment> added = action.replaceRejectedTeamLeads(replacements);
         Instant now = Instant.now();
         added.forEach(replacement -> raiseDomainEvents(new TeamLeadAssignedToActionEvent(
-                id, key, actionId, replacement.getId(), replacement.getPreviousAssignmentId().value(),
+                id, key, actionId, action.getKey(), replacement.getId(), replacement.getPreviousAssignmentId().value(),
                 replacement.getTeamLeadId(),
                 TeamLeadAssignmentReason.REJECTED_TEAM_LEAD_REPLACEMENT, now)));
     }
@@ -532,6 +534,7 @@ public final class Change extends AbstractAggregateRoot<UUID> {
                 ownerCampusId,
                 changeLeadId,
                 action.getId(),
+                action.getKey(),
                 action.getTitle(),
                 assignment.getId(),
                 action.getStatus(),
@@ -560,6 +563,7 @@ public final class Change extends AbstractAggregateRoot<UUID> {
                 ownerCampusId,
                 changeLeadId,
                 action.getId(),
+                action.getKey(),
                 action.getTitle(),
                 teamLeadId,
                 Action.AUTO_REJECT_TIMEOUT_REASON,
@@ -590,6 +594,7 @@ public final class Change extends AbstractAggregateRoot<UUID> {
                 ownerCampusId,
                 changeLeadId,
                 action.getId(),
+                action.getKey(),
                 action.getTitle(),
                 action.getActiveTeamLeadIds(),
                 Instant.now()));
@@ -782,7 +787,7 @@ public final class Change extends AbstractAggregateRoot<UUID> {
             return List.of();
         return action.getPendingActiveTeamLeadIds().stream()
                 .map(teamLeadId -> new PendingTeamLeadsReminderRequestedEvent.PendingAssignment(
-                        action.getId(), action.getTitle(), teamLeadId))
+                        action.getId(), action.getKey(), action.getTitle(), teamLeadId))
                 .toList();
     }
 

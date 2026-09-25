@@ -1,5 +1,6 @@
 package org.dxc.changeservice.change.domain.events;
 
+import org.dxc.changeservice.change.domain.valueobjects.ActionKey;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeKey;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.shared.domain.events.AbstractDomainEvent;
@@ -17,11 +18,13 @@ import java.util.UUID;
 public final class TeamLeadsUnassignedFromActionEvent extends AbstractDomainEvent {
     private final ChangeKey changeKey;
     private final UUID actionId;
+    private final ActionKey actionKey;
     private final List<TeamLeadId> unassignedTeamLeadIds;
 
     public TeamLeadsUnassignedFromActionEvent(UUID changeId,
                                              ChangeKey changeKey,
                                              UUID actionId,
+                                             ActionKey actionKey,
                                              List<TeamLeadId> unassignedTeamLeadIds,
                                              Instant occurredOn) {
         super(changeId, occurredOn);
@@ -30,7 +33,16 @@ public final class TeamLeadsUnassignedFromActionEvent extends AbstractDomainEven
         }
         this.changeKey = changeKey;
         this.actionId = actionId;
+        this.actionKey = actionKey;
         this.unassignedTeamLeadIds = List.copyOf(unassignedTeamLeadIds);
+    }
+
+    public TeamLeadsUnassignedFromActionEvent(UUID changeId,
+                                             ChangeKey changeKey,
+                                             UUID actionId,
+                                             List<TeamLeadId> unassignedTeamLeadIds,
+                                             Instant occurredOn) {
+        this(changeId, changeKey, actionId, null, unassignedTeamLeadIds, occurredOn);
     }
 
     public ChangeKey getChangeKey() {
@@ -39,6 +51,10 @@ public final class TeamLeadsUnassignedFromActionEvent extends AbstractDomainEven
 
     public UUID getActionId() {
         return actionId;
+    }
+
+    public ActionKey getActionKey() {
+        return actionKey;
     }
 
     public List<TeamLeadId> getUnassignedTeamLeadIds() {

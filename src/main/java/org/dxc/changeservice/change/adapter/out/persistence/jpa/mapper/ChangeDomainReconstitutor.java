@@ -58,6 +58,7 @@ public final class ChangeDomainReconstitutor {
     private static Action toDomainAction(ActionJpaEntity jpa) {
         return Action.reconstitute(
                 jpa.getId(),
+                jpa.getActionKey() != null ? ActionKey.of(jpa.getActionKey()) : null,
                 Title.of(jpa.getTitle()),
                 jpa.getDescription() != null
                         ? Description.required(jpa.getDescription())

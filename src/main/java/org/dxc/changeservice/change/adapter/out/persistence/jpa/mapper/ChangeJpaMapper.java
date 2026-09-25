@@ -59,6 +59,7 @@ public final class ChangeJpaMapper {
     static ActionJpaEntity createAction(Action domainAction, ChangeJpaEntity parentChange) {
         ActionJpaEntity newAction = ActionJpaEntity.builder()
                 .id(domainAction.getId())
+                .actionKey(domainAction.getKey() != null ? domainAction.getKey().value() : null)
                 .change(parentChange)
                 .title(domainAction.getTitle().value())
                 .description(domainAction.getDescription().value().orElse(null))

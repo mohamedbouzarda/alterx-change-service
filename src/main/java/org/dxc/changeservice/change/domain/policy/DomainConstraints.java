@@ -38,6 +38,22 @@ public final class DomainConstraints {
     public static final String CHANGE_KEY_NOT_BLANK_MESSAGE = "Change Key must not be blank.";
     public static final String CHANGE_KEY_NOT_NULL_MESSAGE = "Change Key must not be null.";
 
+    /**
+     * Format: {@code CHG-YYYYMM-NNNN-ACT-01} (or {@code CHG-YYYYMM-NNNN-ACT-NN}).
+     * Automatically derives from {@link #CHANGE_KEY_PATTERN}.
+     */
+    public static final String ACTION_KEY_PATTERN =
+            CHANGE_KEY_PATTERN.replace("$", "") + "-(ACT-)?\\d{2,}$";
+    public static final int ACTION_KEY_MAX_LENGTH = 30;
+    public static final String ACTION_KEY_PATTERN_UNMATCHED_MESSAGE =
+            "Invalid Action Key format. Expected CHG-YYYYMM-NNNN-ACT-01";
+    public static final String ACTION_KEY_MAX_LENGTH_EXCEEDED_MESSAGE =
+            "Action Key exceeds maximum length of "
+                    + ACTION_KEY_MAX_LENGTH + " characters.";
+    public static final String ACTION_KEY_NOT_BLANK_MESSAGE = "Action Key must not be blank.";
+    public static final String ACTION_KEY_NOT_NULL_MESSAGE = "Action Key must not be null.";
+
+
     // Cross-service user identities
     public static final String CHANGE_LEAD_ID_NOT_BLANK_MESSAGE = "Change Lead ID must not be blank.";
     public static final String CHANGE_LEAD_ID_NOT_NULL_MESSAGE = "Change Lead ID must not be null.";

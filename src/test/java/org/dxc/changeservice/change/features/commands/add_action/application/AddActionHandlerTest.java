@@ -3,6 +3,8 @@ package org.dxc.changeservice.change.features.commands.add_action.application;
 import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
+import org.dxc.changeservice.change.domain.valueobjects.ActionKey;
+import org.dxc.changeservice.change.features.commands.add_action.application.port.out.ISequenceActionKeyGenerator;
 import org.dxc.changeservice.shared.application.exceptions.ForbiddenResourceAccessException;
 import org.dxc.changeservice.shared.application.exceptions.ResourceNotFoundException;
 import org.dxc.changeservice.shared.application.ports.out.IEventPublisher;
@@ -34,6 +36,9 @@ class AddActionHandlerTest {
     private IChangeRepository changeRepository;
 
     @Mock
+    private ISequenceActionKeyGenerator keyGenerator;
+
+    @Mock
     private IEventPublisher eventPublisher;
 
     @InjectMocks
@@ -43,13 +48,17 @@ class AddActionHandlerTest {
     void given_existing_change_owned_by_change_lead_when_add_action_then_action_is_added_and_events_are_published() {
         Change change = draftChange();
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(keyGenerator.nextKey(change.getKey())).thenReturn(ActionKey.of("CHG-202605-0001-ACT-01"));
 
-        UUID actionId = handler.handle(new AddActionCommand(
+        AddActionResult result = handler.handle(new AddActionCommand(
                 change.getId(), CHANGE_LEAD_ID, "Prepare rollout", "Prepare rollout safely", "Rollback rollout"));
 
-        assertThat(actionId).isNotNull();
+        assertThat(result).isNotNull();
+        assertThat(result.actionId()).isNotNull();
+        assertThat(result.actionKey()).isEqualTo("CHG-202605-0001-ACT-01");
         assertThat(change.getActions()).singleElement().satisfies(action -> {
-            assertThat(action.getId()).isEqualTo(actionId);
+            assertThat(action.getId()).isEqualTo(result.actionId());
+            assertThat(action.getKey().value()).isEqualTo(result.actionKey());
             assertThat(action.getStatus()).isEqualTo(ActionStatus.DRAFT);
         });
         verify(changeRepository).save(change);

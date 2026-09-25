@@ -3,6 +3,7 @@ package org.dxc.changeservice.change.domain.entities;
 import org.dxc.changeservice.change.domain.enums.ActionStatus;
 import org.dxc.changeservice.change.domain.enums.ReviewDecision;
 import org.dxc.changeservice.change.domain.exceptions.InvalidAssignmentStateException;
+import org.dxc.changeservice.change.domain.policy.DomainConstraints;
 import org.dxc.changeservice.change.domain.valueobjects.*;
 import org.dxc.changeservice.shared.domain.exceptions.InvalidEntityStateTransitionException;
 
@@ -10,6 +11,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -25,6 +27,7 @@ public final class Action {
     static final String AUTO_REJECT_TIMEOUT_REASON = "Auto-rejected: 48-hour review timeout exceeded.";
 
     private final UUID id;
+    private final ActionKey key;
     private final Instant createdAt;
 
     // Mutable via domain methods only
@@ -38,10 +41,12 @@ public final class Action {
      */
     private final ReviewAssignmentCollection teamLeadAssignments;
 
-    private Action(Title title,
+    private Action(ActionKey key,
+                   Title title,
                    Description description,
                    RollbackPlan rollbackPlan) {
         this.id = UUID.randomUUID();
+        this.key = key;
         this.title = title;
         this.description = description;
         this.rollbackPlan = rollbackPlan;
@@ -54,6 +59,7 @@ public final class Action {
      * Reconstitution constructor — for infrastructure use only.
      */
     private Action(UUID id,
+                   ActionKey key,
                    Title title,
                    Description description,
                    RollbackPlan rollbackPlan,
@@ -61,6 +67,7 @@ public final class Action {
                    ReviewAssignmentCollection assignments,
                    Instant createdAt) {
         this.id = id;
+        this.key = key;
         this.title = title;
         this.description = description;
         this.rollbackPlan = rollbackPlan;
@@ -74,7 +81,7 @@ public final class Action {
      *
      * @return first builder step
      */
-    public static TitleStep createActionStepBuilder() {
+    public static KeyStep createActionStepBuilder() {
         return new Steps();
     }
 
@@ -83,13 +90,28 @@ public final class Action {
      * This single factory mirrors every persisted domain field.
      */
     public static Action reconstitute(UUID id,
+                                      ActionKey key,
                                       Title title,
                                       Description description,
                                       RollbackPlan rollbackPlan,
                                       ActionStatus status,
                                       ReviewAssignmentCollection assignments,
                                       Instant createdAt) {
-        return new Action(id, title, description, rollbackPlan, status,
+        return new Action(id, key, title, description, rollbackPlan, status,
+                assignments, createdAt);
+    }
+
+    /**
+     * Legacy reconstitution overload for test fixtures without an explicit ActionKey.
+     */
+    public static Action reconstitute(UUID id,
+                                      Title title,
+                                      Description description,
+                                      RollbackPlan rollbackPlan,
+                                      ActionStatus status,
+                                      ReviewAssignmentCollection assignments,
+                                      Instant createdAt) {
+        return reconstitute(id, null, title, description, rollbackPlan, status,
                 assignments, createdAt);
     }
 
@@ -262,6 +284,8 @@ public final class Action {
         return reopenAssignments(assignmentsToReopen);
     }
 
+
+
     // -------------------------------------------------------------------------
     // Getters
     // -------------------------------------------------------------------------
@@ -273,6 +297,15 @@ public final class Action {
      */
     public UUID getId() {
         return id;
+    }
+
+    /**
+     * Returns the human-readable action business key (e.g. CHG-YYYYMM-NNNN-ACT-01).
+     *
+     * @return action key, or {@code null} if unattached to a change
+     */
+    public ActionKey getKey() {
+        return key;
     }
 
     /**
@@ -431,6 +464,19 @@ public final class Action {
     // =========================================================================
 
     /**
+     * Builder step that captures the action business key.
+     */
+    public interface KeyStep extends TitleStep {
+        /**
+         * Sets the action key.
+         *
+         * @param key action key
+         * @return next builder step
+         */
+        TitleStep key(ActionKey key);
+    }
+
+    /**
      * Builder step that captures the action title.
      */
     public interface TitleStep {
@@ -485,32 +531,43 @@ public final class Action {
      * Step-builder implementation for creating an action.
      */
     public static final class Steps
-            implements TitleStep, DescriptionStep, RollbackPlanStep, TerminalStep {
+            implements KeyStep, TitleStep, DescriptionStep, RollbackPlanStep, TerminalStep {
 
         private Steps() {
         }
 
+        private ActionKey key;
         private Title title;
         private Description description;
         private RollbackPlan rollbackPlan;
+
+        @Override
+        public TitleStep key(ActionKey key) {
+            this.key = Objects.requireNonNull(key, DomainConstraints.ACTION_KEY_NOT_NULL_MESSAGE);
+            return this;
+        }
+
         @Override
         public DescriptionStep title(Title title) {
             this.title = title;
             return this;
         }
+
         @Override
         public RollbackPlanStep description(Description description) {
             this.description = description;
             return this;
         }
+
         @Override
         public TerminalStep rollbackPlan(RollbackPlan rollbackPlan) {
             this.rollbackPlan = rollbackPlan;
             return this;
         }
+
         @Override
         public Action build() {
-            return new Action(title, description, rollbackPlan);
+            return new Action(key, title, description, rollbackPlan);
         }
     }
 }

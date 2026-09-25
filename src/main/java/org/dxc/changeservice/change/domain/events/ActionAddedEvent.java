@@ -1,5 +1,6 @@
 package org.dxc.changeservice.change.domain.events;
 
+import org.dxc.changeservice.change.domain.valueobjects.ActionKey;
 import org.dxc.changeservice.shared.domain.events.AbstractDomainEvent;
 
 import java.time.Instant;
@@ -11,17 +12,27 @@ import java.util.UUID;
  */
 public final class ActionAddedEvent extends AbstractDomainEvent {
     private final UUID actionId;
+    private final ActionKey actionKey;
 
     /**
-     * Creates an action-added event.
+     * Creates an action-added event with actionKey.
      *
      * @param changeId change aggregate identifier
      * @param actionId added action identifier
+     * @param actionKey added action human-readable business key
      * @param occurredOn event occurrence timestamp
      */
-    public ActionAddedEvent(UUID changeId, UUID actionId, Instant occurredOn) {
+    public ActionAddedEvent(UUID changeId, UUID actionId, ActionKey actionKey, Instant occurredOn) {
         super(changeId, occurredOn);
         this.actionId = actionId;
+        this.actionKey = actionKey;
+    }
+
+    /**
+     * Backward-compatible constructor for tests.
+     */
+    public ActionAddedEvent(UUID changeId, UUID actionId, Instant occurredOn) {
+        this(changeId, actionId, null, occurredOn);
     }
 
     /**
@@ -31,5 +42,14 @@ public final class ActionAddedEvent extends AbstractDomainEvent {
      */
     public UUID getActionId() {
         return actionId;
+    }
+
+    /**
+     * Returns the added action business key.
+     *
+     * @return action business key, or {@code null}
+     */
+    public ActionKey getActionKey() {
+        return actionKey;
     }
 }
