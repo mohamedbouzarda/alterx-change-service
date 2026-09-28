@@ -3,6 +3,7 @@ package org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories;
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.ActionJpaEntity;
 import org.dxc.changeservice.change.features.queries.get_action_by_id.application.projections.ActionDetailProjection;
 import org.dxc.changeservice.change.features.queries.filter_actions.application.projections.ActionSummaryProjection;
+import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.projections.ActionStatusCountProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.querydsl.QuerydslPredicateExecutor;
@@ -109,4 +110,14 @@ public interface IActionJpaRepository
     List<ActionSummaryProjection> findSummariesByIds(@Param("ids") List<UUID> ids);
 
     Optional<ActionJpaEntity> findByActionKey(String actionKey);
+
+    @Query("""
+            SELECT a.status AS status, COUNT(a) AS count
+            FROM ActionJpaEntity a
+            WHERE a.change.changeLeadId = :changeLeadId
+              AND a.isDeleted = false
+              AND a.change.isDeleted = false
+            GROUP BY a.status
+            """)
+    List<ActionStatusCountProjection> countActionsByStatus(@Param("changeLeadId") String changeLeadId);
 }

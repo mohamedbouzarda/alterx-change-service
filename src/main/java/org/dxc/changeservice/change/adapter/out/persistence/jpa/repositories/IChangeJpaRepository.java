@@ -4,6 +4,9 @@ import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.ChangeJ
 import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeSummaryProjection;
 import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeDetailProjection;
 import org.dxc.changeservice.change.features.queries.get_change_workflow_readiness.application.projections.ChangeWorkflowReadinessProjection;
+import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.projections.ChangeStatusCountProjection;
+import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.projections.ChangeRiskLevelCountProjection;
+import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.projections.DashboardRecentChangeProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -106,6 +109,75 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
             WHERE c.id = :id
             """)
     Optional<ChangeWorkflowReadinessProjection> findWorkflowReadinessById(@Param("id") UUID id);
+
+    @Query("""
+            SELECT c.status AS status, COUNT(c) AS count
+            FROM ChangeJpaEntity c
+            WHERE c.changeLeadId = :changeLeadId
+            GROUP BY c.status
+            """)
+    List<ChangeStatusCountProjection> countChangesByStatus(@Param("changeLeadId") String changeLeadId);
+
+    @Query("""
+            SELECT c.riskLevel AS riskLevel, COUNT(c) AS count
+            FROM ChangeJpaEntity c
+            WHERE c.changeLeadId = :changeLeadId
+            GROUP BY c.riskLevel
+            """)
+    List<ChangeRiskLevelCountProjection> countChangesByRiskLevel(@Param("changeLeadId") String changeLeadId);
+
+    @Query("""
+            SELECT COUNT(c.id)
+            FROM ChangeJpaEntity c
+            WHERE c.changeLeadId = :changeLeadId
+              AND c.isDeleted = false
+              AND EXISTS (
+                  SELECT a1.id FROM ActionJpaEntity a1
+                  WHERE a1.change = c AND a1.isDeleted = false
+              )
+              AND NOT EXISTS (
+                  SELECT a2.id FROM ActionJpaEntity a2
+                  WHERE a2.change = c AND a2.isDeleted = false
+                    AND a2.status != org.dxc.changeservice.change.domain.enums.ActionStatus.READY_FOR_EXECUTION
+              )
+            """)
+    long countChangesReadyForExecution(@Param("changeLeadId") String changeLeadId);
+
+    @Query("""
+            SELECT COUNT(c.id)
+            FROM ChangeJpaEntity c
+            WHERE c.changeLeadId = :changeLeadId
+              AND c.isDeleted = false
+              AND EXISTS (
+                  SELECT a1.id FROM ActionJpaEntity a1
+                  WHERE a1.change = c AND a1.isDeleted = false
+              )
+              AND NOT EXISTS (
+                  SELECT a2.id FROM ActionJpaEntity a2
+                  WHERE a2.change = c AND a2.isDeleted = false
+                    AND a2.status != org.dxc.changeservice.change.domain.enums.ActionStatus.DONE
+              )
+            """)
+    long countChangesWithAllActionsDone(@Param("changeLeadId") String changeLeadId);
+
+    @Query("""
+            SELECT
+                c.changeKey             AS changeKey,
+                c.title                 AS title,
+                c.status                AS status,
+                c.riskLevel             AS riskLevel,
+                c.riskScore             AS riskScore,
+                c.createdAt             AS createdAt,
+                (SELECT COUNT(a) FROM ActionJpaEntity a WHERE a.change = c AND a.isDeleted = false) AS actionCount,
+                (SELECT COUNT(att) FROM AttachmentJpaEntity att WHERE att.change = c AND att.isDeleted = false) AS attachmentCount
+            FROM ChangeJpaEntity c
+            WHERE c.changeLeadId = :changeLeadId
+            ORDER BY c.createdAt DESC
+            """)
+    List<DashboardRecentChangeProjection> findRecentChanges(
+            @Param("changeLeadId") String changeLeadId,
+            Pageable pageable
+    );
 
     /**
      * Returns a stable page of active Change identifiers for a client campus.

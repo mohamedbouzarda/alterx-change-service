@@ -702,6 +702,7 @@ All endpoints require a valid Keycloak Bearer JWT unless public docs are explici
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/v1/changes` | Create a new Change draft | `ChangeLead` |
 | `GET` | `/api/v1/changes` | Paginated search & filter for Changes (server-scoped) | `Authenticated` |
+| `GET` | `/api/v1/changes/dashboard` | Snapshot aggregate metrics and recent changes for Change Lead | `ChangeLead` |
 | `GET` | `/api/v1/changes/{changeId}` | Get Change details by UUID | `Authenticated` |
 | `GET` | `/api/v1/changes/{changeId}/workflow-readiness` | Get read-only workflow readiness projection | `Authenticated` |
 | `GET` | `/api/v1/changes/by-key/{key}`| Get Change details by business key (`CHG-YYYYMM-NNNN`) | `Authenticated` |

@@ -2,6 +2,7 @@ package org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories;
 
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.ReviewAssignmentJpaEntity;
 import org.dxc.changeservice.change.features.queries.filter_review_assignments.application.projections.ReviewAssignmentSummaryProjection;
+import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.projections.PendingAssignmentsProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.querydsl.QuerydslPredicateExecutor;
@@ -47,4 +48,22 @@ public interface IReviewAssignmentJpaRepository
             @Param("changeId") UUID changeId,
             @Param("teamLeadId") String teamLeadId
     );
+
+    @Query("""
+            SELECT
+                COUNT(DISTINCT ra.action.change.id) AS changesWithPending,
+                COUNT(ra.id)                        AS pendingAssignments
+            FROM ReviewAssignmentJpaEntity ra
+            WHERE ra.action.change.changeLeadId = :changeLeadId
+              AND ra.action.change.isDeleted = false
+              AND ra.action.isDeleted = false
+              AND ra.isDeleted = false
+              AND ra.reviewDecision IS NULL
+              AND NOT EXISTS (
+                  SELECT successor.id
+                  FROM ReviewAssignmentJpaEntity successor
+                  WHERE successor.previousAssignmentId = ra.id
+              )
+            """)
+    PendingAssignmentsProjection countPendingAssignments(@Param("changeLeadId") String changeLeadId);
 }
