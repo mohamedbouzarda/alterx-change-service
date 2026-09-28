@@ -3,6 +3,7 @@ package org.dxc.changeservice.change.adapter.out.persistence.jpa.repositories;
 import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.ChangeJpaEntity;
 import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeSummaryProjection;
 import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeDetailProjection;
+import org.dxc.changeservice.change.features.queries.get_change_workflow_readiness.application.projections.ChangeWorkflowReadinessProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -79,6 +80,32 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
             WHERE c.changeKey = :changeKey
             """)
     Optional<ChangeDetailProjection> findDetailByChangeKey(@Param("changeKey") String changeKey);
+
+    @Query("""
+            SELECT
+                c.status                                    AS changeStatus,
+                (SELECT COUNT(a) FROM ActionJpaEntity a
+                 WHERE a.change = c
+                   AND a.isDeleted = false)                 AS actionCount,
+                (SELECT COUNT(a) FROM ActionJpaEntity a
+                 WHERE a.change = c
+                   AND a.isDeleted = false
+                   AND a.status = org.dxc.changeservice.change.domain.enums.ActionStatus.READY_FOR_EXECUTION) AS readyForExecutionActionCount,
+                (SELECT COUNT(ra) FROM ReviewAssignmentJpaEntity ra
+                 WHERE ra.action.change = c
+                   AND ra.action.isDeleted = false
+                   AND ra.isDeleted = false
+                   AND ra.reviewDecision IS NULL
+                   AND NOT EXISTS (SELECT successor.id FROM ReviewAssignmentJpaEntity successor
+                                   WHERE successor.previousAssignmentId = ra.id)) AS pendingTeamLeadAssignmentCount,
+                (SELECT COUNT(a) FROM ActionJpaEntity a
+                 WHERE a.change = c
+                   AND a.isDeleted = false
+                   AND a.status = org.dxc.changeservice.change.domain.enums.ActionStatus.DONE) AS doneActionCount
+            FROM ChangeJpaEntity c
+            WHERE c.id = :id
+            """)
+    Optional<ChangeWorkflowReadinessProjection> findWorkflowReadinessById(@Param("id") UUID id);
 
     /**
      * Returns a stable page of active Change identifiers for a client campus.
