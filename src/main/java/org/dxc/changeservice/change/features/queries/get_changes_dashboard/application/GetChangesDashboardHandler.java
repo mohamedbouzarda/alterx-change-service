@@ -8,10 +8,18 @@ import org.dxc.changeservice.change.features.queries.get_changes_dashboard.appli
 import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.port.out.IChangesDashboardQuery;
 import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.projections.*;
 
+import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Application query handler computing the Changes dashboard snapshot for an authenticated Change Lead.
@@ -19,56 +27,69 @@ import java.util.Map;
 public class GetChangesDashboardHandler implements IGetChangesDashboardHandler {
 
     private static final int RECENT_CHANGES_LIMIT = 5;
+    private static final int TREND_WEEKS = 8;
 
     private final IChangesDashboardQuery dashboardQuery;
+    private final Clock clock;
 
-    public GetChangesDashboardHandler(IChangesDashboardQuery dashboardQuery) {
-        this.dashboardQuery = dashboardQuery;
+    public GetChangesDashboardHandler(IChangesDashboardQuery dashboardQuery, Clock clock) {
+        this.dashboardQuery = Objects.requireNonNull(dashboardQuery, "dashboardQuery must not be null");
+        this.clock = Objects.requireNonNull(clock, "clock must not be null");
     }
 
     @Override
     public ChangesDashboardResponse handle(GetChangesDashboardQuery query) {
         String changeLeadId = query.changeLeadId();
 
-        // 1. Changes by Status
-        List<ChangeStatusCountProjection> statusProjections = dashboardQuery.countChangesByStatus(changeLeadId);
-        Map<ChangeStatus, Long> statusCounts = new EnumMap<>(ChangeStatus.class);
-        if (statusProjections != null) {
-            for (ChangeStatusCountProjection p : statusProjections) {
-                if (p.getStatus() != null) {
-                    statusCounts.put(p.getStatus(), p.getCount());
+        // 1. Changes by status x risk: one grouped read feeds every change-level figure.
+        Map<ChangeStatus, Map<RiskLevel, Long>> matrix = new EnumMap<>(ChangeStatus.class);
+        Map<RiskLevel, Long> riskTotals = new EnumMap<>(RiskLevel.class);
+        long activeRiskScoreSum = 0;
+        long totalChanges = 0;
+        long activeChanges = 0;
+        long atRiskActiveChanges = 0;
+
+        List<ChangeStatusRiskCountProjection> cells = dashboardQuery.countChangesByStatusAndRisk(changeLeadId);
+        if (cells != null) {
+            for (ChangeStatusRiskCountProjection cell : cells) {
+                if (cell.getStatus() == null || cell.getRiskLevel() == null) {
+                    continue;
+                }
+                matrix.computeIfAbsent(cell.getStatus(), status -> new EnumMap<>(RiskLevel.class))
+                        .merge(cell.getRiskLevel(), cell.getCount(), Long::sum);
+                riskTotals.merge(cell.getRiskLevel(), cell.getCount(), Long::sum);
+                totalChanges += cell.getCount();
+                if (isActive(cell.getStatus())) {
+                    activeChanges += cell.getCount();
+                    activeRiskScoreSum += cell.getRiskScoreSum();
+                    if (cell.getRiskLevel() == RiskLevel.HIGH || cell.getRiskLevel() == RiskLevel.CRITICAL) {
+                        atRiskActiveChanges += cell.getCount();
+                    }
                 }
             }
         }
 
         List<ChangeStatusCountResponse> changesByStatus = new ArrayList<>(ChangeStatus.values().length);
-        long totalChanges = 0;
-        long activeChanges = 0;
         for (ChangeStatus status : ChangeStatus.values()) {
-            long count = statusCounts.getOrDefault(status, 0L);
-            changesByStatus.add(new ChangeStatusCountResponse(status.name(), count));
-            totalChanges += count;
-            if (status != ChangeStatus.COMPLETED && status != ChangeStatus.CANCELLED) {
-                activeChanges += count;
+            Map<RiskLevel, Long> byRisk = matrix.getOrDefault(status, Map.of());
+            List<ChangeRiskLevelCountResponse> riskBreakdown = new ArrayList<>(RiskLevel.values().length);
+            long statusCount = 0;
+            for (RiskLevel riskLevel : RiskLevel.values()) {
+                long count = byRisk.getOrDefault(riskLevel, 0L);
+                riskBreakdown.add(new ChangeRiskLevelCountResponse(riskLevel.name(), count));
+                statusCount += count;
             }
+            changesByStatus.add(new ChangeStatusCountResponse(status.name(), statusCount, riskBreakdown));
         }
 
-        // 2. Changes by Risk Level
-        List<ChangeRiskLevelCountProjection> riskProjections = dashboardQuery.countChangesByRiskLevel(changeLeadId);
-        Map<RiskLevel, Long> riskCounts = new EnumMap<>(RiskLevel.class);
-        if (riskProjections != null) {
-            for (ChangeRiskLevelCountProjection p : riskProjections) {
-                if (p.getRiskLevel() != null) {
-                    riskCounts.put(p.getRiskLevel(), p.getCount());
-                }
-            }
-        }
-
+        // 2. Changes by risk level
         List<ChangeRiskLevelCountResponse> changesByRiskLevel = new ArrayList<>(RiskLevel.values().length);
         for (RiskLevel riskLevel : RiskLevel.values()) {
-            long count = riskCounts.getOrDefault(riskLevel, 0L);
-            changesByRiskLevel.add(new ChangeRiskLevelCountResponse(riskLevel.name(), count));
+            changesByRiskLevel.add(new ChangeRiskLevelCountResponse(riskLevel.name(), riskTotals.getOrDefault(riskLevel, 0L)));
         }
+        double averageActiveRiskScore = activeChanges == 0
+                ? 0.0
+                : Math.round((double) activeRiskScoreSum / activeChanges * 10.0) / 10.0;
 
         // 3. Actions by Status
         List<ActionStatusCountProjection> actionProjections = dashboardQuery.countActionsByStatus(changeLeadId);
@@ -80,36 +101,24 @@ public class GetChangesDashboardHandler implements IGetChangesDashboardHandler {
                 }
             }
         }
-
         List<ActionStatusCountResponse> actionsByStatus = new ArrayList<>(ActionStatus.values().length);
         for (ActionStatus actionStatus : ActionStatus.values()) {
-            long count = actionCounts.getOrDefault(actionStatus, 0L);
-            actionsByStatus.add(new ActionStatusCountResponse(actionStatus.name(), count));
+            actionsByStatus.add(new ActionStatusCountResponse(actionStatus.name(), actionCounts.getOrDefault(actionStatus, 0L)));
         }
 
-        // 4. Workflow progress metrics
+        // 4. Review workflow readiness metrics
         PendingAssignmentsProjection pendingAssignments = dashboardQuery.countPendingAssignments(changeLeadId);
-        long changesWithPending = pendingAssignments != null ? pendingAssignments.getChangesWithPending() : 0;
-        long totalPendingAssignments = pendingAssignments != null ? pendingAssignments.getPendingAssignments() : 0;
-
-        long changesReadyForExecution = dashboardQuery.countChangesReadyForExecution(changeLeadId);
-        long changesWithAllActionsDone = dashboardQuery.countChangesWithAllActionsDone(changeLeadId);
-
-        long actionsReadyForExecution = actionCounts.getOrDefault(ActionStatus.READY_FOR_EXECUTION, 0L);
-        long actionsInProgress = actionCounts.getOrDefault(ActionStatus.IN_PROGRESS, 0L);
-        long actionsDone = actionCounts.getOrDefault(ActionStatus.DONE, 0L);
-
         DashboardWorkflowResponse workflow = new DashboardWorkflowResponse(
-                changesWithPending,
-                totalPendingAssignments,
-                changesReadyForExecution,
-                changesWithAllActionsDone,
-                actionsReadyForExecution,
-                actionsInProgress,
-                actionsDone
+                pendingAssignments != null ? pendingAssignments.getChangesWithPending() : 0,
+                pendingAssignments != null ? pendingAssignments.getPendingAssignments() : 0,
+                dashboardQuery.countChangesReadyForExecution(changeLeadId),
+                dashboardQuery.countChangesReadyToComplete(changeLeadId)
         );
 
-        // 5. Recent Changes (server-bounded to 5, sorted newest first)
+        // 5. Weekly creation trend (oldest first, zero-filled)
+        List<WeeklyChangeCreationResponse> weeklyCreations = buildWeeklyCreations(changeLeadId);
+
+        // 6. Recent activity (server-bounded to 5, newest activity first)
         List<DashboardRecentChangeProjection> recentProjections = dashboardQuery.findRecentChanges(changeLeadId, RECENT_CHANGES_LIMIT);
         List<RecentChangeResponse> recentChanges = new ArrayList<>();
         if (recentProjections != null) {
@@ -121,6 +130,7 @@ public class GetChangesDashboardHandler implements IGetChangesDashboardHandler {
                         p.getRiskLevel() != null ? p.getRiskLevel().name() : null,
                         p.getRiskScore(),
                         p.getCreatedAt(),
+                        p.getLastActivityAt() != null ? p.getLastActivityAt() : p.getCreatedAt(),
                         p.getActionCount(),
                         p.getAttachmentCount()
                 ));
@@ -130,11 +140,51 @@ public class GetChangesDashboardHandler implements IGetChangesDashboardHandler {
         return new ChangesDashboardResponse(
                 totalChanges,
                 activeChanges,
+                atRiskActiveChanges,
+                averageActiveRiskScore,
                 changesByStatus,
                 changesByRiskLevel,
                 actionsByStatus,
                 workflow,
+                weeklyCreations,
                 recentChanges
         );
+    }
+
+    private static boolean isActive(ChangeStatus status) {
+        return status != ChangeStatus.COMPLETED && status != ChangeStatus.CANCELLED;
+    }
+
+    /**
+     * Buckets creation instants into the last {@link #TREND_WEEKS} ISO weeks (Monday start, UTC),
+     * including the current partial week, so the UI can plot a gap-free series.
+     */
+    private List<WeeklyChangeCreationResponse> buildWeeklyCreations(String changeLeadId) {
+        LocalDate currentWeekStart = LocalDate.now(clock.withZone(ZoneOffset.UTC))
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate firstWeekStart = currentWeekStart.minusWeeks(TREND_WEEKS - 1L);
+        Instant since = firstWeekStart.atStartOfDay(ZoneOffset.UTC).toInstant();
+
+        long[] counts = new long[TREND_WEEKS];
+        List<Instant> createdAts = dashboardQuery.findCreationInstantsSince(changeLeadId, since);
+        if (createdAts != null) {
+            for (Instant createdAt : createdAts) {
+                if (createdAt == null) {
+                    continue;
+                }
+                LocalDate weekStart = createdAt.atZone(ZoneOffset.UTC).toLocalDate()
+                        .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                long index = ChronoUnit.WEEKS.between(firstWeekStart, weekStart);
+                if (index >= 0 && index < TREND_WEEKS) {
+                    counts[(int) index]++;
+                }
+            }
+        }
+
+        List<WeeklyChangeCreationResponse> weeks = new ArrayList<>(TREND_WEEKS);
+        for (int i = 0; i < TREND_WEEKS; i++) {
+            weeks.add(new WeeklyChangeCreationResponse(firstWeekStart.plusWeeks(i).toString(), counts[i]));
+        }
+        return weeks;
     }
 }

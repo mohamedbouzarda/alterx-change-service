@@ -2,6 +2,7 @@ package org.dxc.changeservice.change.features.queries.get_changes_dashboard.appl
 
 import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.projections.*;
 
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -10,17 +11,12 @@ import java.util.List;
 public interface IChangesDashboardQuery {
 
     /**
-     * Counts changes grouped by status for the given Change Lead.
+     * Counts changes grouped by lifecycle status and risk level for the given Change Lead.
      */
-    List<ChangeStatusCountProjection> countChangesByStatus(String changeLeadId);
+    List<ChangeStatusRiskCountProjection> countChangesByStatusAndRisk(String changeLeadId);
 
     /**
-     * Counts changes grouped by risk level for the given Change Lead.
-     */
-    List<ChangeRiskLevelCountProjection> countChangesByRiskLevel(String changeLeadId);
-
-    /**
-     * Counts active actions grouped by status across changes owned by the given Change Lead.
+     * Counts active actions grouped by status across non-cancelled changes owned by the given Change Lead.
      */
     List<ActionStatusCountProjection> countActionsByStatus(String changeLeadId);
 
@@ -30,17 +26,24 @@ public interface IChangesDashboardQuery {
     PendingAssignmentsProjection countPendingAssignments(String changeLeadId);
 
     /**
-     * Counts changes owned by the given Change Lead that have at least one active action and all active actions are READY_FOR_EXECUTION.
+     * Counts non-cancelled changes owned by the given Change Lead that have at least one active action and all active actions are READY_FOR_EXECUTION.
      */
     long countChangesReadyForExecution(String changeLeadId);
 
     /**
-     * Counts changes owned by the given Change Lead that have at least one active action and all active actions are DONE.
+     * Counts changes owned by the given Change Lead that still await completion: not COMPLETED or CANCELLED,
+     * with at least one active action and every active action DONE.
      */
-    long countChangesWithAllActionsDone(String changeLeadId);
+    long countChangesReadyToComplete(String changeLeadId);
 
     /**
-     * Returns the most recent changes owned by the given Change Lead, bounded by limit and ordered by createdAt descending.
+     * Returns the most recent changes owned by the given Change Lead, bounded by limit and ordered by most recent activity descending.
      */
     List<DashboardRecentChangeProjection> findRecentChanges(String changeLeadId, int limit);
+
+    /**
+     * Returns the creation instants of the changes owned by the given Change Lead created at or after {@code since}.
+     * The set is naturally bounded by the reporting window and is bucketed into weeks by the caller.
+     */
+    List<Instant> findCreationInstantsSince(String changeLeadId, Instant since);
 }

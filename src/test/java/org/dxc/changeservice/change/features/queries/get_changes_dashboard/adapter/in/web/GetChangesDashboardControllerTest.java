@@ -49,9 +49,13 @@ class GetChangesDashboardControllerTest extends WebAdapterTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalChanges").value(10))
                 .andExpect(jsonPath("$.activeChanges").value(8))
+                .andExpect(jsonPath("$.atRiskActiveChanges").value(3))
+                .andExpect(jsonPath("$.averageActiveRiskScore").value(7.5))
                 .andExpect(jsonPath("$.changesByStatus").isArray())
                 .andExpect(jsonPath("$.changesByStatus[0].status").value("DRAFT"))
                 .andExpect(jsonPath("$.changesByStatus[0].count").value(3))
+                .andExpect(jsonPath("$.changesByStatus[0].byRisk[0].riskLevel").value("LOW"))
+                .andExpect(jsonPath("$.changesByStatus[0].byRisk[0].count").value(3))
                 .andExpect(jsonPath("$.changesByRiskLevel").isArray())
                 .andExpect(jsonPath("$.changesByRiskLevel[0].riskLevel").value("LOW"))
                 .andExpect(jsonPath("$.actionsByStatus").isArray())
@@ -59,16 +63,17 @@ class GetChangesDashboardControllerTest extends WebAdapterTestSupport {
                 .andExpect(jsonPath("$.workflow.changesWithPendingTeamLeadAssignments").value(1))
                 .andExpect(jsonPath("$.workflow.pendingTeamLeadAssignments").value(2))
                 .andExpect(jsonPath("$.workflow.changesReadyForExecution").value(3))
-                .andExpect(jsonPath("$.workflow.changesWithAllActionsDone").value(2))
-                .andExpect(jsonPath("$.workflow.actionsReadyForExecution").value(4))
-                .andExpect(jsonPath("$.workflow.actionsInProgress").value(1))
-                .andExpect(jsonPath("$.workflow.actionsDone").value(5))
+                .andExpect(jsonPath("$.workflow.changesReadyToComplete").value(2))
+                .andExpect(jsonPath("$.workflow.actionsDone").doesNotExist())
+                .andExpect(jsonPath("$.weeklyCreations[0].weekStart").value("2026-08-10"))
+                .andExpect(jsonPath("$.weeklyCreations[0].count").value(2))
                 .andExpect(jsonPath("$.recentChanges").isArray())
                 .andExpect(jsonPath("$.recentChanges[0].key").value("CHG-202609-0001"))
                 .andExpect(jsonPath("$.recentChanges[0].title").value("Example Change"))
                 .andExpect(jsonPath("$.recentChanges[0].status").value("DRAFT"))
                 .andExpect(jsonPath("$.recentChanges[0].riskLevel").value("LOW"))
                 .andExpect(jsonPath("$.recentChanges[0].riskScore").value(2))
+                .andExpect(jsonPath("$.recentChanges[0].lastActivityAt").value("2026-09-29T10:00:00Z"))
                 .andExpect(jsonPath("$.recentChanges[0].actionCount").value(1))
                 .andExpect(jsonPath("$.recentChanges[0].attachmentCount").value(0));
 
@@ -132,7 +137,12 @@ class GetChangesDashboardControllerTest extends WebAdapterTestSupport {
     private ChangesDashboardResponse createSampleResponse() {
         List<ChangeStatusCountResponse> changesByStatus = new ArrayList<>();
         for (ChangeStatus s : ChangeStatus.values()) {
-            changesByStatus.add(new ChangeStatusCountResponse(s.name(), s == ChangeStatus.DRAFT ? 3 : 1));
+            changesByStatus.add(new ChangeStatusCountResponse(s.name(), s == ChangeStatus.DRAFT ? 3 : 1, List.of(
+                    new ChangeRiskLevelCountResponse("LOW", s == ChangeStatus.DRAFT ? 3 : 1),
+                    new ChangeRiskLevelCountResponse("MEDIUM", 0),
+                    new ChangeRiskLevelCountResponse("HIGH", 0),
+                    new ChangeRiskLevelCountResponse("CRITICAL", 0)
+            )));
         }
 
         List<ChangeRiskLevelCountResponse> changesByRiskLevel = new ArrayList<>();
@@ -145,7 +155,7 @@ class GetChangesDashboardControllerTest extends WebAdapterTestSupport {
             actionsByStatus.add(new ActionStatusCountResponse(a.name(), 1));
         }
 
-        DashboardWorkflowResponse workflow = new DashboardWorkflowResponse(1, 2, 3, 2, 4, 1, 5);
+        DashboardWorkflowResponse workflow = new DashboardWorkflowResponse(1, 2, 3, 2);
 
         List<RecentChangeResponse> recentChanges = List.of(
                 new RecentChangeResponse(
@@ -155,6 +165,7 @@ class GetChangesDashboardControllerTest extends WebAdapterTestSupport {
                         "LOW",
                         2,
                         Instant.parse("2026-09-28T10:00:00Z"),
+                        Instant.parse("2026-09-29T10:00:00Z"),
                         1,
                         0
                 )
@@ -163,10 +174,13 @@ class GetChangesDashboardControllerTest extends WebAdapterTestSupport {
         return new ChangesDashboardResponse(
                 10,
                 8,
+                3,
+                7.5,
                 changesByStatus,
                 changesByRiskLevel,
                 actionsByStatus,
                 workflow,
+                List.of(new WeeklyChangeCreationResponse("2026-08-10", 2)),
                 recentChanges
         );
     }

@@ -57,24 +57,16 @@ class ChangesDashboardJpaTest extends PostgresJpaAdapterTestSupport {
         insertAction(act2, chg2, "Action 2", ActionStatus.READY_FOR_EXECUTION, Instant.parse("2026-09-01T09:10:00Z"));
         insertAction(actOther, chgOther, "Action Other", ActionStatus.READY_FOR_EXECUTION, Instant.parse("2026-09-01T11:10:00Z"));
 
-        // Status counts for lead1
-        List<ChangeStatusCountProjection> statusCounts = adapter.countChangesByStatus(lead1);
-        Map<ChangeStatus, Long> statusMap = statusCounts.stream()
-                .collect(Collectors.toMap(ChangeStatusCountProjection::getStatus, ChangeStatusCountProjection::getCount));
+        // Status x risk matrix for lead1
+        List<ChangeStatusRiskCountProjection> cells = adapter.countChangesByStatusAndRisk(lead1);
+        Map<String, Long> cellMap = cells.stream().collect(Collectors.toMap(
+                c -> c.getStatus() + "/" + c.getRiskLevel(), ChangeStatusRiskCountProjection::getCount));
 
-        assertThat(statusMap).containsEntry(ChangeStatus.DRAFT, 1L);
-        assertThat(statusMap).containsEntry(ChangeStatus.TEAM_REVIEW, 1L);
-        assertThat(statusMap).containsEntry(ChangeStatus.COMPLETED, 1L);
-        assertThat(statusMap.getOrDefault(ChangeStatus.CANCELLED, 0L)).isZero();
-
-        // Risk counts for lead1
-        List<ChangeRiskLevelCountProjection> riskCounts = adapter.countChangesByRiskLevel(lead1);
-        Map<RiskLevel, Long> riskMap = riskCounts.stream()
-                .collect(Collectors.toMap(ChangeRiskLevelCountProjection::getRiskLevel, ChangeRiskLevelCountProjection::getCount));
-
-        assertThat(riskMap).containsEntry(RiskLevel.LOW, 1L);
-        assertThat(riskMap).containsEntry(RiskLevel.MEDIUM, 1L);
-        assertThat(riskMap).containsEntry(RiskLevel.CRITICAL, 1L);
+        assertThat(cellMap).containsEntry("DRAFT/LOW", 1L);
+        assertThat(cellMap).containsEntry("TEAM_REVIEW/MEDIUM", 1L);
+        assertThat(cellMap).containsEntry("COMPLETED/CRITICAL", 1L);
+        assertThat(cellMap).hasSize(3);
+        assertThat(cells.stream().mapToLong(ChangeStatusRiskCountProjection::getRiskScoreSum).sum()).isEqualTo(2L + 6L + 16L);
 
         // Actions counts for lead1 (does not include actOther)
         List<ActionStatusCountProjection> actionCounts = adapter.countActionsByStatus(lead1);
@@ -106,7 +98,7 @@ class ChangesDashboardJpaTest extends PostgresJpaAdapterTestSupport {
         UUID chg3 = UUID.randomUUID();
         insertChange(chg3, "CHG-202609-0103", "Zero Actions", ChangeStatus.DRAFT, lead, Instant.parse("2026-09-01T10:00:00Z"));
 
-        // Change 4: 2 actions, both DONE -> counts for changesWithAllActionsDone
+        // Change 4: 2 actions, both DONE -> counts for changesReadyToComplete
         UUID chg4 = UUID.randomUUID();
         insertChange(chg4, "CHG-202609-0104", "All Done", ChangeStatus.IN_PROGRESS, lead, Instant.parse("2026-09-01T11:00:00Z"));
         insertAction(UUID.randomUUID(), chg4, "Act 4.1", ActionStatus.DONE, Instant.parse("2026-09-01T11:10:00Z"));
@@ -118,8 +110,13 @@ class ChangesDashboardJpaTest extends PostgresJpaAdapterTestSupport {
         insertAction(UUID.randomUUID(), chg5, "Act 5.1", ActionStatus.DONE, Instant.parse("2026-09-01T12:10:00Z"));
         insertAction(UUID.randomUUID(), chg5, "Act 5.2", ActionStatus.IN_PROGRESS, Instant.parse("2026-09-01T12:20:00Z"));
 
+        // Change 6: all actions DONE but the change is already COMPLETED -> nothing left to complete
+        UUID chg6 = UUID.randomUUID();
+        insertChange(chg6, "CHG-202609-0106", "Already Completed", ChangeStatus.COMPLETED, lead, Instant.parse("2026-09-01T13:00:00Z"));
+        insertAction(UUID.randomUUID(), chg6, "Act 6.1", ActionStatus.DONE, Instant.parse("2026-09-01T13:10:00Z"));
+
         long readyCount = adapter.countChangesReadyForExecution(lead);
-        long doneCount = adapter.countChangesWithAllActionsDone(lead);
+        long doneCount = adapter.countChangesReadyToComplete(lead);
 
         assertThat(readyCount).isEqualTo(1L);
         assertThat(doneCount).isEqualTo(1L);
@@ -174,10 +171,10 @@ class ChangesDashboardJpaTest extends PostgresJpaAdapterTestSupport {
 
         jdbcTemplate.update("UPDATE changes SET is_deleted = true WHERE id = ?", chgDeleted);
 
-        List<ChangeStatusCountProjection> counts = adapter.countChangesByStatus(lead);
+        List<ChangeStatusRiskCountProjection> counts = adapter.countChangesByStatusAndRisk(lead);
         long draftCount = counts.stream()
                 .filter(c -> c.getStatus() == ChangeStatus.DRAFT)
-                .mapToLong(ChangeStatusCountProjection::getCount)
+                .mapToLong(ChangeStatusRiskCountProjection::getCount)
                 .sum();
 
         assertThat(draftCount).isEqualTo(1L);
@@ -211,5 +208,34 @@ class ChangesDashboardJpaTest extends PostgresJpaAdapterTestSupport {
         assertThat(recent.get(0).getAttachmentCount()).isEqualTo(1L);
         assertThat(recent.get(1).getChangeKey()).isEqualTo("CHG-202609-0406");
         assertThat(recent.get(4).getChangeKey()).isEqualTo("CHG-202609-0403");
+    }
+
+    @Test
+    void given_cancelled_change_when_workflow_metrics_queried_then_its_actions_and_assignments_are_ignored() {
+        String lead = "lead-cancelled";
+
+        UUID chg = UUID.randomUUID();
+        insertChange(chg, "CHG-202609-0501", "Cancelled", ChangeStatus.CANCELLED, lead, Instant.parse("2026-09-01T08:00:00Z"));
+        UUID act = UUID.randomUUID();
+        insertAction(act, chg, "Act", ActionStatus.READY_FOR_EXECUTION, Instant.parse("2026-09-01T08:10:00Z"));
+        insertReviewAssignment(UUID.randomUUID(), act, "tl-1", Instant.parse("2026-09-01T08:30:00Z"), null, null);
+
+        assertThat(adapter.countActionsByStatus(lead)).isEmpty();
+        assertThat(adapter.countChangesReadyForExecution(lead)).isZero();
+        assertThat(adapter.countChangesReadyToComplete(lead)).isZero();
+        assertThat(adapter.countPendingAssignments(lead).getPendingAssignments()).isZero();
+    }
+
+    @Test
+    void given_changes_created_across_time_when_creation_instants_queried_then_only_recent_own_changes_are_returned() {
+        String lead = "lead-trend";
+        insertChange(UUID.randomUUID(), "CHG-202609-0601", "Old", ChangeStatus.DRAFT, lead, Instant.parse("2026-01-01T08:00:00Z"));
+        insertChange(UUID.randomUUID(), "CHG-202609-0602", "New", ChangeStatus.DRAFT, lead, Instant.parse("2026-09-10T08:00:00Z"));
+        insertChange(UUID.randomUUID(), "CHG-202609-0603", "Other", ChangeStatus.DRAFT, "someone-else", Instant.parse("2026-09-10T09:00:00Z"));
+
+        List<Instant> instants = adapter.findCreationInstantsSince(lead, Instant.parse("2026-08-01T00:00:00Z"));
+
+        // The fixture helper writes timestamps in the JVM zone, so assert membership rather than the exact instant.
+        assertThat(instants).hasSize(1);
     }
 }

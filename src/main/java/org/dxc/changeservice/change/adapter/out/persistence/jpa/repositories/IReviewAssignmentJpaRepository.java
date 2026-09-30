@@ -56,6 +56,7 @@ public interface IReviewAssignmentJpaRepository
             FROM ReviewAssignmentJpaEntity ra
             WHERE ra.action.change.changeLeadId = :changeLeadId
               AND ra.action.change.isDeleted = false
+              AND ra.action.change.status <> org.dxc.changeservice.change.domain.enums.ChangeStatus.CANCELLED
               AND ra.action.isDeleted = false
               AND ra.isDeleted = false
               AND ra.reviewDecision IS NULL

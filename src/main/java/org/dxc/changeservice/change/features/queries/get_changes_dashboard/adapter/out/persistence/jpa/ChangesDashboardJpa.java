@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -33,14 +34,8 @@ public class ChangesDashboardJpa implements IChangesDashboardQuery {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ChangeStatusCountProjection> countChangesByStatus(String changeLeadId) {
-        return changeJpaRepository.countChangesByStatus(changeLeadId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<ChangeRiskLevelCountProjection> countChangesByRiskLevel(String changeLeadId) {
-        return changeJpaRepository.countChangesByRiskLevel(changeLeadId);
+    public List<ChangeStatusRiskCountProjection> countChangesByStatusAndRisk(String changeLeadId) {
+        return changeJpaRepository.countChangesByStatusAndRisk(changeLeadId);
     }
 
     @Override
@@ -64,14 +59,20 @@ public class ChangesDashboardJpa implements IChangesDashboardQuery {
 
     @Override
     @Transactional(readOnly = true)
-    public long countChangesWithAllActionsDone(String changeLeadId) {
-        return changeJpaRepository.countChangesWithAllActionsDone(changeLeadId);
+    public long countChangesReadyToComplete(String changeLeadId) {
+        return changeJpaRepository.countChangesReadyToComplete(changeLeadId);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<DashboardRecentChangeProjection> findRecentChanges(String changeLeadId, int limit) {
         return changeJpaRepository.findRecentChanges(changeLeadId, PageRequest.of(0, limit));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Instant> findCreationInstantsSince(String changeLeadId, Instant since) {
+        return changeJpaRepository.findCreationInstantsSince(changeLeadId, since);
     }
 
     private record DefaultPendingAssignmentsProjection(

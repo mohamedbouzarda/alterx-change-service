@@ -117,6 +117,7 @@ public interface IActionJpaRepository
             WHERE a.change.changeLeadId = :changeLeadId
               AND a.isDeleted = false
               AND a.change.isDeleted = false
+              AND a.change.status <> org.dxc.changeservice.change.domain.enums.ChangeStatus.CANCELLED
             GROUP BY a.status
             """)
     List<ActionStatusCountProjection> countActionsByStatus(@Param("changeLeadId") String changeLeadId);

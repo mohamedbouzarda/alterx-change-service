@@ -4,8 +4,7 @@ import org.dxc.changeservice.change.adapter.out.persistence.jpa.entities.ChangeJ
 import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeSummaryProjection;
 import org.dxc.changeservice.change.features.queries.shared.application.projections.ChangeDetailProjection;
 import org.dxc.changeservice.change.features.queries.get_change_workflow_readiness.application.projections.ChangeWorkflowReadinessProjection;
-import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.projections.ChangeStatusCountProjection;
-import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.projections.ChangeRiskLevelCountProjection;
+import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.projections.ChangeStatusRiskCountProjection;
 import org.dxc.changeservice.change.features.queries.get_changes_dashboard.application.projections.DashboardRecentChangeProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -55,6 +54,7 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
                 c.riskLevel             AS riskLevel,
                 c.changeLeadId          AS changeLeadId,
                 c.createdAt             AS createdAt,
+                COALESCE(c.updatedAt, c.createdAt) AS lastActivityAt,
                 (SELECT COUNT(a) FROM ActionJpaEntity a WHERE a.change = c) AS actionCount,
                 (SELECT COUNT(att) FROM AttachmentJpaEntity att WHERE att.change = c) AS attachmentCount
             FROM ChangeJpaEntity c
@@ -77,6 +77,7 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
                 c.riskLevel             AS riskLevel,
                 c.changeLeadId          AS changeLeadId,
                 c.createdAt             AS createdAt,
+                COALESCE(c.updatedAt, c.createdAt) AS lastActivityAt,
                 (SELECT COUNT(a) FROM ActionJpaEntity a WHERE a.change = c) AS actionCount,
                 (SELECT COUNT(att) FROM AttachmentJpaEntity att WHERE att.change = c) AS attachmentCount
             FROM ChangeJpaEntity c
@@ -111,26 +112,19 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
     Optional<ChangeWorkflowReadinessProjection> findWorkflowReadinessById(@Param("id") UUID id);
 
     @Query("""
-            SELECT c.status AS status, COUNT(c) AS count
+            SELECT c.status AS status, c.riskLevel AS riskLevel, COUNT(c) AS count, SUM(c.riskScore) AS riskScoreSum
             FROM ChangeJpaEntity c
             WHERE c.changeLeadId = :changeLeadId
-            GROUP BY c.status
+            GROUP BY c.status, c.riskLevel
             """)
-    List<ChangeStatusCountProjection> countChangesByStatus(@Param("changeLeadId") String changeLeadId);
-
-    @Query("""
-            SELECT c.riskLevel AS riskLevel, COUNT(c) AS count
-            FROM ChangeJpaEntity c
-            WHERE c.changeLeadId = :changeLeadId
-            GROUP BY c.riskLevel
-            """)
-    List<ChangeRiskLevelCountProjection> countChangesByRiskLevel(@Param("changeLeadId") String changeLeadId);
+    List<ChangeStatusRiskCountProjection> countChangesByStatusAndRisk(@Param("changeLeadId") String changeLeadId);
 
     @Query("""
             SELECT COUNT(c.id)
             FROM ChangeJpaEntity c
             WHERE c.changeLeadId = :changeLeadId
               AND c.isDeleted = false
+              AND c.status <> org.dxc.changeservice.change.domain.enums.ChangeStatus.CANCELLED
               AND EXISTS (
                   SELECT a1.id FROM ActionJpaEntity a1
                   WHERE a1.change = c AND a1.isDeleted = false
@@ -148,6 +142,10 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
             FROM ChangeJpaEntity c
             WHERE c.changeLeadId = :changeLeadId
               AND c.isDeleted = false
+              AND c.status NOT IN (
+                  org.dxc.changeservice.change.domain.enums.ChangeStatus.CANCELLED,
+                  org.dxc.changeservice.change.domain.enums.ChangeStatus.COMPLETED
+              )
               AND EXISTS (
                   SELECT a1.id FROM ActionJpaEntity a1
                   WHERE a1.change = c AND a1.isDeleted = false
@@ -158,7 +156,7 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
                     AND a2.status != org.dxc.changeservice.change.domain.enums.ActionStatus.DONE
               )
             """)
-    long countChangesWithAllActionsDone(@Param("changeLeadId") String changeLeadId);
+    long countChangesReadyToComplete(@Param("changeLeadId") String changeLeadId);
 
     @Query("""
             SELECT
@@ -168,15 +166,27 @@ public interface IChangeJpaRepository extends JpaRepository<ChangeJpaEntity, UUI
                 c.riskLevel             AS riskLevel,
                 c.riskScore             AS riskScore,
                 c.createdAt             AS createdAt,
+                COALESCE(c.updatedAt, c.createdAt) AS lastActivityAt,
                 (SELECT COUNT(a) FROM ActionJpaEntity a WHERE a.change = c AND a.isDeleted = false) AS actionCount,
                 (SELECT COUNT(att) FROM AttachmentJpaEntity att WHERE att.change = c AND att.isDeleted = false) AS attachmentCount
             FROM ChangeJpaEntity c
             WHERE c.changeLeadId = :changeLeadId
-            ORDER BY c.createdAt DESC
+            ORDER BY COALESCE(c.updatedAt, c.createdAt) DESC, c.createdAt DESC
             """)
     List<DashboardRecentChangeProjection> findRecentChanges(
             @Param("changeLeadId") String changeLeadId,
             Pageable pageable
+    );
+
+    @Query("""
+            SELECT c.createdAt
+            FROM ChangeJpaEntity c
+            WHERE c.changeLeadId = :changeLeadId
+              AND c.createdAt >= :since
+            """)
+    List<Instant> findCreationInstantsSince(
+            @Param("changeLeadId") String changeLeadId,
+            @Param("since") Instant since
     );
 
     /**

@@ -21,6 +21,11 @@ public interface DashboardRecentChangeProjection {
 
     Instant getCreatedAt();
 
+    /**
+     * Last modification instant, falling back to creation when the change was never modified.
+     */
+    Instant getLastActivityAt();
+
     long getActionCount();
 
     long getAttachmentCount();
