@@ -14,6 +14,9 @@ public final class FeatureTestFixtures {
     public static final String OTHER_CHANGE_LEAD_ID = "change-lead-2";
     public static final String TEAM_LEAD_ID = "team-lead-1";
     public static final String OTHER_TEAM_LEAD_ID = "team-lead-2";
+    public static final String OWNER_CAMPUS_ID = "owner-campus-1";
+    public static final String CLIENT_CAMPUS_ID = "campus-1";
+    public static final String OTHER_CAMPUS_ID = "other-campus-1";
 
     private FeatureTestFixtures() {
     }
@@ -25,8 +28,8 @@ public final class FeatureTestFixtures {
                 .description(Description.required("Switch payment gateway with controlled rollout."))
                 .probability(Probability.POSSIBLE)
                 .impactLevel(ImpactLevel.MAJOR)
-                .clientCampusId(CampusId.of("campus-1"))
-                .ownerCampusId(CampusId.of("owner-campus-1"))
+                .clientCampusId(CampusId.of(CLIENT_CAMPUS_ID))
+                .ownerCampusId(CampusId.of(OWNER_CAMPUS_ID))
                 .changeLeadId(ChangeLeadId.of(CHANGE_LEAD_ID))
                 .build();
         change.clearDomainEvents();

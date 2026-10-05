@@ -4,7 +4,7 @@ import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
-import org.dxc.changeservice.change.features.commands.assign_team_lead.application.exceptions.TeamLeadNotEligibleException;
+import org.dxc.changeservice.change.features.commands.assign_team_lead.application.TeamLeadEligibility;
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.in.IAssignTeamLeadHandler;
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.out.IUserAccessContextQuery;
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.out.UserAccessContext;
@@ -44,13 +44,10 @@ public class AssignTeamLeadHandler implements IAssignTeamLeadHandler {
         if (!change.getChangeLeadId().equals(ChangeLeadId.of(command.changeLeadId())))
             throw new ForbiddenResourceAccessException("assign team lead", "change");
 
-        TeamLeadId teamLeadId = TeamLeadId.of(command.teamLeadId());
-        UserAccessContext accessContext = userAccessContextQuery.findAccessContextByUserId(teamLeadId.value())
-                .orElseThrow(() -> new ResourceNotFoundException("User", teamLeadId.value()));
-        if (!accessContext.id().equals(teamLeadId.value())
-                || !accessContext.active()
-                || !accessContext.roles().contains("TEAM_LEAD"))
-            throw new TeamLeadNotEligibleException(teamLeadId.value());
+        String requestedUserId = TeamLeadId.of(command.teamLeadId()).value();
+        UserAccessContext accessContext = userAccessContextQuery.findAccessContextByUserId(requestedUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", requestedUserId));
+        TeamLeadId teamLeadId = TeamLeadEligibility.requireEligible(accessContext, requestedUserId, change);
 
         change.assignTeamLeadsToAction(command.actionId(), teamLeadId);
         changeRepository.save(change);

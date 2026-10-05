@@ -19,7 +19,7 @@ class UserServiceOpenfeignTest {
     void given_user_id_when_access_context_is_found_then_client_response_is_returned() {
         UserServiceOpenfeignClient client = mock(UserServiceOpenfeignClient.class);
         UserServiceOpenfeign adapter = new UserServiceOpenfeign(client);
-        UserAccessContext response = new UserAccessContext("user-1", true, Set.of("TEAM_LEAD"));
+        UserAccessContext response = new UserAccessContext("user-1", true, Set.of("TEAM_LEAD"), "campus-1", "user-1");
         when(client.findAccessContextByUserId("user-1")).thenReturn(Optional.of(response));
 
         Optional<UserAccessContext> found = adapter.findAccessContextByUserId("user-1");

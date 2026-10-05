@@ -4,7 +4,7 @@ import org.dxc.changeservice.change.domain.entities.Change;
 import org.dxc.changeservice.change.domain.repository.IChangeRepository;
 import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
-import org.dxc.changeservice.change.features.commands.assign_team_lead.application.exceptions.TeamLeadNotEligibleException;
+import org.dxc.changeservice.change.features.commands.assign_team_lead.application.TeamLeadEligibility;
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.out.IUserAccessContextQuery;
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.out.UserAccessContext;
 import org.dxc.changeservice.change.features.commands.assign_team_leads.application.port.in.IAssignTeamLeadsHandler;
@@ -39,15 +39,11 @@ public class AssignTeamLeadsHandler implements IAssignTeamLeadsHandler {
             throw new ForbiddenResourceAccessException("assign team leads", "change");
 
         List<TeamLeadId> teamLeadIds = command.teamLeadIds().stream()
-                .map(TeamLeadId::of)
-                .map(teamLeadId -> {
-                    UserAccessContext accessContext = userAccessContextQuery.findAccessContextByUserId(teamLeadId.value())
-                            .orElseThrow(() -> new ResourceNotFoundException("User", teamLeadId.value()));
-                    if (!accessContext.id().equals(teamLeadId.value())
-                            || !accessContext.active()
-                            || !accessContext.roles().contains("TEAM_LEAD"))
-                        throw new TeamLeadNotEligibleException(teamLeadId.value());
-                    return teamLeadId;
+                .map(requestedId -> TeamLeadId.of(requestedId).value())
+                .map(requestedUserId -> {
+                    UserAccessContext accessContext = userAccessContextQuery.findAccessContextByUserId(requestedUserId)
+                            .orElseThrow(() -> new ResourceNotFoundException("User", requestedUserId));
+                    return TeamLeadEligibility.requireEligible(accessContext, requestedUserId, change);
                 })
                 .toList();
 

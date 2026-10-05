@@ -11,6 +11,14 @@ public final class TeamLeadNotEligibleException extends AbstractApplicationExcep
         super("User " + userId + " is not eligible to be assigned as a Team Lead.");
     }
 
+    /**
+     * @param userId candidate user identifier
+     * @param reason why the candidate is not eligible
+     */
+    public TeamLeadNotEligibleException(String userId, String reason) {
+        super("User " + userId + " is not eligible to be assigned as a Team Lead: " + reason + ".");
+    }
+
     @Override
     public int getHttpStatus() {
         return 422;

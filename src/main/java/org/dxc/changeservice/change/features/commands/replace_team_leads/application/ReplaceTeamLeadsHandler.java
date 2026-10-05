@@ -6,7 +6,7 @@ import org.dxc.changeservice.change.domain.valueobjects.ChangeLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.PreviousAssignmentId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadId;
 import org.dxc.changeservice.change.domain.valueobjects.TeamLeadReplacement;
-import org.dxc.changeservice.change.features.commands.assign_team_lead.application.exceptions.TeamLeadNotEligibleException;
+import org.dxc.changeservice.change.features.commands.assign_team_lead.application.TeamLeadEligibility;
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.out.IUserAccessContextQuery;
 import org.dxc.changeservice.change.features.commands.assign_team_lead.application.port.out.UserAccessContext;
 import org.dxc.changeservice.change.features.commands.replace_team_leads.application.port.in.IReplaceTeamLeadsHandler;
@@ -42,13 +42,10 @@ public class ReplaceTeamLeadsHandler implements IReplaceTeamLeadsHandler {
 
         List<TeamLeadReplacement> replacements = command.replacements().stream()
                 .map(item -> {
-                    TeamLeadId replacementId = TeamLeadId.of(item.replacementTeamLeadId());
-                    UserAccessContext accessContext = userAccessContextQuery.findAccessContextByUserId(replacementId.value())
-                            .orElseThrow(() -> new ResourceNotFoundException("User", replacementId.value()));
-                    if (!accessContext.id().equals(replacementId.value())
-                            || !accessContext.active()
-                            || !accessContext.roles().contains("TEAM_LEAD"))
-                        throw new TeamLeadNotEligibleException(replacementId.value());
+                    String requestedUserId = TeamLeadId.of(item.replacementTeamLeadId()).value();
+                    UserAccessContext accessContext = userAccessContextQuery.findAccessContextByUserId(requestedUserId)
+                            .orElseThrow(() -> new ResourceNotFoundException("User", requestedUserId));
+                    TeamLeadId replacementId = TeamLeadEligibility.requireEligible(accessContext, requestedUserId, change);
                     return TeamLeadReplacement.of(PreviousAssignmentId.of(item.previousAssignmentId()), replacementId);
                 })
                 .toList();

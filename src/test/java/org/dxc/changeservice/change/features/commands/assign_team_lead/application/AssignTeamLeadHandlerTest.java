@@ -26,6 +26,9 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.CHANGE_LEAD_ID;
+import static org.dxc.changeservice.change.features.FeatureTestFixtures.CLIENT_CAMPUS_ID;
+import static org.dxc.changeservice.change.features.FeatureTestFixtures.OTHER_CAMPUS_ID;
+import static org.dxc.changeservice.change.features.FeatureTestFixtures.OWNER_CAMPUS_ID;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.OTHER_CHANGE_LEAD_ID;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.TEAM_LEAD_ID;
 import static org.dxc.changeservice.change.features.FeatureTestFixtures.action;
@@ -111,7 +114,52 @@ class AssignTeamLeadHandlerTest {
         Change change = teamReviewChangeWith(action);
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
         when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
-                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, false, Set.of("TEAM_LEAD"))));
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, false, Set.of("TEAM_LEAD"), OWNER_CAMPUS_ID, TEAM_LEAD_ID)));
+
+        assertThatThrownBy(() -> handler.handle(new AssignTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID)))
+                .isInstanceOf(TeamLeadNotEligibleException.class);
+
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_team_lead_from_another_campus_when_assign_team_lead_then_team_lead_not_eligible_is_thrown() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, true, Set.of("TEAM_LEAD"), OTHER_CAMPUS_ID, TEAM_LEAD_ID)));
+
+        assertThatThrownBy(() -> handler.handle(new AssignTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID)))
+                .isInstanceOf(TeamLeadNotEligibleException.class);
+
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_team_lead_from_the_client_campus_only_when_assign_team_lead_then_team_lead_not_eligible_is_thrown() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, true, Set.of("TEAM_LEAD"), CLIENT_CAMPUS_ID, TEAM_LEAD_ID)));
+
+        assertThatThrownBy(() -> handler.handle(new AssignTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID)))
+                .isInstanceOf(TeamLeadNotEligibleException.class);
+
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_team_lead_with_unknown_campus_when_assign_team_lead_then_team_lead_not_eligible_is_thrown() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, true, Set.of("TEAM_LEAD"), null, TEAM_LEAD_ID)));
 
         assertThatThrownBy(() -> handler.handle(new AssignTeamLeadCommand(
                 change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID)))
@@ -126,7 +174,7 @@ class AssignTeamLeadHandlerTest {
         Change change = teamReviewChangeWith(action);
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
         when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
-                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, true, Set.of("CHANGE_LEAD"))));
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, true, Set.of("CHANGE_LEAD"), OWNER_CAMPUS_ID, TEAM_LEAD_ID)));
 
         assertThatThrownBy(() -> handler.handle(new AssignTeamLeadCommand(
                 change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID)))
@@ -141,7 +189,36 @@ class AssignTeamLeadHandlerTest {
         Change change = teamReviewChangeWith(action);
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
         when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
-                .thenReturn(Optional.of(new UserAccessContext("another-user", true, Set.of("TEAM_LEAD"))));
+                .thenReturn(Optional.of(new UserAccessContext("another-user", true, Set.of("TEAM_LEAD"), OWNER_CAMPUS_ID, "another-user")));
+
+        assertThatThrownBy(() -> handler.handle(new AssignTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID)))
+                .isInstanceOf(TeamLeadNotEligibleException.class);
+
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_team_lead_whose_token_subject_differs_from_the_user_id_when_assigned_then_the_subject_is_recorded() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId("internal-user-id")).thenReturn(Optional.of(
+                new UserAccessContext("internal-user-id", true, Set.of("TEAM_LEAD"), OWNER_CAMPUS_ID, "keycloak-sub-1")));
+
+        handler.handle(new AssignTeamLeadCommand(change.getId(), CHANGE_LEAD_ID, action.getId(), "internal-user-id"));
+
+        assertThat(action.getTeamLeadAssignments()).extracting(assignment -> assignment.getTeamLeadId().value())
+                .containsExactly("keycloak-sub-1");
+    }
+
+    @Test
+    void given_team_lead_without_identity_provider_subject_when_assigned_then_not_eligible_and_nothing_is_saved() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID)).thenReturn(Optional.of(
+                new UserAccessContext(TEAM_LEAD_ID, true, Set.of("TEAM_LEAD"), OWNER_CAMPUS_ID, null)));
 
         assertThatThrownBy(() -> handler.handle(new AssignTeamLeadCommand(
                 change.getId(), CHANGE_LEAD_ID, action.getId(), TEAM_LEAD_ID)))
@@ -152,6 +229,6 @@ class AssignTeamLeadHandlerTest {
 
     private void eligibleTeamLead(String userId) {
         when(userAccessContextQuery.findAccessContextByUserId(userId))
-                .thenReturn(Optional.of(new UserAccessContext(userId, true, Set.of("TEAM_LEAD"))));
+                .thenReturn(Optional.of(new UserAccessContext(userId, true, Set.of("TEAM_LEAD"), OWNER_CAMPUS_ID, userId)));
     }
 }

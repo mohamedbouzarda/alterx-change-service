@@ -131,7 +131,49 @@ class ReplaceTeamLeadHandlerTest {
         Change change = teamReviewChangeWith(action);
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
         when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
-                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, false, Set.of("TEAM_LEAD"))));
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, false, Set.of("TEAM_LEAD"), OWNER_CAMPUS_ID, TEAM_LEAD_ID)));
+
+        assertThatThrownBy(() -> handler.handle(new ReplaceTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), UUID.randomUUID(), TEAM_LEAD_ID)))
+                .isInstanceOf(TeamLeadNotEligibleException.class);
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_team_lead_from_another_campus_when_replace_team_lead_then_team_lead_not_eligible_is_thrown() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, true, Set.of("TEAM_LEAD"), OTHER_CAMPUS_ID, TEAM_LEAD_ID)));
+
+        assertThatThrownBy(() -> handler.handle(new ReplaceTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), UUID.randomUUID(), TEAM_LEAD_ID)))
+                .isInstanceOf(TeamLeadNotEligibleException.class);
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_team_lead_from_the_client_campus_only_when_replace_team_lead_then_team_lead_not_eligible_is_thrown() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, true, Set.of("TEAM_LEAD"), CLIENT_CAMPUS_ID, TEAM_LEAD_ID)));
+
+        assertThatThrownBy(() -> handler.handle(new ReplaceTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), UUID.randomUUID(), TEAM_LEAD_ID)))
+                .isInstanceOf(TeamLeadNotEligibleException.class);
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_team_lead_with_unknown_campus_when_replace_team_lead_then_team_lead_not_eligible_is_thrown() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, true, Set.of("TEAM_LEAD"), null, TEAM_LEAD_ID)));
 
         assertThatThrownBy(() -> handler.handle(new ReplaceTeamLeadCommand(
                 change.getId(), CHANGE_LEAD_ID, action.getId(), UUID.randomUUID(), TEAM_LEAD_ID)))
@@ -145,7 +187,7 @@ class ReplaceTeamLeadHandlerTest {
         Change change = teamReviewChangeWith(action);
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
         when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
-                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, true, Set.of("CHANGE_LEAD"))));
+                .thenReturn(Optional.of(new UserAccessContext(TEAM_LEAD_ID, true, Set.of("CHANGE_LEAD"), OWNER_CAMPUS_ID, TEAM_LEAD_ID)));
 
         assertThatThrownBy(() -> handler.handle(new ReplaceTeamLeadCommand(
                 change.getId(), CHANGE_LEAD_ID, action.getId(), UUID.randomUUID(), TEAM_LEAD_ID)))
@@ -159,7 +201,21 @@ class ReplaceTeamLeadHandlerTest {
         Change change = teamReviewChangeWith(action);
         when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
         when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID))
-                .thenReturn(Optional.of(new UserAccessContext("another-user", true, Set.of("TEAM_LEAD"))));
+                .thenReturn(Optional.of(new UserAccessContext("another-user", true, Set.of("TEAM_LEAD"), OWNER_CAMPUS_ID, "another-user")));
+
+        assertThatThrownBy(() -> handler.handle(new ReplaceTeamLeadCommand(
+                change.getId(), CHANGE_LEAD_ID, action.getId(), UUID.randomUUID(), TEAM_LEAD_ID)))
+                .isInstanceOf(TeamLeadNotEligibleException.class);
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void given_replacement_without_identity_provider_subject_when_replaced_then_not_eligible() {
+        Action action = action("Review me");
+        Change change = teamReviewChangeWith(action);
+        when(changeRepository.findById(change.getId())).thenReturn(Optional.of(change));
+        when(userAccessContextQuery.findAccessContextByUserId(TEAM_LEAD_ID)).thenReturn(Optional.of(
+                new UserAccessContext(TEAM_LEAD_ID, true, Set.of("TEAM_LEAD"), OWNER_CAMPUS_ID, null)));
 
         assertThatThrownBy(() -> handler.handle(new ReplaceTeamLeadCommand(
                 change.getId(), CHANGE_LEAD_ID, action.getId(), UUID.randomUUID(), TEAM_LEAD_ID)))
@@ -169,6 +225,6 @@ class ReplaceTeamLeadHandlerTest {
 
     private void eligibleTeamLead(String userId) {
         when(userAccessContextQuery.findAccessContextByUserId(userId))
-                .thenReturn(Optional.of(new UserAccessContext(userId, true, Set.of("TEAM_LEAD"))));
+                .thenReturn(Optional.of(new UserAccessContext(userId, true, Set.of("TEAM_LEAD"), OWNER_CAMPUS_ID, userId)));
     }
 }

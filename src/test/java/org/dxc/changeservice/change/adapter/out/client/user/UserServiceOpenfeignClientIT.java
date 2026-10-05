@@ -66,7 +66,7 @@ class UserServiceOpenfeignClientIT {
     void given_existing_user_when_access_context_is_requested_then_generic_access_facts_are_decoded() {
         Optional<UserAccessContext> response = adapter.findAccessContextByUserId("user-1");
 
-        assertThat(response).contains(new UserAccessContext("user-1", true, Set.of("TEAM_LEAD", "CHANGE_LEAD")));
+        assertThat(response).contains(new UserAccessContext("user-1", true, Set.of("TEAM_LEAD", "CHANGE_LEAD"), "campus-1", "user-1"));
     }
 
     @Test
@@ -108,7 +108,9 @@ class UserServiceOpenfeignClientIT {
                 {
                   "id": "user-1",
                   "active": true,
-                  "roles": ["TEAM_LEAD", "CHANGE_LEAD"]
+                  "roles": ["TEAM_LEAD", "CHANGE_LEAD"],
+                  "campusId": "campus-1",
+                  "authId": "user-1"
                 }
                 """.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().add("Content-Type", "application/json");
