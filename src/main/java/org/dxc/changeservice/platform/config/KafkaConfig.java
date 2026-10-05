@@ -1,5 +1,6 @@
 package org.dxc.changeservice.platform.config;
 
+import org.apache.kafka.clients.producer.ProducerConfig;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -12,7 +13,10 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.core.ProducerFactory;
 import org.springframework.kafka.listener.ContainerProperties;
 import org.springframework.kafka.listener.DefaultErrorHandler;
+import org.springframework.kafka.support.serializer.JsonSerializer;
 import org.springframework.util.backoff.FixedBackOff;
+
+import java.util.Map;
 
 /**
  * Configures Kafka producers for the transactional outbox relay and consumers for inbound integration
@@ -49,6 +53,22 @@ public class KafkaConfig {
         KafkaTemplate<String, String> kafkaTemplate = new KafkaTemplate<>(producerFactory());
         kafkaTemplate.setObservationEnabled(kafkaProperties.getTemplate().isObservationEnabled());
         return kafkaTemplate;
+    }
+
+    /**
+     * Creates the Kafka template used by {@code @RetryableTopic} to republish a failed inbound record to its
+     * retry and dead-letter topics. The record value is the already-deserialized message object, so it must be
+     * written back as JSON; the outbox template only writes strings and would fail with a serialization error,
+     * leaving the failed record stuck in an endless redelivery loop.
+     *
+     * @return the template used to publish failed inbound records to retry and dead-letter topics
+     */
+    @Bean
+    public KafkaTemplate<String, Object> retryKafkaTemplate() {
+        Map<String, Object> properties = kafkaProperties.buildProducerProperties();
+        properties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
+        properties.put(JsonSerializer.ADD_TYPE_INFO_HEADERS, false);
+        return new KafkaTemplate<>(new DefaultKafkaProducerFactory<>(properties));
     }
 
     /**

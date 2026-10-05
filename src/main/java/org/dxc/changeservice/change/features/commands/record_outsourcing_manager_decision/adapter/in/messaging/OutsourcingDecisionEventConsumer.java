@@ -35,6 +35,7 @@ public class OutsourcingDecisionEventConsumer {
      * @param message incoming message payload
      */
     @RetryableTopic(
+            kafkaTemplate = "retryKafkaTemplate",
             attempts = "3",
             backoff = @Backoff(delay = 2000, multiplier = 2.0),
             topicSuffixingStrategy = TopicSuffixingStrategy.SUFFIX_WITH_INDEX_VALUE,
