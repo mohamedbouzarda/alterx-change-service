@@ -12,7 +12,7 @@
 
     <groupId>org.dxc</groupId>
     <artifactId>change-service</artifactId>
-    <version>0.7.0</version>
+    <version>0.7.1</version>
     <name>change-service</name>
     <description>Change Management Microservice</description>
 
